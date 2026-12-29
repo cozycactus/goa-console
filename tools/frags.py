@@ -189,7 +189,7 @@ def relay(d, k, rcoil, dfly, nc_net):
     d.w((k, 8), (5, 13)); d.port('RLY_DRV', (5, 13), 'D')
     if True:                                        # NC contacts to ground: lifted clear of the contact labels, one symbol
         (x2, y2), (x7, y7) = d.pin(k, 2), d.pin(k, 7)
-        g = lambda x, y: ((x - d.ox) / 2.54, (y - d.oy) / 2.54 - 4)
+        g = lambda x, y: ((x - d.ox) / 2.54, (y - d.oy) / 2.54 - 5)
         d.w((k, 2), g(x2, y2), g(x7, y7)); d.w((k, 7), g(x7, y7)); d.gnd(g(x7, y7), nc_net, 'U')
 
 
@@ -219,16 +219,29 @@ def power_unit(d, u, cp, cn):
 
 def chain(d, start, elems, end=None, flag=None):
     """A signal line from the net 'start': ('s', ref) a series part, ('g', ref) a part from the line to its other net
-    (ground or a rail, drawn down from the line); parts are turned by their nets. 'end' labels the far end."""
+    (ground or a rail, drawn down from the line); parts are turned by their nets. 'end' labels the far end. A node
+    inside the line that other parts use too (a ladder's tap) gets its label hanging down from the wire (SR6)."""
     d.port(start, (0, 2)); x = 0; net = start
+    def tap(i, x):                                       # the node after the series part i: label it? (the wire is split there: no dot)
+        node = {elems[i][1]}
+        for k, r in elems[i + 1:]:
+            node.add(r)
+            if k == 's': break
+        else:
+            if end or i + 1 == len(elems): return False                           # the last node: 'end' is its label
+        if not d.leaves(net, node): return False
+        d.port(net, (x + 1, 2), 'D'); return True
+    tapped = False
     for i, (kind, r) in enumerate(elems):
         if kind == 's':
             val = next(p['value'] for p in d.parts if p['ref'] == r); pad = max(0, int(0.45 * len(val) / 2 - 1.5))
             led = next(p['key'] for p in d.parts if p['ref'] == r) == 'LED'    # its light arrows rise into texts above
-            nxt = d.h(r, x + pad + 3.5, 2, left=net, text=None if led else 'U'); d.w((x, 2), (x + pad + 2, 2))
+            nxt = d.h(r, x + pad + 3.5, 2, left=net, text=None if led else 'U')
+            d.w((x, 2), *([(x + 1, 2)] if tapped else []), (x + pad + 2, 2))
             if pad: d.w((x + pad + 5, 2), (x + 2 * pad + 5, 2))
-            x += 5 + 2 * pad; net = nxt
+            x += 5 + 2 * pad; net = nxt; tapped = tap(i, x)
         else:
+            if tapped: d.w((x, 2), (x + 1, 2), (x + 2, 2)); x += 2; tapped = False      # the part clear of the hanging label
             d.w((x, 2), (x + 2, 2)); d.v(r, x + 2, 3.5, top=net)
             x += 2
             if i + 1 < len(elems):                       # room for the texts

@@ -26,7 +26,7 @@ FLAGS = {n: f'#FLG{i + 1:02d}' for i, n in enumerate(['+VBUS', '-VBUS', '+VA', '
                                                       'GNDA', 'GNDD', 'GNDM', 'PHONESGND'])}
 for n in ('+VBUS', '-VBUS', 'GNDA', 'GNDD', 'GNDM', 'PHONESGND'): P(b, FLAGS[n], 'FLAG', 'PWR_FLAG', {1: n})
 frag(b, 58, 26, lambda d: frags.power_entry(d, pe[0], pe[1], pe[2], pe[3], pe[4:], flags=FLAGS))
-b = block('DISTRIBUTION  (PTC per wing per rail, 1.85 A hold, 72 V; local branches VA audio, VP phones, VM meters, VL logic)')
+b = block('DISTRIBUTION  (PTC per wing per rail, 72 V: 2.5 A hold on +V, 1.85 A on -V; local branches VA audio, VP phones, VM meters, VL logic)')
 for w in 'LR':
     f1 = ref('F'); P(b, f1, 'PTC', 'MF-RX250/72', {1: '+VBUS', 2: f'+VBUS_{w}'}, **PTC250)   # +V: three conductors (W2)
     f2 = ref('F'); P(b, f2, 'PTC', 'MF-RX185/72', {1: '-VBUS', 2: f'-VBUS_{w}'}, **PTC185)
@@ -78,7 +78,7 @@ m3, m4 = R(b, '10K', 'MONO_INV', 'MONO_N2'), R(b, '10K', 'MONO_N2', 'MONO'); c =
 near(c, amp(b, 'GNDA', 'MONO_N2', 'MONO'))              # 22p: stability against the input capacitance, at the pins
 mu2 = LAST[0]; frag(b, 24, 15, lambda d: frags.inv(d, 'MONO_INV', 'MONO', mu2, m3, m4, c, 'GNDA'))
 spares(b)       # the summer area's odd op-amp half stays a spare: a later block would pull its package to another zone
-b = block('MAIN OUTPUTS: DRV134 -> 10u NP in the Sense loop -> mute relay (NO; NC grounds the line) -> XLR male, pin 2 hot')
+b = block('MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> mute relay (NO; NC grounds the line) -> XLR male, pin 2 hot')
 for src, nm in (('POST_L', 'MAIN_L'), ('POST_R', 'MAIN_R'), ('MONO', 'MAIN_M')):
     u = drv134(b, src, nm + '_P', nm + '_N')
     relay(b, nm + '_P', nm + '_XP', nm + '_N', nm + '_XN', anchor=u)
@@ -117,7 +117,7 @@ qd = ref('Q'); P(b, qd, 'NPN', 'MMBT3904', {1: 'RLY_B', 2: 'GNDD', 3: 'RLY_DRV'}
 # docs/studies/master_panel_study.md M1); they sit on the ribbon like strips and sum their own buses.
 for n in range(5, 7):
     a = f'A{n}'
-    b = block(f'AUX MASTER {n}: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV134 out, AFL')
+    b = block(f'AUX MASTER {n}: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV135 out, AFL')
     with new_package():                 # all 24 strips' 22K are always on an aux bus: noise gain 25, so the OPA1612
         summer(b, f'AUX{n}', a + '_SUM', '22K', '100p')
         reinv(b, a + '_SUM', a + '_MIX')
@@ -212,7 +212,7 @@ chain(b, '+VL', [('s', f1), ('g', f2)], 'FL_P'); chain(b, 'FL_OUT', [('s', f3)],
 chain(b, 'FL_OUT', [('s', f4), ('g', f5), ('s', f6)], 'FL_HOLD'); chain(b, '+VL', [('s', f7)], 'FL_OUT')
 chain(b, '+VL', [('s', f8), ('s', f9)], 'FL_OUT')
 
-b = block('CONTROL ROOM: C/ROOM dual A10K, followers, DRV134, mute relays, TRS outs')
+b = block('CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, mute relays, TRS outs')
 rvc = ref('RV'); P(b, rvc, 'POT2', 'C/Room level 10K log dual', {1: 'GNDA', 3: 'CRP_L', 2: 'CRW_L', 4: 'GNDA', 6: 'CRP_R', 5: 'CRW_R'}, mpn=POT2A_MPN)
 frag(b, 14, 8, lambda d: frags.pot2(d, rvc))
 # CS7 (docs/proposals/cs7_proposal.md): DIM, -20 dB on C/Room only (phones and the meters keep CRSB): 91K in series with each C/ROOM pot

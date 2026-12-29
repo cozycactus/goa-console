@@ -203,6 +203,7 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
     for _, parts in blocks:
         for pt in parts:
             for pn, net in pt['pins'].items(): allpins[net].add((pt['ref'], pn))
+    schdraw.Drawing.allpins = allpins
     wide = [0.0]; hmax = [0.0]
 
     def field_layout(key, ang, cx, cy, side=None):
@@ -230,6 +231,7 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
             if horiz: return (cx + 2.54, cy - 1.27, fa, 'left'), (cx + 2.54, cy + 1.27, fa, 'left')
             if side == 'U': return (cx, cy - 4.45, fa, None), (cx, cy - 2.8, fa, None)
             return (cx, cy - 3.18, fa, None), (cx, cy + 3.18, fa, None)
+        if key == 'DD' and ang % 360 == 0: return None, (cx + 0.9, cy + 3.81, fa, 'left')    # dual diode: the value beside pin 3's line
         if key in ('NPN', 'PNP'): return (cx + 5.08, cy - 1.27, fa, 'left'), (cx + 5.08, cy + 1.27, fa, 'left')
         if key == 'LED2': return (cx, cy - 6.35, fa, None), (cx, cy + 6.35, fa, None)   # round dual LED: K left, A1 / A2 right
         if key == 'HDR' or (key.startswith('LINK') and key[4:].isdigit()):
@@ -399,7 +401,10 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
                     attach(byref[(ref, pn)], pn, net, p[0], p[1], side_of[(ref, pn)])
                 elif not labelled and k == 0 and net != 'NC':
                     # a wired group with no label of its own: label it where it is local to this block only
-                    # if the net also reaches pins outside the group
+                    # if the net also reaches pins outside the group (none does on the A4 pages: the label would lie along
+                    # the pin's own wire, so a drawing places it itself, Drawing.port, chain()'s taps)
+                    if pages and net not in POWER_SYMBOL_NETS and allpins[net] - {i[3] for i in pins}:
+                        raise SystemExit(f'{net}: wired at {ref}.{pn} and used elsewhere, but the drawing gives it no label')
                     if net in POWER_SYMBOL_NETS or allpins[net] - {i[3] for i in pins}:
                         attach(byref[(ref, pn)], pn, net, p[0], p[1], side_of[(ref, pn)])
         for a, b in d.wires:
@@ -460,7 +465,7 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
         os.makedirs(os.path.join(base, folder), exist_ok=True)
         for f in os.listdir(os.path.join(base, folder)):                 # stale pages of an earlier layout
             if f.endswith('.kicad_sch'): os.remove(os.path.join(base, folder, f))
-        root_uuid = K('root'); files = []
+        root_uuid = K('root'); files, written = [], []
         short = lambda s: re.split(r'  |:|\(|,| - ', s)[0].strip().replace(' / ', '-').replace('/', '-')   # '/' separates sheet paths
         for i, segs_ in enumerate(pagelist):
             names = list(dict.fromkeys(short(s_[0]) for s_ in segs_))      # every block on the page, in order
@@ -476,7 +481,10 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
                 for fn, fx, fy in places: d.shift(fx, fy); fn(d); d.shift(-fx, -fy)
                 emit(d, parts)
             fname = f"{folder}/{i + 2:02d}_{re.sub(r'[^a-z0-9]+', '_', short(segs_[0][0]).lower()).strip('_')}.kicad_sch"
-            sch.filePath = os.path.join(base, fname); sch.to_file(); files.append((uid, pname, fname))
+            sch.filePath = os.path.join(base, fname); written.append(sch); files.append((uid, pname, fname))
+        intersheet_refs(written)
+        for s_ in written: s_.to_file()
+        project_intersheet_refs(out)
         sch = Schematic.create_new(); sch.version = 20230121; sch.generator = 'eeschema'; sch.uuid = root_uuid
         sch.titleBlock = TitleBlock(title=title, date=date, revision=revision, company='', comments=comments)
         sch.paper = PageSettings(paperSize=pages.get('paper', 'A4'))
@@ -538,6 +546,44 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
     write_intended(out, only)
 
 
+# KiCad's stroke font: advance of a character in 1/21 of the text size (capitals, digits and signs: what net names use)
+GLYPH = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_+-,.',
+                 (18, 21, 21, 21, 19, 18, 21, 22, 10, 16, 21, 17, 24, 22, 22, 21, 22, 21, 20, 16, 22, 18, 24, 20, 18, 20) + (20,) * 10 + (16, 26, 26, 10, 10)))
+def text_len(s, size): return sum(GLYPH.get(c, 20) for c in s) / 21 * size
+
+def intersheet_refs(sheets):
+    """SR4: every global label shows the other pages its net is on (KiCad fills in ${INTERSHEET_REFS}). KiCad only places
+    that text when a label is edited, so it is placed here, behind the label's box (over it at the page's left edge). A
+    supply on more than two pages gets an empty text: its list would name most of the set and say nothing."""
+    on = collections.defaultdict(set)
+    for i, s in enumerate(sheets):
+        for l in s.globalLabels: on[l.text].add(i)
+    for i, s in enumerate(sheets):
+        for l in s.globalLabels:
+            size = l.effects.font.height; ang = int(l.position.angle or 0) % 360
+            off = text_len(l.text, size) + 1.05 * size + 0.8                      # the box KiCad draws, and a gap
+            dx, dy = {0: (off, 0), 90: (0, -off), 180: (-off, 0), 270: (0, off)}[ang]
+            rail = l.text[0] in '+-' and len(on[l.text]) > 2
+            just = 'left' if ang in (0, 90) else 'right'
+            others = ','.join(str(p + 2) for p in sorted(on[l.text] - {i}))       # what KiCad will write there
+            if ang == 180 and l.position.X - off - text_len(others, 1.0) < 12.5:       # it would cross the page's frame: over the box
+                dx, dy, just = 0.8 - off, -size - 0.95, 'left'
+            l.fieldsAutoplaced = True
+            l.properties = [Property(key='Intersheetrefs', value='' if rail else '${INTERSHEET_REFS}',
+                                     position=Position(round(l.position.X + dx, 3), round(l.position.Y + dy, 3), ang % 180),
+                                     effects=Effects(font=Font(height=1.0, width=1.0), justify=Justify(horizontally=just)))]
+
+def show_intersheet_refs(d, on):
+    d.setdefault('schematic', {}).setdefault('drawing', {})['intersheets_ref_show'] = on
+
+def project_intersheet_refs(out):
+    """Switch the references on in the project beside a paged schematic (KiCad keeps the switch there, not in the sheets)."""
+    path = out.replace('.kicad_sch', '.kicad_pro')
+    if not os.path.exists(path): return
+    d = json.load(open(path)); show_intersheet_refs(d, True)
+    with open(path, 'w') as f: json.dump(d, f, indent=2); f.write('\n')
+
+
 def write_intended(out, only=None):
     intended = {}; seen = set()
     for b_, parts in blocks:
@@ -575,6 +621,7 @@ def keep_net_settings(d, path):
 
 def own_sheet(d, name):
     """A .kicad_pro copied from master.kicad_pro names its own schematic as the top-level sheet (KiCad 10 keeps that list in
-    the project file, and master's would stay in every copy)."""
+    the project file, and master's would stay in every copy). One sheet: nothing for inter-sheet references to name."""
+    show_intersheet_refs(d, False)
     d.setdefault('schematic', {})['top_level_sheets'] = [dict(filename=name + '.kicad_sch', name=name, uuid='00000000-0000-0000-0000-000000000000')]
     return d

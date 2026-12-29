@@ -14,7 +14,7 @@
    ]
   ],
   [
-   "DISTRIBUTION  (PTC per wing per rail, 1.85 A hold, 72 V; local branches VA audio, VP phones, VM meters, VL logic)",
+   "DISTRIBUTION  (PTC per wing per rail, 72 V: 2.5 A hold on +V, 1.85 A on -V; local branches VA audio, VP phones, VM meters, VL logic)",
    [
     "F1",
     "F2",
@@ -154,7 +154,7 @@
    ]
   ],
   [
-   "MAIN OUTPUTS: DRV134 -> 10u NP in the Sense loop -> mute relay (NO; NC grounds the line) -> XLR male, pin 2 hot",
+   "MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> mute relay (NO; NC grounds the line) -> XLR male, pin 2 hot",
    [
     "U7",
     "C43",
@@ -222,7 +222,7 @@
    ]
   ],
   [
-   "AUX MASTER 5: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV134 out, AFL",
+   "AUX MASTER 5: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV135 out, AFL",
    [
     "FB3",
     "U12",
@@ -263,7 +263,7 @@
    ]
   ],
   [
-   "AUX MASTER 6: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV134 out, AFL",
+   "AUX MASTER 6: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV135 out, AFL",
    [
     "FB4",
     "U15",
@@ -437,7 +437,7 @@
    ]
   ],
   [
-   "CONTROL ROOM: C/ROOM dual A10K, followers, DRV134, mute relays, TRS outs",
+   "CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, mute relays, TRS outs",
    [
     "RV5",
     "C124",

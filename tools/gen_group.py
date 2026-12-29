@@ -47,7 +47,7 @@ b = block('GROUND CANCEL BUFFER  (local, for this module\'s re-inverters; summin
 amp(b, 'GCANCEL', 'GC_BUF', 'GC_BUF'); gcu = LAST[0]
 frag(b, 16, 9, lambda d: frags.follower(d, 'GCANCEL', 'GC_BUF', gcu))
 
-b = block('SUBGROUP: sum (selected SUB bus), re-invert, insert, fader + post-amp, DRV134 out, pan to MIX, AFL  [spec 12]')
+b = block('SUBGROUP: sum (selected SUB bus), re-invert, insert, fader + post-amp, DRV135 out, pan to MIX, AFL  [spec 12]')
 s = 'S'
 summer(b, 'SUB_SEL', s + '_SUM', '4K7', '100p')
 reinv(b, s + '_SUM', s + '_MIX', gref='GC_BUF')
@@ -72,7 +72,7 @@ for sd in 'LR':
 routing(b, s + '_PANL', s + '_PANR', 'MIXL', 'MIXR', 'Sub to MIX')
 chain(b, s + '_POST', [('s', R(b, '22K', s + '_POST', s + '_AFLJ'))], s + '_AFLJ'); afl(b, s + '_AFLJ', 'Sub AFL')
 
-b = block('AUX MASTER: OPA1612 sum (selected AUX bus, 22K || 100p) + re-invert, level, buffer, DRV134 out, AFL  [spec 13]')
+b = block('AUX MASTER: OPA1612 sum (selected AUX bus, 22K || 100p) + re-invert, level, buffer, DRV135 out, AFL  [spec 13]')
 a = 'A'
 with new_package():                     # every strip's 22K is always on the aux bus: noise gain 25, so the OPA1612
     summer(b, 'AUX_SEL', a + '_SUM', '22K', '100p')
