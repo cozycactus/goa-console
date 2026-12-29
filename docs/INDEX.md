@@ -442,7 +442,7 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
   fragments joined by labels in group and master, roots without pins and inter-sheet references off, strip spots,
   rail labels / sideways grounds / text on wires, two stale headings (master sheet 29 "1.85 A hold"). Applied so far:
   SR1, all five sheets redrawn and signed off 2026-11-12 (`docs/verification_log.md`, two entries); step 2, the small
-  generator edits (inter-sheet references, labels off the wires, the two stale headings), drawn 2026-12-29 and waiting
-  for sign-off (same file; before / after crops in `docs/img/sr_step2/`).
+  generator edits (inter-sheet references, labels off the wires, the two stale headings), drawn and signed off
+  2026-12-29 (same file; before / after crops in `docs/img/sr_step2/`).
 - `channel_strip_schematic_spec.md` — strip component-level spec, v5.6. Authoritative.
 - `bom/channel_strip_BOM.csv`, `channel_strip.net`, `pdf/channel_strip.pdf` — exports.
