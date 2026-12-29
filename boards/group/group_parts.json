@@ -46,7 +46,7 @@
    ]
   ],
   [
-   "SUBGROUP: sum (selected SUB bus), re-invert, insert, fader + post-amp, DRV134 out, pan to MIX, AFL  [spec 12]",
+   "SUBGROUP: sum (selected SUB bus), re-invert, insert, fader + post-amp, DRV135 out, pan to MIX, AFL  [spec 12]",
    [
     "FB1",
     "U1",
@@ -118,7 +118,7 @@
    ]
   ],
   [
-   "AUX MASTER: OPA1612 sum (selected AUX bus, 22K || 100p) + re-invert, level, buffer, DRV134 out, AFL  [spec 13]",
+   "AUX MASTER: OPA1612 sum (selected AUX bus, 22K || 100p) + re-invert, level, buffer, DRV135 out, AFL  [spec 13]",
    [
     "FB2",
     "U6",

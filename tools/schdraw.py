@@ -20,6 +20,8 @@ def snap(v): return round(v, 3)
 
 
 class Drawing:
+    allpins = {}                   # net -> {(ref, pin)} over the whole design; schgen.build() sets it, leaves() reads it
+
     def __init__(self, parts, pins_of, origin):
         self.parts, self.pins_of, self.ox, self.oy = parts, pins_of, origin[0], origin[1]
         self.place = {}            # (ref, unit) -> (x, y, rot, mirror) in mm, absolute
@@ -66,6 +68,10 @@ class Drawing:
     def nets(self, ref):
         """{pin: net} of a part (all its units)."""
         return {pn: net for pt in self.parts if pt['ref'] == ref for pn, net in pt['pins'].items()}
+
+    def leaves(self, net, refs):
+        """True when net also has a pin on a part that is not in refs: a node of these parts then needs a label."""
+        return any(r not in refs for r, _ in self.allpins.get(net, ()))
 
     def h(self, ref, x, y, left=None, text=None):
         """A two-pin part placed horizontally, the pin on net 'left' (default pin 1) on the left. Returns the net

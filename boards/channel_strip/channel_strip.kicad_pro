@@ -855,7 +855,10 @@
         "name": "channel_strip",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
-    ]
+    ],
+    "drawing": {
+      "intersheets_ref_show": true
+    }
   },
   "sheets": [
     [
