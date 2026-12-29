@@ -51,7 +51,7 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
 | RV3b / RV9b | `docs/proposals/clicks_followup_proposal.md` | 2026-10-29 | strip v5.7, master v0.14 | — |
 | FE1 | `docs/proposals/film_eol_proposal.md` | 2026-10-29 | order code only (same footprint); FE2 not taken | film_eol_proposal.patch |
 | SS1-SS3 | `docs/proposals/second_source_proposal.md` | 2026-11-03 | order codes for stage A's backordered parts; value label MBR140SFT1G; H3 keys on phase 1's strips | second_source_proposal.patch |
-| SR1-SR7 | `docs/reviews/schematic_readability_review.md` | SR1 2026-11-12 (all five sheets); step 2 (SR7, parts of SR4-SR6) drawn 2026-12-29, sign-off pending; SR2, SR3 and the rest of SR4-SR6 open | SR1: `psu`, `jig_load_board` and the three jack boards' `.kicad_sch`; step 2: the strip, group and master sheets (drawing only, `docs/verification_log.md`) | — |
+| SR1-SR7 | `docs/reviews/schematic_readability_review.md` | SR1 2026-11-12 (all five sheets); step 2 (SR7, parts of SR4-SR6) drawn and signed off 2026-12-29; SR2, SR3 and the rest of SR4-SR6 open | SR1: `psu`, `jig_load_board` and the three jack boards' `.kicad_sch`; step 2: the strip, group and master sheets (drawing only, `docs/verification_log.md`) | — |
 
 ## Files
 
