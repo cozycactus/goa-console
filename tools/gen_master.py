@@ -5,7 +5,7 @@ Same builder as the strip (schgen.py). The parts, reference allocation and circu
 master_lib.py (shared with gen_jig.py); this file is the master's netlist."""
 import os, sys
 from master_lib import *
-from schgen import sibling_sch
+from schgen import sibling_sch, WHOLE
 LATE_AFL, LATE_PH = [], []        # docs/proposals/clicks_proposal.md RV7 / RV8: parts made last (after D13)
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'boards', 'master', 'master.kicad_sch')
@@ -88,29 +88,28 @@ b = block('POWER-ON MUTE: rails > ~14 V for ~2.7 s closes all six relays; either
 dz = ref('D'); P(b, dz, 'DZ', 'BZT52C6V2', {2: 'GNDD', 1: 'VREF6'}, mpn='Diodes BZT52C6V2-7-F'); rz = R(b, '4K7', '+VBUS', 'VREF6')
 sp1, sp2 = R(b, '56K', '+VBUS', 'SENSE_P'), R(b, '47K', 'SENSE_P', 'GNDD')       # +V < 13.6 V -> fault
 rn = R(b, '22K', 'VREF6', 'SENSE_N'); sn2 = R(b, '64K9', 'SENSE_N', '-VBUS')    # -V above -14.3 V -> fault (crosses +1.0 V, RV9; was -14.4 with 51K to GNDD)
-chain(b, '+VBUS', [('s', rz), ('g', dz)], 'VREF6'); chain(b, '+VBUS', [('s', sp1), ('g', sp2)], 'SENSE_P')
-chain(b, 'VREF6', [('s', rn), ('g', sn2)], 'SENSE_N')
+MUTE = dict(dz=dz, rz=rz, rp1=sp1, rp2=sp2, rn1=rn, rn2=sn2)        # the parts by role, for the one drawing (SR2)
+WHOLE.add(id(b)); frag(b, 104, 30, lambda d: frags.power_on_mute(d, MUTE))
 uc = cmp(b, 'SENSE_P', 'VREF6', 'RAIL_OK'); ca = LAST[0]; cmp(b, 'SENSE_REF', 'SENSE_N', 'RAIL_OK'); cb = LAST[0]
 # RV9: the - V detector's + input on +1.0 V (VREF6 / 61K x 10K), not GNDD: with -V lost -VL sits at ~+0.5 V and GNDD would
 # be below the LM393B's own V-; SENSE_N reads +0.34 V normally, +4.7 V with -V gone, both inside the input range
 LATE_RV9 = b                                      # the divider is made last (docs/proposals/clicks_proposal.md): no other ref moves
-frag(b, 20, 18, lambda d: frags.comparators(d, [(ca, False), (cb, False)], out='RAIL_OK'))     # window: wired-AND
+MUTE.update(ua=ca, ub=cb)              # window: wired-AND
 for x in (dz, rz, rn): near(x, uc)     # the 6.2 V reference beside both comparators that read it (it ran ~110 mm)
-chain(b, '+VL', [('s', R(b, '10K', '+VL', 'RAIL_OK', mpn='Panasonic ERJ-P06J103V'))], 'RAIL_OK')   # ~33 V in a one-rail brown-out (MG12)
+MUTE['rpu'] = R(b, '10K', '+VL', 'RAIL_OK', mpn='Panasonic ERJ-P06J103V')   # ~33 V in a one-rail brown-out (MG12)
 # timer and Schmitt: values from sim/mute.cir (closes 2.6-2.8 s after both rails pass threshold; contacts open
 # <= ~8.5 ms after either rail drops; any fault longer than ~8 ms re-arms the full delay). The reset and fast-release
 # resistors are 4K7, not 2K2: at a one-rail loss one LM393 output sinks ~12 mA instead of ~23 mA
 rt = R(b, '2M2', 'RAIL_OK', 'MUTE_T')
 ct = ref('C'); P(b, ct, 'C', '2.2u film 63V', {1: 'MUTE_T', 2: 'GNDD'}, fp=FILM_2U2, mpn='KEMET MMK5225K63J06L4BULK (PET 63V; replaces the obsolete WIMA MKS2C042201K00KSSD)')
 dr, rr_, dc = D(b, 'MUTE_T', 'MUTE_TX'), R(b, '4K7', 'MUTE_TX', 'RAIL_OK'), D(b, 'GNDD', 'MUTE_T')   # reset path, clamp at -0.7 V
-chain(b, 'RAIL_OK', [('s', rt), ('g', ct), ('g', dc)], 'MUTE_T'); chain(b, 'MUTE_T', [('s', dr), ('s', rr_)], 'RAIL_OK')
-near(cmp(b, 'MUTE_T', 'VREF6', 'MUTE_GO'), uc); cs_ = LAST[0]; frag(b, 20, 10, lambda d: frags.comparators(d, [(cs_, False)]))
-chain(b, 'MUTE_GO', [('s', R(b, '22M', 'MUTE_GO', 'MUTE_T', mpn='Yageo RC0805JR-0722ML'))], 'MUTE_T')
-chain(b, '+VL', [('s', R(b, '4K7', '+VL', 'MUTE_GO', mpn='Panasonic ERJ-P06J472V'))], 'MUTE_GO')   # sinks to -VL: 230 mW per power-up (MG12)
+near(cmp(b, 'MUTE_T', 'VREF6', 'MUTE_GO'), uc)
+MUTE.update(rt=rt, ct=ct, drs=dr, rrs=rr_, dct=dc, us=LAST[0], rh=R(b, '22M', 'MUTE_GO', 'MUTE_T', mpn='Yageo RC0805JR-0722ML'))
+MUTE['rgo'] = R(b, '4K7', '+VL', 'MUTE_GO', mpn='Panasonic ERJ-P06J472V')   # sinks to -VL: 230 mW per power-up (MG12)
 rb4 = R(b, '4K7', 'MUTE_GO', 'RLY_B')
 df, rf4, db_ = D(b, 'RLY_B', 'RLY_BX'), R(b, '4K7', 'RLY_BX', 'RAIL_OK'), D(b, 'GNDD', 'RLY_B')      # fast release, base clamp
-chain(b, 'MUTE_GO', [('s', rb4), ('g', db_)], 'RLY_B'); chain(b, 'RLY_B', [('s', df), ('s', rf4)], 'RAIL_OK')
-qd = ref('Q'); P(b, qd, 'NPN', 'MMBT3904', {1: 'RLY_B', 2: 'GNDD', 3: 'RLY_DRV'}); frag(b, 12, 10, lambda d: frags.npn(d, qd))
+qd = ref('Q'); P(b, qd, 'NPN', 'MMBT3904', {1: 'RLY_B', 2: 'GNDD', 3: 'RLY_DRV'})
+MUTE.update(rb=rb4, drl=df, rrl=rf4, db=db_, q=qd)
 
 # ================================================================ PART 2: aux masters 5-6  [13]
 # Subgroups 1-4, aux masters 1-4 and stereo returns 1-4 are on the four group modules (tools/gen_group.py,
@@ -191,26 +190,24 @@ b = block('PFL DETECT (0.92 V per press vs 0.50 V; 2 x 1N4148 clamp, 1u debounce
 # hysteresis. Both comparators sink while no key is pressed: A is the DG413 logic (MON), B holds the flasher off
 pd1, pr1, pr2 = R(b, '10K', 'PFLDET', 'GNDD'), R(b, '330K', '+VL', 'PFL_REF'), R(b, '10K', 'PFL_REF', 'GNDD')
 pdd1, pdd2, pdc = D(b, 'PFLDET', 'PFL_CL'), D(b, 'PFL_CL', 'GNDD'), C(b, '1u', 'PFLDET', 'GNDD')
-chain(b, '+VL', [('s', pr1), ('g', pr2)], 'PFL_REF'); chain(b, 'PFLDET', [('g', pd1), ('g', pdc), ('s', pdd1), ('g', pdd2)])
 with new_package('LM393', 'VL'):        # one package for both, beside the DG413 so PFL_ON_RAW stays short
     pc = cmp(b, 'PFLDET', 'PFL_REF', 'PFL_ON_RAW'); pa = LAST[0]; cmp(b, 'PFLDET', 'PFL_REF', 'FL_HOLD'); pb = LAST[0]
-frag(b, 20, 18, lambda d: frags.comparators(d, [(pa, False), (pb, False)]))
 pu1, ph1 = R(b, '100K', '+5VL', 'PFL_ON_RAW'), R(b, '10M', 'PFL_ON_RAW', 'PFLDET'); near(pu1, pc); near(ph1, pc)   # logic level, hysteresis
 r = R(b, '10K', 'PFL_ON_RAW', 'PFL_ON'); near(r, dg); near(pc, r)    # bounds IN clamp current while rails settle
-chain(b, '+5VL', [('s', pu1)], 'PFL_ON_RAW'); chain(b, 'PFL_ON_RAW', [('s', ph1)], 'PFLDET'); chain(b, 'PFL_ON_RAW', [('s', r)], 'PFL_ON')
+PFLD = dict(rin=pd1, c=pdc, d1=pdd1, d2=pdd2, r1=pr1, r2=pr2, ua=pa, ub=pb, rpu=pu1, rh=ph1, rs=r)
+WHOLE.add(id(b)); frag(b, 60, 24, lambda d: frags.pfl_detect(d, PFLD))
 
 b = block('RUDE SOLO: ~2 Hz flasher, PFL ACTIVE LED; held off through FL_N while no key is pressed')
 # while released, the hold comparator pulls FL_N to about -VL through the 1N4148, so FL_OUT stays high (LED off); on a
 # press it lets go, the first flash comes ~0.6 s later, then ~0.17 s on every ~0.53 s (sim/flasher.cir)
 f1, f2, f3 = R(b, '100K', '+VL', 'FL_P'), R(b, '100K', 'FL_P', 'GNDD'), R(b, '100K', 'FL_OUT', 'FL_P')
 f4, f5, f6 = R(b, '1M', 'FL_OUT', 'FL_N'), C(b, '330n', 'FL_N', 'GNDD'), D(b, 'FL_N', 'FL_HOLD')
-cmp(b, 'FL_P', 'FL_N', 'FL_OUT'); fc = LAST[0]; frag(b, 20, 10, lambda d: frags.comparators(d, [(fc, False)]))
+cmp(b, 'FL_P', 'FL_N', 'FL_OUT'); fc = LAST[0]
 f7 = R(b, '10K', '+VL', 'FL_OUT')
 f8 = R(b, '3K3', '+VL', 'FL_LA', mpn='Panasonic ERJ-P06J332V')     # the LED returns to -VL: ~31 V, 297 mW peak (MG13)
 f9 = ref('D'); P(b, f9, 'LED', 'PFL ACTIVE red 5mm', {2: 'FL_LA', 1: 'FL_OUT'}, fp='LED_THT:LED_D5.0mm', mpn='Kingbright WP7113ID')
-chain(b, '+VL', [('s', f1), ('g', f2)], 'FL_P'); chain(b, 'FL_OUT', [('s', f3)], 'FL_P')
-chain(b, 'FL_OUT', [('s', f4), ('g', f5), ('s', f6)], 'FL_HOLD'); chain(b, '+VL', [('s', f7)], 'FL_OUT')
-chain(b, '+VL', [('s', f8), ('s', f9)], 'FL_OUT')
+RUDE = dict(r1=f1, r2=f2, rh=f3, rt=f4, c=f5, dh=f6, u=fc, ru=f7, rl=f8, led=f9)
+WHOLE.add(id(b)); frag(b, 54, 21, lambda d: frags.flasher(d, RUDE))
 
 b = block('CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, mute relays, TRS outs')
 rvc = ref('RV'); P(b, rvc, 'POT2', 'C/Room level 10K log dual', {1: 'GNDA', 3: 'CRP_L', 2: 'CRW_L', 4: 'GNDA', 6: 'CRP_R', 5: 'CRW_R'}, mpn=POT2A_MPN)
@@ -303,7 +300,6 @@ for sd in 'LR':
     for s0, ks in (('A', range(1, 11)), ('B', range(11, 21))):
         src = f'{m}{s0}_0'; base, emit = f'{m}{s0}_QB', f'{m}{s0}_QE'
         e1, e2, e3, e4 = R(b, '120R', '+VM', emit), D(b, '+VM', f'{m}{s0}_D1'), D(b, f'{m}{s0}_D1', base), R(b, '27K', base, '-VM')
-        chain(b, '+VM', [('s', e1)], emit); chain(b, '+VM', [('s', e2), ('s', e3), ('g', e4)], base)
         q = ref('Q'); P(b, q, 'PNP', 'BCP53-16', {1: base, 2: src, 3: emit, 4: src}); leds, cus = [], []
         for i, k in enumerate(ks):
             node = f'{m}{s0}_{i}'; nxt = f'{m}{s0}_{i + 1}' if i < 9 else '-VM'
@@ -311,7 +307,7 @@ for sd in 'LR':
             if i == 0: near(q, led)     # current source at the top of its string (the collector node is the string's)
             u = cmp(b, f'{m}_DET', f'{m}_T{k}', node, 'LM2901', 'VM'); cus.append(LAST[0])
             if u not in decoupling: near(u, led)        # each LM2901 beside the first LED it drives
-        frag(b, 58, 53, lambda d, a=(q, leds, cus): frags.bar(d, *a, per=5))   # the string in two columns (A4 pages)
+        frag(b, 58, 50, lambda d, a=(q, leds, cus, (e1, e2, e3, e4)): frags.bar(d, *a, per=5))   # the string in two columns (A4 pages)
 spares(b)
 
 import os
@@ -339,11 +335,11 @@ for n in (1, 3, 5, 7, 19): P(b, ref('JP'), 'SJ2', f'SPARE{n} to GNDA', {1: f'SPA
 # films, the phones gain-set 100u NP, the -V-loss comparator's +1.0 V reference divider
 for bb, a in LATE_AFL: C(bb, '2.2u', a + '_OUT', a + '_AFLC')
 for bb, sd in LATE_PH: C(bb, '33u NP 25V', f'PH_G{sd}', 'GNDA')     # 33u (D8 can; a D10 finds no spot on the full bottom): 2.2 Hz
-chain(LATE_RV9, 'VREF6', [('s', R(LATE_RV9, '51K', 'VREF6', 'SENSE_REF')), ('g', R(LATE_RV9, '10K', 'SENSE_REF', 'GNDD'))], 'SENSE_REF')
+MUTE.update(rr1=R(LATE_RV9, '51K', 'VREF6', 'SENSE_REF'), rr2=R(LATE_RV9, '10K', 'SENSE_REF', 'GNDD'))
 # RV9b (docs/proposals/clicks_followup_proposal.md, 2026-10-29): base-emitter 4K7 on the relay driver. With -V lost, -VL sits at ~+0.5 V and the
 # comparators' low output is referenced to it: 0.65-1.0 V on Q's base through the 4K7 alone held a closed relay at 11-21 % of
 # its coil current at the LM393B's V_OL corner (sim/review/clicks/mute_rbe.cir); divided 2:1 it is 0.2 uA. Made last.
-chain(LATE_RV9, 'RLY_B', [('g', R(LATE_RV9, '4K7', 'RLY_B', 'GNDD'))], 'RLY_B')
+MUTE['rbe'] = R(LATE_RV9, '4K7', 'RLY_B', 'GNDD')
 parts_sidecar(OUT)
 build(OUT, 'master', 'Master section - goa console',
       {1: 'Generated by tools/gen_master.py from master_section_spec.md v0.14',
