@@ -283,31 +283,6 @@ def ground(d, pt, net):
     d.gnd(pt, net)
 
 
-def comparators(d, units, out=None):
-    """Comparators stacked 8 grid apart, each input wired to its label (or a ground symbol); out: the shared output
-    net of a wired-AND pair, joined on a vertical. units: [((ref, unit), lm2901)].  18 x 8 per unit"""
-    for k, (u, lm) in enumerate(units):
-        y = 4 + 8 * k; p = pins(u, lm); n = d.nets(u[0])
-        d.at(u[0], 8, y, unit=u[1])
-        for pn, yy in ((p[0], y - 1), (p[1], y + 1)):
-            net = n[str(pn)]
-            if net in GROUNDS: d.w((u[0], pn), (2, yy)); d.gnd((2, yy), net, 'L')
-            else: d.w((u[0], pn), (1, yy)); d.port(net, (1, yy))
-        if out: d.w((u[0], p[2]), (13, y))
-        else: d.w((u[0], p[2]), (15, y)); d.port(n[str(p[2])], (15, y), 'R')
-    if out:
-        d.w((13, 4), (13, 4 + 8 * (len(units) - 1))); d.w((13, 4), (16, 4)); d.port(out, (16, 4), 'R')
-
-
-def npn(d, q):
-    """NPN switch: base, collector and emitter to their labels (emitter to a ground symbol).  10 x 9"""
-    n = d.nets(q)
-    d.at(q, 4, 4); d.w((q, 1), (1, 4)); d.port(n['1'], (1, 4))
-    d.w((q, 3), (5, 1)); d.port(n['3'], (5, 1), 'U')
-    if n['2'] in GROUNDS: d.w((q, 2), (5, 7)); ground(d, (5, 7), n['2'])
-    else: d.w((q, 2), (5, 8)); d.port(n['2'], (5, 8), 'D')
-
-
 def dg_pair(d, u, a, b):
     """Two DG413 sections into one D node (PFL switcher): a, b = (unit, S pin, D pin, IN pin); S from the left,
     the D sides joined on the right, IN labelled.  16 x 12"""
@@ -387,14 +362,20 @@ def spare(d, u):
     d.w((u[0], p[2]), (12, 3), (12, 6), (4, 6), (4, 4), (u[0], p[1]))
 
 
-def bar(d, q, leds, cmps, per=10):
-    """Meter LED string: the PNP current source on top (emitter up, collector into the string), LEDs down to -VM;
-    comparator k beside the anode of LED k, its output pulling that node; + inputs on one DET line per column.
-    per: LEDs per column; a longer string continues at the top of the next column, the node between joined by its
-    label.  26 x 93 (per=10), 58 x 53 (per=5)"""
-    n = d.nets(q)
-    d.at(q, 17, 3, mirror='x'); d.w((q, 3), (18, -1), (21, -1)); d.port(n['3'], (21, -1), 'R')
-    d.w((q, 1), (13, 3)); d.port(n['1'], (13, 3))
+def bar(d, q, leds, cmps, src, per=10):
+    """Meter LED string with its current source: on top the PNP (emitter up, collector into the string), fed from the left:
+    +V through the emitter resistor, two diodes and the bias resistor to -V on the base; LEDs down to -VM; comparator k
+    beside the anode of LED k, its output pulling that node; + inputs on one DET line per column. src: (emitter R, diode,
+    diode, bias R). per: LEDs per column; a longer string continues at the top of the next column, the node between
+    joined by its label.  58 x 50 (per=5)"""
+    n = d.nets(q); re_, da, db, rb = src; top = d.nets(re_)['1']
+    d.at(q, 17, 3, mirror='x')
+    d.port(top, (1, 2)); d.w((1, 2), (2, 2)); d.w((2, 0), (2, 3))                             # the rail
+    d.h(re_, 8, 0, left=top, text='U'); d.w((2, 0), (6.5, 0)); d.w((9.5, 0), (18, 0), (q, 3))
+    d.w((18, 0), (19, 0)); d.port(n['3'], (19, 0), 'R')
+    mid = d.h(da, 4.5, 3, left=top); d.w((2, 3), (3, 3)); d.h(db, 8, 3, left=mid); d.w((6, 3), (6.5, 3)); d.w((9.5, 3), (q, 1))
+    d.w((12, 3), (12, 4)); d.port(n['1'], (12, 4), 'R'); neg = d.v(rb, 12, 5.5, top=n['1'], text='L')
+    d.w((12, 7), (12, 7.5)); d.port(neg, (12, 7.5), 'R')
     y0 = 9; d.w((q, 2), (18, y0)); d.w((q, 4), (19, 6), (18, 6))
     det = d.nets(cmps[0][0])[str(pins(cmps[0], True)[0])]
     for c in range(0, len(leds), per):
@@ -407,10 +388,88 @@ def bar(d, q, leds, cmps, per=10):
             d.w((u[0], p[0]), (X + 3, y - 1)); d.w((u[0], p[1]), (X, y + 1)); d.port(nu[str(p[1])], (X, y + 1))
             d.w((u[0], p[2]), (X + 18, y))
             node = d.nets(led)['2']; d.v(led, X + 18, y + 4, top=node)
-            d.w((X + 18, y), (X + 18, y + 2.5)); d.w((X + 18, y + 5.5), (X + 18, y + 8))
+            d.w((X + 18, y), (X + 18, y + 2.5)); d.w((X + 18, y + 5.5), (X + 18, y + (6.5 if i == len(col) - 1 else 8)))
         yl = y0 + 8 * (len(col) - 1)
         d.w((X, y0 - 3), (X + 3, y0 - 3), (X + 3, yl - 1)); d.port(det, (X, y0 - 3))
-        d.port(d.nets(col[-1][0])['1'], (X + 18, yl + 8), 'D')
+        d.port(d.nets(col[-1][0])['1'], (X + 18, yl + 6.5), 'D')
+
+
+def down(d, r, x, y, top, g='GNDD', text=None):
+    """A two-pin part from the line at (x, y) down to its ground symbol, on a stub of one grid."""
+    d.w((x, y), (x, y + 1)); d.v(r, x, y + 2.5, top=top, text=text); d.gnd((x, y + 4), g)
+
+
+def power_on_mute(d, m):
+    """The master's power-on mute, one drawing: dividers -> window comparator (wired-AND) -> RAIL_OK -> 2M2 / 2.2u with its
+    fast reset -> Schmitt -> relay driver; the fast release runs back under it. No wires cross; VREF6 reaches the Schmitt
+    by its label. m: the parts by role, filled as they are created.  104 x 30"""
+    ua, ub, us = m['ua'], m['ub'], m['us']; (ap, an, ao), (bp, bn, bo), (sp, sn, so) = pins(ua), pins(ub), pins(us)
+    d.at(ua[0], 30, 8, unit=ua[1]); d.at(ub[0], 30, 21, unit=ub[1], mirror='x'); d.at(us[0], 69, 14, unit=us[1])
+    # +V: divider to U-A's +
+    d.port('+VBUS', (3, 7)); d.h(m['rp1'], 7, 7, left='+VBUS', text='U'); d.w((3, 7), (5.5, 7)); d.w((8.5, 7), (ua[0], ap))
+    down(d, m['rp2'], 11, 7, 'SENSE_P'); d.port('SENSE_P', (17, 7), 'U')
+    # 6.2 V reference: to U-A's -, down to the two dividers of U-B
+    d.port('+VBUS', (3, 15)); d.h(m['rz'], 7, 15, left='+VBUS', text='U'); d.w((3, 15), (5.5, 15))
+    d.w((8.5, 15), (24, 15), (24, 9), (ua[0], an)); down(d, m['dz'], 11, 15, 'VREF6', text='L'); d.port('VREF6', (19, 15), 'U')
+    d.w((22, 15), (22, 16)); d.v(m['rn1'], 22, 17.5, top='VREF6'); d.w((22, 19), (22, 21)); d.w((22, 20), (ub[0], bn))
+    d.port(d.v(m['rn2'], 22, 22.5, top='SENSE_N'), (22, 24.5)); d.w((22, 24), (22, 24.5)); d.w((22, 20), (21, 20)); d.port('SENSE_N', (21, 20))
+    d.w((15, 15), (15, 19.5)); d.v(m['rr1'], 15, 21, top='VREF6', text='L'); d.w((15, 22.5), (15, 26), (26, 26), (26, 22), (ub[0], bp))
+    down(d, m['rr2'], 15, 26, 'SENSE_REF', text='L'); d.port('SENSE_REF', (19, 26), 'D')
+    # wired-AND with its pull-up
+    d.w((ua[0], ao), (36, 8)); d.w((ub[0], bo), (36, 21)); d.w((36, 5.5), (36, 25), (54.5, 25))
+    d.v(m['rpu'], 36, 4, top='+VL'); d.port('+VL', (36, 2.5), 'U'); d.w((36, 18), (37, 18)); d.port('RAIL_OK', (37, 18), 'R')
+    # timer: charge through 2M2, reset through 4K7 and the diode
+    d.w((36, 13), (41.5, 13)); d.h(m['rt'], 43, 13, left='RAIL_OK', text='D'); d.w((44.5, 13), (us[0], sp))
+    d.w((38, 13), (38, 9), (39.5, 9)); d.h(m['rrs'], 41, 9, left='RAIL_OK', text='U'); d.w((42.5, 9), (43.5, 9))
+    d.h(m['drs'], 45, 9, left=d.nets(m['drs'])['1']); d.w((46.5, 9), (48, 9), (48, 13))
+    down(d, m['dct'], 50, 13, 'MUTE_T'); down(d, m['ct'], 55, 13, 'MUTE_T'); d.port('MUTE_T', (59, 13), 'U')
+    # Schmitt with its 22M and pull-up
+    d.w((us[0], sn), (65, 15)); d.port('VREF6', (65, 15))
+    d.w((64, 13), (64, 9), (67.5, 9)); d.h(m['rh'], 69, 9, left='MUTE_T', text='U'); d.w((70.5, 9), (74, 9), (74, 14))
+    d.w((us[0], so), (79.5, 14)); d.v(m['rgo'], 77, 10.5, top='+VL'); d.port('+VL', (77, 9), 'U'); d.w((77, 12), (77, 14))
+    d.port('MUTE_GO', (76, 14), 'D')
+    # relay driver, and the fast release back to RAIL_OK
+    q = m['q']; d.at(q, 97, 14); d.h(m['rb'], 81, 14, left='MUTE_GO', text='U'); d.w((82.5, 14), (q, 1))
+    down(d, m['db'], 86, 14, 'RLY_B'); down(d, m['rbe'], 91.5, 14, 'RLY_B')
+    d.w((q, 3), (98, 11)); d.port('RLY_DRV', (98, 11), 'U'); d.w((q, 2), (98, 17)); d.gnd((98, 17), 'GNDD')
+    d.w((84, 14), (84, 25), (65.5, 25)); d.w((84, 21), (85, 21)); d.port('RLY_B', (85, 21), 'R')
+    d.h(m['drl'], 64, 25, left=d.nets(m['drl'])['1']); d.h(m['rrl'], 56, 25, left='RAIL_OK', text='U'); d.w((57.5, 25), (62.5, 25))
+    for text, x, y in (('Window: both rails up', 25, 2), ('Delay, fast reset', 41, 5), ('Schmitt', 67, 5), ('Relay driver', 86, 5),
+                       ('Fast release', 57, 28.5)):
+        d.note(text, (x, y))
+
+
+def pfl_detect(d, m):
+    """PFL detect: 10K, 1u and two diodes on PFLDET; the 0.50 V reference between the two comparators, PFLDET around it to
+    both; U-A with its pull-up to +5VL, 10M hysteresis and 10K drives the DG413, U-B holds the flasher off.  60 x 24"""
+    ua, ub = m['ua'], m['ub']; (ap, an, ao), (bp, bn, bo) = pins(ua), pins(ub)
+    d.at(ua[0], 38, 9, unit=ua[1]); d.at(ub[0], 38, 21, unit=ub[1], mirror='x')
+    d.port('PFLDET', (0, 8)); d.w((0, 8), (ua[0], ap)); d.w((19, 8), (19, 22), (ub[0], bp))
+    down(d, m['rin'], 3, 8, 'PFLDET'); down(d, m['c'], 8, 8, 'PFLDET')
+    d.w((13, 8), (13, 9)); cl = d.v(m['d1'], 13, 10.5, top='PFLDET'); d.w((13, 12), (13, 13)); d.v(m['d2'], 13, 14.5, top=cl); d.gnd((13, 16), 'GNDD')
+    d.port('+VL', (23, 14)); d.w((23, 14), (24.5, 14)); d.h(m['r1'], 26, 14, left='+VL', text='U'); d.w((27.5, 14), (33, 14))
+    down(d, m['r2'], 29, 14, 'PFL_REF', text='L'); d.port('PFL_REF', (31, 14), 'U')
+    d.w((ua[0], an), (33, 10), (33, 20), (ub[0], bn))
+    d.w((31, 8), (31, 4), (36.5, 4)); d.h(m['rh'], 38, 4, left='PFLDET', text='U'); d.w((39.5, 4), (43, 4), (43, 9))
+    d.w((ua[0], ao), (51.5, 9)); d.v(m['rpu'], 46, 5.5, top='+5VL'); d.port('+5VL', (46, 4), 'U'); d.w((46, 7), (46, 9))
+    d.port('PFL_ON_RAW', (48, 9), 'D'); d.h(m['rs'], 53, 9, left='PFL_ON_RAW', text='U'); d.w((54.5, 9), (57, 9)); d.port('PFL_ON', (57, 9), 'R')
+    d.w((ub[0], bo), (44, 21)); d.port('FL_HOLD', (44, 21), 'R')
+    d.note('DG413 logic', (51, 5)); d.note('Holds the flasher off', (44, 18.5))
+
+
+def flasher(d, m):
+    """Relaxation oscillator: the threshold divider with its hysteresis resistor over the comparator, the timing 1M / 330n
+    under it, the hold diode on the timing node, the LED on the output.  54 x 21"""
+    u = m['u']; p, n, o = pins(u); d.at(u[0], 26, 9, unit=u[1], text='U')
+    d.port('+VL', (9, 8)); d.w((9, 8), (10.5, 8)); d.h(m['r1'], 12, 8, left='+VL', text='U'); d.w((13.5, 8), (u[0], p))
+    down(d, m['r2'], 15, 8, 'FL_P', text='L'); d.port('FL_P', (17, 8), 'U')
+    d.w((20, 8), (20, 3), (24.5, 3)); d.h(m['rh'], 26, 3, left='FL_P', text='U'); d.w((27.5, 3), (31, 3), (31, 16), (27.5, 16))
+    d.port('FL_HOLD', (5, 16)); d.w((5, 16), (8.5, 16)); d.h(m['dh'], 10, 16, left='FL_HOLD'); d.w((11.5, 16), (24.5, 16))
+    down(d, m['c'], 17, 16, 'FL_N'); d.h(m['rt'], 26, 16, left='FL_N', text='D'); d.w((u[0], n), (21, 10), (21, 16))
+    d.w((21, 13), (22, 13)); d.port('FL_N', (22, 13), 'R')
+    d.w((u[0], o), (31, 9), (43, 9), (43, 8)); d.v(m['ru'], 35, 5.5, top='+VL'); d.port('+VL', (35, 4), 'U'); d.w((35, 7), (35, 9))
+    d.port('FL_OUT', (38, 9), 'D')
+    d.port('+VL', (43, 0), 'U'); d.w((43, 0), (43, 1)); la = d.v(m['rl'], 43, 2.5, top='+VL'); d.w((43, 4), (43, 5)); d.v(m['led'], 43, 6.5, top=la)
 
 
 def vl_supply(d, r, dz, c, ds, flag):

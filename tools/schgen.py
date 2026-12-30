@@ -73,6 +73,7 @@ HIDE_PIN_NAMES = HIDE_PIN_NUMBERS | {'SW', 'LINK', 'HDR', 'CONN6', 'CONN2', 'TAB
 blocks = []          # (title, [parts])
 DRAW = {}            # id(parts list) -> draw function (schdraw.Drawing): the block is drawn, not laid out in rows
 FRAGS = {}           # id(parts list) -> [(w, h, fn)]: drawn fragments of a block, laid out by flow() (tools/frags.py)
+WHOLE = set()        # id(parts list): on pages the block starts with its first fragment (its circuit), never with a smaller one
 def frag(b, w, h, fn, last=False): FRAGS.setdefault(id(b), []).append((w, h, fn, last))   # last: after the others (power units)
 
 def frag_box(parts, pins_of, w, h, fn, tight=False):
@@ -448,7 +449,8 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
                 return 'next' if py + rowh + 3 + h <= H else None
             while queue:
                 # in order, but when the next box doesn't fit, a later (smaller) one of the same block may fill the page
-                k = next((i for i, (_, _, w, h, _) in enumerate(queue) if fits(w, h)), None)
+                ahead = queue[:1] if seg is None and id(parts) in WHOLE else queue
+                k = next((i for i, (_, _, w, h, _) in enumerate(ahead) if fits(w, h)), None)
                 if k is None:                                              # page full: the block runs on overleaf
                     cont = seg is not None
                     pagelist.append(segs); segs, py, seg, x, rowh = [], 0, None, 0, 0
