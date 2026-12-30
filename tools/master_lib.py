@@ -249,13 +249,13 @@ def routing(b, srcl, srcr, busl, busr, name):               # strip-style routin
     P(b, sw, 'SW', name, {5: c, 4: busr, 6: 'GNDA'}, unit=2)
     frag(b, 16, 11, lambda d: frags.routing(d, srcl, srcr, busl, busr, rl, rr, sw))
 
-def afl(b, junction, name):                                 # PFL/AFL switch: 22K (or 43K pair) junction -> PFL bus
+def afl(b, junction, name, feeds=()):                                 # PFL/AFL switch: 22K (or 43K pair) junction -> PFL bus
     sw = ref('SW'); on, la = f'{sw}_ON', f'{sw}_LA'
     P(b, sw, 'SW', name, {2: junction, 1: 'PFL', 3: 'GNDA'}, unit=1)
     P(b, sw, 'SW', name, {5: '+VL', 4: on, 6: 'NC'}, unit=2)
     rd, rl = R(b, '100K', on, 'PFLDET'), R(b, '4K7', on, la); led = ref('D')
     P(b, led, 'LED', name + ' red', {2: la, 1: 'GNDD'}, mpn=LED_MPN['red'])
-    frag(b, 20, 15, lambda d: frags.afl(d, junction, sw, rd, rl, led))
+    frag(b, 30 if feeds else 20, 15, lambda d: frags.afl(d, junction, sw, rd, rl, led, feeds))
 
 DEFER = []                      # parts created at the end (before the spares): new circuits keep every other ref
 

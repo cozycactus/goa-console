@@ -245,9 +245,9 @@ for sd in 'LR':
     # the 100p from the op-amp's output, not from PHO: the LME49600 stays out of the HF loop (hand-over at 339 kHz);
     # from PHO the composite was unstable (docs/reviews/master_group_review.md MG2)
     prf = R(b, '4K7', out, pn); pcf = C(b, '100p C0G', drv, pn); near(pcf, ua); prg = R(b, '2K2', pn, f'PH_G{sd}')
-    LATE_PH.append((b, sd))                       # RV8: the 33u NP is made last (DC gain 1, 2.2 Hz; ~19-79 mV off the cans)
-    frag(b, 44, 21, lambda d, sd=sd, a=(pc_, pr_, p22, pu_, u, xs, prf, pcf, prg, out):
-         frags.phones(d, f'PHW_{sd}', a[3], a[0], a[1], a[2], a[4], a[5][4], a[6], a[7], a[8], a[5][:4], a[9]))
+    LATE_PH.append((b, sd, []))                       # RV8: the 33u NP is made last (DC gain 1, 2.2 Hz; ~19-79 mV off the cans)
+    frag(b, 44, 22, lambda d, sd=sd, cg=LATE_PH[-1][2], a=(pc_, pr_, p22, pu_, u, xs, prf, pcf, prg, out):
+         frags.phones(d, f'PHW_{sd}', a[3], a[0], a[1], a[2], a[4], a[5][4], a[6], a[7], a[8], cg[0], a[5][:4], a[9]))
 # the composite is DC-coupled: a one-rail fault would hold ~1 V DC on the phones, so they get a mute relay too;
 # the contacts sit after the feedback tap (<= 0.1 ohm outside the loop)
 relay(b, 'PHO_L', 'PHJ_L', 'PHO_R', 'PHJ_R', gnd='PHONESGND')
@@ -334,7 +334,7 @@ for n in (1, 3, 5, 7, 19): P(b, ref('JP'), 'SJ2', f'SPARE{n} to GNDA', {1: f'SPA
 # docs/proposals/clicks_proposal.md RV7 / RV8 / RV9 (signed off 2026-10-28), made last so every ref above stays: the aux 5 / 6 AFL
 # films, the phones gain-set 100u NP, the -V-loss comparator's +1.0 V reference divider
 for bb, a in LATE_AFL: C(bb, '2.2u', a + '_OUT', a + '_AFLC')
-for bb, sd in LATE_PH: C(bb, '33u NP 25V', f'PH_G{sd}', 'GNDA')     # 33u (D8 can; a D10 finds no spot on the full bottom): 2.2 Hz
+for bb, sd, cg in LATE_PH: cg.append(C(bb, '33u NP 25V', f'PH_G{sd}', 'GNDA'))     # 33u (D8 can; a D10 finds no spot on the full bottom): 2.2 Hz
 MUTE.update(rr1=R(LATE_RV9, '51K', 'VREF6', 'SENSE_REF'), rr2=R(LATE_RV9, '10K', 'SENSE_REF', 'GNDD'))
 # RV9b (docs/proposals/clicks_followup_proposal.md, 2026-10-29): base-emitter 4K7 on the relay driver. With -V lost, -VL sits at ~+0.5 V and the
 # comparators' low output is referenced to it: 0.65-1.0 V on Q's base through the 4K7 alone held a closed relay at 11-21 % of
