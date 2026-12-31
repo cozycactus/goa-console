@@ -416,6 +416,100 @@
         )
       )
     )
+
+    (symbol "goa-console:+VM" (power) (pin_numbers hide) (pin_names (offset 0) hide) (in_bom yes) (on_board yes)
+      (property "Reference" "#PWR" (at 0 -3.81 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "Value" "+VM" (at 0 3.556 0)
+        (effects (font (size 1.27 1.27)))
+      )
+      (property "Footprint" "" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "Datasheet" "" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "Description" "Power symbol creates a global label with name \"+VM\", positive meter rail" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "ki_keywords" "global power" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (symbol "+VM_0_1"
+        (polyline
+          (pts
+            (xy -0.762 1.27)
+            (xy 0 2.54)
+          )
+          (stroke (width 0) (type default))
+          (fill (type none))
+        )
+        (polyline
+          (pts
+            (xy 0 2.54)
+            (xy 0.762 1.27)
+          )
+          (stroke (width 0) (type default))
+          (fill (type none))
+        )
+        (polyline
+          (pts
+            (xy 0 0)
+            (xy 0 2.54)
+          )
+          (stroke (width 0) (type default))
+          (fill (type none))
+        )
+      )
+      (symbol "+VM_1_1"
+        (pin power_in line (at 0 0 90) (length 0) hide
+          (name "+VM" (effects (font (size 1.27 1.27))))
+          (number "1" (effects (font (size 1.27 1.27))))
+        )
+      )
+    )
+
+    (symbol "goa-console:-VM" (power) (pin_numbers hide) (pin_names (offset 0) hide) (in_bom yes) (on_board yes)
+      (property "Reference" "#PWR" (at 0 -6.35 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "Value" "-VM" (at 0 -3.81 0)
+        (effects (font (size 1.27 1.27)))
+      )
+      (property "Footprint" "" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "Datasheet" "" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "Description" "Power symbol creates a global label with name \"-VM\", negative meter rail" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (property "ki_keywords" "global power" (at 0 0 0)
+        (effects (font (size 1.27 1.27)) hide)
+      )
+      (symbol "-VM_0_1"
+        (polyline
+          (pts
+            (xy 0 0)
+            (xy 0 -1.27)
+            (xy 0.762 -1.27)
+            (xy 0 -2.54)
+            (xy -0.762 -1.27)
+            (xy 0 -1.27)
+          )
+          (stroke (width 0) (type default))
+          (fill (type outline))
+        )
+      )
+      (symbol "-VM_1_1"
+        (pin power_in line (at 0 0 270) (length 0) hide
+          (name "-VM" (effects (font (size 1.27 1.27))))
+          (number "1" (effects (font (size 1.27 1.27))))
+        )
+      )
+    )
   )
 
   (junction (at 25.4 106.68) (diameter 0) (color 0 0 0 0)
@@ -885,13 +979,6 @@
     (uuid 6407e842-a9d0-59fe-98c7-08d6d8c0b702)
   )
 
-  (global_label "+VM" (shape passive) (at 22.86 40.64 180) (fields_autoplaced)
-    (effects (font (size 1.27 1.27)) (justify right))
-    (uuid f67836c2-dcce-5460-a5e1-8ee0edae428e)
-    (property "Intersheetrefs" "" (at 17.414 38.42 0)
-      (effects (font (size 1.0 1.0)) (justify left))
-    )
-  )
   (global_label "MR_T20" (shape passive) (at 38.1 40.64 270) (fields_autoplaced)
     (effects (font (size 1.27 1.27)) (justify right))
     (uuid 26950393-4d95-5555-affa-4956fccbb1a4)
@@ -1030,20 +1117,6 @@
     (uuid 0a41abc8-b233-512c-a21d-3088536dce6e)
     (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 152.4 79.12 90)
       (effects (font (size 1.0 1.0)) (justify right))
-    )
-  )
-  (global_label "+VM" (shape passive) (at 22.86 106.68 180) (fields_autoplaced)
-    (effects (font (size 1.27 1.27)) (justify right))
-    (uuid 9844b969-581f-5621-8919-8c3af03a57f3)
-    (property "Intersheetrefs" "" (at 17.414 104.46 0)
-      (effects (font (size 1.0 1.0)) (justify left))
-    )
-  )
-  (global_label "-VM" (shape passive) (at 22.86 132.08 180) (fields_autoplaced)
-    (effects (font (size 1.27 1.27)) (justify right))
-    (uuid 645020ee-9932-5e4a-9378-685079deaa52)
-    (property "Intersheetrefs" "" (at 17.414 129.86 0)
-      (effects (font (size 1.0 1.0)) (justify left))
     )
   )
 
@@ -2205,7 +2278,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 160.02 78.74 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 6bfb93fa-ee3b-556b-bda2-d23dd267d4cb)
-    (property "Reference" "#PWR167" (id 0) (at 160.02 83.74 0)
+    (property "Reference" "#PWR253" (id 0) (at 160.02 83.74 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 161.92000000000002 80.74 0)
@@ -2221,7 +2294,82 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR167") (unit 1)
+          (reference "#PWR253") (unit 1)
+        )
+      )
+    )
+  )
+
+  (symbol (lib_id "goa-console:+VM") (at 22.86 40.64 0) (unit 1)
+    (in_bom yes) (on_board yes)
+    (uuid 848cc81a-9679-59ee-97d7-2db6e9473639)
+    (property "Reference" "#PWR254" (id 0) (at 22.86 45.64 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Value" "+VM" (id 1) (at 22.86 37.04 0)
+      (effects (font (size 1.0 1.0)))
+    )
+    (property "Footprint" "" (id 2) (at 22.86 40.64 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Datasheet" "" (id 3) (at 22.86 40.64 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (pin "1" (uuid f7bd0565-7819-551f-adb1-39064c3d93a8))
+    (instances
+      (project "master"
+        (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
+          (reference "#PWR254") (unit 1)
+        )
+      )
+    )
+  )
+
+  (symbol (lib_id "goa-console:+VM") (at 22.86 106.68 0) (unit 1)
+    (in_bom yes) (on_board yes)
+    (uuid e7433ef1-ce3b-5425-94fa-8d0bffcfb8d3)
+    (property "Reference" "#PWR255" (id 0) (at 22.86 111.68 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Value" "+VM" (id 1) (at 22.86 103.08000000000001 0)
+      (effects (font (size 1.0 1.0)))
+    )
+    (property "Footprint" "" (id 2) (at 22.86 106.68 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Datasheet" "" (id 3) (at 22.86 106.68 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (pin "1" (uuid bf8f1a0b-b63a-561d-bcaf-65925683cb5f))
+    (instances
+      (project "master"
+        (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
+          (reference "#PWR255") (unit 1)
+        )
+      )
+    )
+  )
+
+  (symbol (lib_id "goa-console:-VM") (at 22.86 132.08 0) (unit 1)
+    (in_bom yes) (on_board yes)
+    (uuid bd6929bf-82a9-5896-8451-e95f7231e945)
+    (property "Reference" "#PWR256" (id 0) (at 22.86 137.08 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Value" "-VM" (id 1) (at 22.86 135.68 0)
+      (effects (font (size 1.0 1.0)))
+    )
+    (property "Footprint" "" (id 2) (at 22.86 132.08 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (property "Datasheet" "" (id 3) (at 22.86 132.08 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+    (pin "1" (uuid eb5398ea-b69c-5956-afc9-37cbba30b69c))
+    (instances
+      (project "master"
+        (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
+          (reference "#PWR256") (unit 1)
         )
       )
     )
@@ -2230,7 +2378,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 31.75 120.65 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid fcd7d865-5d59-5c90-9bc0-3b465dbad1c7)
-    (property "Reference" "#PWR168" (id 0) (at 31.75 125.65 0)
+    (property "Reference" "#PWR257" (id 0) (at 31.75 125.65 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 33.65 122.65 0)
@@ -2246,7 +2394,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR168") (unit 1)
+          (reference "#PWR257") (unit 1)
         )
       )
     )
@@ -2255,7 +2403,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 54.61 120.65 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid d017523b-12bc-5fe9-ae44-16566b2fc903)
-    (property "Reference" "#PWR169" (id 0) (at 54.61 125.65 0)
+    (property "Reference" "#PWR258" (id 0) (at 54.61 125.65 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 56.51 122.65 0)
@@ -2271,7 +2419,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR169") (unit 1)
+          (reference "#PWR258") (unit 1)
         )
       )
     )
@@ -2280,7 +2428,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 77.47 120.65 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 24fd9674-4139-58ef-bc03-79fe8fc3ab90)
-    (property "Reference" "#PWR170" (id 0) (at 77.47 125.65 0)
+    (property "Reference" "#PWR259" (id 0) (at 77.47 125.65 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 79.37 122.65 0)
@@ -2296,7 +2444,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR170") (unit 1)
+          (reference "#PWR259") (unit 1)
         )
       )
     )
@@ -2305,7 +2453,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 100.33 120.65 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 348c737b-ef03-561b-8d10-75de28ad459b)
-    (property "Reference" "#PWR171" (id 0) (at 100.33 125.65 0)
+    (property "Reference" "#PWR260" (id 0) (at 100.33 125.65 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 102.23 122.65 0)
@@ -2321,7 +2469,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR171") (unit 1)
+          (reference "#PWR260") (unit 1)
         )
       )
     )
@@ -2330,7 +2478,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 123.19 120.65 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 78b64f4f-aaae-5c37-9014-8fb8ff2b27b7)
-    (property "Reference" "#PWR172" (id 0) (at 123.19 125.65 0)
+    (property "Reference" "#PWR261" (id 0) (at 123.19 125.65 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 125.09 122.65 0)
@@ -2346,7 +2494,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR172") (unit 1)
+          (reference "#PWR261") (unit 1)
         )
       )
     )
@@ -2355,7 +2503,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 146.05 120.65 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 2c007c1e-48d9-535a-981e-65e480cc7593)
-    (property "Reference" "#PWR173" (id 0) (at 146.05 125.65 0)
+    (property "Reference" "#PWR262" (id 0) (at 146.05 125.65 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 147.95000000000002 122.65 0)
@@ -2371,7 +2519,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR173") (unit 1)
+          (reference "#PWR262") (unit 1)
         )
       )
     )
@@ -2380,7 +2528,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 168.91 120.65 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 61d5e1df-daa0-5d4b-b8b1-e29f3519b090)
-    (property "Reference" "#PWR174" (id 0) (at 168.91 125.65 0)
+    (property "Reference" "#PWR263" (id 0) (at 168.91 125.65 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 170.81 122.65 0)
@@ -2396,7 +2544,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/8210301e-9bfa-5841-b85b-b1d3b9cbb9e0"
-          (reference "#PWR174") (unit 1)
+          (reference "#PWR263") (unit 1)
         )
       )
     )

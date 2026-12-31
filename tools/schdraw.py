@@ -28,6 +28,7 @@ class Drawing:
         self.wires = []            # [((x0, y0), (x1, y1))] mm
         self.ports = []            # (net, (x, y), side) labels
         self.gnds = []             # (net, (x, y), direction of the symbol: 'D' down, 'U' up, 'L', 'R')
+        self.boxed = set()         # points of ports that stay labels though the net is a rail (a connector's pin rows)
         self.flags = []            # ((x, y), 'U' / 'D'): PWR_FLAGs of the drawing (not parts), see flag()
         self.notes = []            # (text, (x, y), size)
         self.height = 20           # grid units the block takes, set by the draw function

@@ -1797,7 +1797,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 99.06 129.54 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid c7983d87-729e-5d47-818c-c7d2b9a31793)
-    (property "Reference" "#PWR161" (id 0) (at 99.06 134.54 0)
+    (property "Reference" "#PWR247" (id 0) (at 99.06 134.54 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 100.96000000000001 131.54 0)
@@ -1813,7 +1813,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/61b7fa0f-32b5-5b82-b8e1-df32cd7a575b"
-          (reference "#PWR161") (unit 1)
+          (reference "#PWR247") (unit 1)
         )
       )
     )
@@ -1822,7 +1822,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 96.52 111.76 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid abeb3f6d-7c92-5978-a84c-7b3cbda1624f)
-    (property "Reference" "#PWR162" (id 0) (at 96.52 116.76 0)
+    (property "Reference" "#PWR248" (id 0) (at 96.52 116.76 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 98.42 113.76 0)
@@ -1838,7 +1838,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/61b7fa0f-32b5-5b82-b8e1-df32cd7a575b"
-          (reference "#PWR162") (unit 1)
+          (reference "#PWR248") (unit 1)
         )
       )
     )
@@ -1847,7 +1847,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 109.22 111.76 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 6f9d377e-27c6-53f5-9b9b-c49edf92add4)
-    (property "Reference" "#PWR163" (id 0) (at 109.22 116.76 0)
+    (property "Reference" "#PWR249" (id 0) (at 109.22 116.76 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 111.12 113.76 0)
@@ -1863,7 +1863,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/61b7fa0f-32b5-5b82-b8e1-df32cd7a575b"
-          (reference "#PWR163") (unit 1)
+          (reference "#PWR249") (unit 1)
         )
       )
     )
@@ -1872,7 +1872,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 76.2 60.96 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 137abc3e-4cb7-5eda-a074-5068e27a7b48)
-    (property "Reference" "#PWR164" (id 0) (at 76.2 65.96000000000001 0)
+    (property "Reference" "#PWR250" (id 0) (at 76.2 65.96000000000001 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 78.10000000000001 62.96 0)
@@ -1888,7 +1888,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/61b7fa0f-32b5-5b82-b8e1-df32cd7a575b"
-          (reference "#PWR164") (unit 1)
+          (reference "#PWR250") (unit 1)
         )
       )
     )
@@ -1897,7 +1897,7 @@
   (symbol (lib_id "goa-console:GNDM") (at 167.64 66.04 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 7ace1c82-b82c-54d5-80d8-8b00f45efa64)
-    (property "Reference" "#PWR165" (id 0) (at 167.64 71.04 0)
+    (property "Reference" "#PWR251" (id 0) (at 167.64 71.04 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDM" (id 1) (at 169.54 68.04 0)
@@ -1913,7 +1913,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/61b7fa0f-32b5-5b82-b8e1-df32cd7a575b"
-          (reference "#PWR165") (unit 1)
+          (reference "#PWR251") (unit 1)
         )
       )
     )
@@ -1922,7 +1922,7 @@
   (symbol (lib_id "power:GNDA") (at 220.98 38.1 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 0dfa9b17-bf18-51fb-a4db-67109bf3b003)
-    (property "Reference" "#PWR166" (id 0) (at 220.98 43.1 0)
+    (property "Reference" "#PWR252" (id 0) (at 220.98 43.1 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDA" (id 1) (at 222.88 40.1 0)
@@ -1938,7 +1938,7 @@
     (instances
       (project "master"
         (path "/7c200a25-d1d5-5c25-88c1-f122cbbe88ce/61b7fa0f-32b5-5b82-b8e1-df32cd7a575b"
-          (reference "#PWR166") (unit 1)
+          (reference "#PWR252") (unit 1)
         )
       )
     )

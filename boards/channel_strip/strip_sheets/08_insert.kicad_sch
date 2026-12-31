@@ -580,7 +580,7 @@
   (symbol (lib_id "power:GNDA") (at 43.18 63.5 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 56847ae9-7aa3-513e-be13-50f20cfedc05)
-    (property "Reference" "#PWR034" (id 0) (at 43.18 68.5 0)
+    (property "Reference" "#PWR047" (id 0) (at 43.18 68.5 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDA" (id 1) (at 45.08 65.5 0)
@@ -596,7 +596,7 @@
     (instances
       (project "channel_strip"
         (path "/521774fc-95c2-53ac-99c0-5cfe8e881db5/052a563a-6a68-5c46-abfb-64c9f95a4ccf"
-          (reference "#PWR034") (unit 1)
+          (reference "#PWR047") (unit 1)
         )
       )
     )
@@ -605,7 +605,7 @@
   (symbol (lib_id "power:GNDA") (at 58.42 60.96 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 95e0672f-0c74-527c-b52c-9179754d1c70)
-    (property "Reference" "#PWR035" (id 0) (at 58.42 65.96000000000001 0)
+    (property "Reference" "#PWR048" (id 0) (at 58.42 65.96000000000001 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDA" (id 1) (at 60.32 62.96 0)
@@ -621,7 +621,7 @@
     (instances
       (project "channel_strip"
         (path "/521774fc-95c2-53ac-99c0-5cfe8e881db5/052a563a-6a68-5c46-abfb-64c9f95a4ccf"
-          (reference "#PWR035") (unit 1)
+          (reference "#PWR048") (unit 1)
         )
       )
     )
@@ -630,7 +630,7 @@
   (symbol (lib_id "power:GNDA") (at 45.72 81.28 0) (unit 1)
     (in_bom yes) (on_board yes)
     (uuid 54bf702b-1ea9-5faa-a800-e34d501c2679)
-    (property "Reference" "#PWR036" (id 0) (at 45.72 86.28 0)
+    (property "Reference" "#PWR049" (id 0) (at 45.72 86.28 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (property "Value" "GNDA" (id 1) (at 47.62 83.28 0)
@@ -646,7 +646,7 @@
     (instances
       (project "channel_strip"
         (path "/521774fc-95c2-53ac-99c0-5cfe8e881db5/052a563a-6a68-5c46-abfb-64c9f95a4ccf"
-          (reference "#PWR036") (unit 1)
+          (reference "#PWR049") (unit 1)
         )
       )
     )
