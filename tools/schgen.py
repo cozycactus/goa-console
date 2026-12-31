@@ -76,6 +76,11 @@ FRAGS = {}           # id(parts list) -> [(w, h, fn)]: drawn fragments of a bloc
 WHOLE = set()        # id(parts list): on pages the block starts with its first fragment (its circuit), never with a smaller one
 def frag(b, w, h, fn, last=False): FRAGS.setdefault(id(b), []).append((w, h, fn, last))   # last: after the others (power units)
 
+def redraw(b, *frs):
+    """Draw block b as whole sheets instead of its circuits' own fragments: frs = (w, h, fn), in order; the block starts a sheet
+    with the first when it takes one. Any part they don't draw ends in a labelled cell, as always."""
+    FRAGS[id(b)] = [(w, h, fn, False) for w, h, fn in frs]; WHOLE.add(id(b))
+
 def frag_box(parts, pins_of, w, h, fn, tight=False):
     """(ox, oy, w, h) in grid units: where to put a fragment's origin so labels sticking out left / up stay inside its
     box, and the box's size; measured from what fn draws, label texts included (~0.45 grid per character).

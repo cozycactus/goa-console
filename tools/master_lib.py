@@ -4,7 +4,7 @@ allocation with decoupling, and one function per master circuit (spec sections i
 reset() clears the reference counters so one script can build several schematics."""
 import collections
 import schgen, frags
-from schgen import frag
+from schgen import frag, redraw
 from schgen import block, P, build, SYM, FP, MPN, CAP_FP, FADER_FP
 
 # ---------------------------------------------------------------- extra parts for the master
@@ -106,6 +106,14 @@ def unit_of(part, rail, b):
         pu = (r, 5 if part == 'LM2901' else 3)
         frag(b, 16, 10, lambda d: frags.power_unit(d, pu, *cs), last=True)
     return free[key].pop(0)
+
+def supplies(b):
+    """(w, h, fn) of one rail pair with every +-VA IC of the block and its capacitors, the DRV135s' last (frags.rail_pair)."""
+    of = lambda u, a, c: next(p['ref'] for p in b if decoupling.get(p['ref']) == u and p['pins'] == {'1': a, '2': c})
+    both = lambda u: (of(u, '+VA', 'GNDA'), of(u, 'GNDA', '-VA'))
+    ics = [((p['ref'], p['unit']), *both(p['ref'])) for p in b if p['unit'] == 3 and p['pins'] == {'8': '+VA', '4': '-VA'}]
+    drv = [p['ref'] for p in b if p['key'] == 'DRV134']
+    return (9 * (len(ics) + len(drv)), 16, lambda d: frags.rail_pair(d, ics, [both(u) for u in drv], at=', '.join(f'at {u}' for u in drv)))
 
 class new_package:
     """with new_package(): amp() calls inside start a fresh package, so a pair that belongs together on the board
