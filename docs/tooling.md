@@ -93,8 +93,9 @@ The live rules and the current state are in `CLAUDE.md`, the one-line decisions 
   on a scratch strip (8 / 8 found, 0 false alarms). The test showed a via beside a SOIC pin can't get a GNDA via
   within 1 mm (about 1.4 mm), hence the 2 mm limit.
 - `python3 tools/check_all.py [--full]` (2026-10-27) — every project check in one run, tracked files untouched (netlists,
-  reports, panel outputs in a temp folder): per board the committed `.net` against the fresh export (same pins and
-  nets: sim_console, check_links and the ol sims read the committed one; RV11.1), netlist vs intended, pins vs footprints
+  reports, panel outputs in a temp folder): per board the committed `.net` against the fresh export (same pins and nets
+  and, since 2026-11-13, each symbol's sheet and set of units, not their order: sim_console, check_links and the ol sims read the
+  committed one; RV11.1), netlist vs intended, pins vs footprints
   (both directions since RV11.4), ERC, parity DRC (KNOWN items of fab_out.py aside, one footprint per item since RV11.3),
   footprint links, route_check; then each project file's top-level sheet (its own schematic, `schgen.own_sheet`), `check_bus.py` (the motherloom pin by pin on strip / group / master / jig, RV11.2),
   sim_netlist, sim_console, netrules_test, route_check_test, panel_fab's checks; `--full` adds `sim/review/gaps/ol.py`
