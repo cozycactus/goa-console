@@ -1,9 +1,13 @@
-# Master Section — Schematic Specification, v0.14 (draft)
+# Master Section — Schematic Specification, v0.15 (draft)
 ## Part 1: stereo mix path, mono, main outputs, power-on mute
 
 **v0.13 (2026-10-28, signed off):** `docs/proposals/clicks_proposal.md` RV7 (2.2 µF films ahead of the aux 5 / 6 AFL 22Ks, §13; the
 group's aux AFL the same), RV8 (phones DC gain 1, §21), RV9 (the −V-loss comparator's +1.0 V reference, §8); v0.14 (2026-10-29, `docs/proposals/clicks_followup_proposal.md`): RV9b, a 4K7 base-emitter resistor on the relay driver (§8);
 `docs/reviews/delta_crosscheck.md` D13 (the spare bus conductors grounded through JP3-JP7, §24). Master 1818 pins / 631 parts.
+
+**v0.15 (2026-12-31, `docs/proposals/output_mute_proposal.md`, signed off 2026-11-13):** the output mute. A PhotoMOS in series with each output leg
+does the switching, K1-K5 only hold the muted line at ground (§7, §8); the phones on two TLP3555A with a DC and ±VP guard (§21, K6 not
+fitted); Q1's emitter gate QG, timer 4M7, coil resistors 390R (§8). Master 2007 pins / 695 parts.
 ## Part 2: subgroups, aux masters
 ## Part 3: stereo returns · Part 4: monitoring · Part 5: power entry
 
@@ -170,7 +174,7 @@ SUM_L, GCANCEL_BUF ─ U1B differential re-inverter, unity, 4 × 2K2 0.1 %
 MIX_L ─ 75R ─ master insert send (tip) ─ [bus compressor] ─ return (ring, normalled to send)
       ─ 33µ NP + 47K ─ U2A buffer ─ 100µ NP + 47K ─ PRE_L
 PRE_L ─ master fader (dual 100 mm, A10K) ─ 2.2µ film + 100K ─ U2B post-amp +10 dB ─ 100µ NP + 47K ─ POST_L
-POST_L ─┬─ U4 DRV134 balanced driver (+6 dB) ─ mute relay (NO in series, NC grounds the line) ─ XLR male MIX L OUT
+POST_L ─┬─ U4 DRV134 balanced driver (+6 dB) ─ PhotoMOS in series, relay NC grounds the muted line ─ XLR male MIX L OUT
         ├─ mono sum (with POST_R)
         └─ to monitoring and meters (later parts)
 ```
@@ -307,9 +311,9 @@ with the channel inputs. The re-inversion the architecture asks for is U1B.
   - Gnd (pin 3) to GNDA. 1 µF X7R on each rail at the pins.
   - Each output leg: VO → 10 µF non-polar electrolytic → output node; the Sense pin connects to
     the output node, after the capacitor. The loop then removes the cap's effect and blocks the
-    up to ±250 mV common-mode output offset, so there is no DC on the relay contacts or the
+    up to ±250 mV common-mode output offset, so there is no DC on the mute switch or the
     connector.
-  - The mute relay (where fitted) sits after the Sense connection. When it opens, the driver's
+  - The mute switch (where fitted) sits after the Sense connection. When it opens, the driver's
     loop stays closed and nothing swings to the rail.
   - Single-ended use: a TS plug in a TRS output, or pin 3 grounded on an XLR, grounds that leg.
     The datasheet asks for VO and Sense of the unused side both grounded. With Sense at the
@@ -336,6 +340,31 @@ with the channel inputs. The re-inversion the architecture asks for is U1B.
   → 24K3 0.1 % (R85 / R90 and R87 / R92) for a gain of 2.43, +7.7 dB (the exact −10 dBV → +4 dBu ratio is 2.45; §17).
 
 ## 8. Power-on / power-off mute
+
+**The circuit since v0.15** (`docs/proposals/output_mute_proposal.md`; end-to-end run `sim/review/output_mute/om_e2e.py`, output beside it):
+- **In series, per output:** one Panasonic AQW212S (U45-U49, two channels: hot and cold leg) between the DRV135's Sense node and the
+  line. Why: no moving contact in the signal path, and it opens in 0.04-0.29 ms, before the driver has moved the line on a crowbar.
+- **To ground:** K1-K5 (G6K-2F-Y DC12) as shunts: COM on the line, NC to GNDA, NO unconnected. The line is held at ground while the
+  console is muted or off, as before (phantom, ESD, live monitors).
+- **LED strings** from +VBUS to STR_K: main L + R (4 LEDs, R241 1K0), mono (2, R242 1K3), C/R L + R (4, R243 1K0); about 11-12 mA each,
+  switched together by Q8 (BSS138).
+- **Order at un-mute, break before make:** RLY_DRV falls, the NC contacts open (0.9-1.9 ms), Q7 lets C198 47n charge through R249 2M2 and the
+  PhotoMOS close at 17-32 ms. At mute Q7 empties C198 at once: the PhotoMOS open first, the NC contacts close at 1.6-6.7 ms.
+- **QG** (Q6 BSS138 in Q1's emitter, gate on RAIL_OK through R244 / R245 1M / 1M): a low rail opens Q1's path directly. Why: with −V crowbarred
+  the LM393B's "low" follows the dead rail and could drive Q1 on again. The proposal's R245 was 470K; 1M gives the gate about half of
+  RAIL_OK instead of a third, and is the value the run used.
+- **Q1** is a BC817-40: it sinks five coils, the phones string and R246, about 62 mA.
+- **R55 4M7:** the outputs open about 7.7 s after a cold start. Why: with one LRS-150-24 100-300 ms late, 2.8 s left up to 17 / 35 mV (main /
+  mono) on the lines. Provisional until the two supplies' skew is measured.
+- **R46-R48, R127, R128 390R** (were 560R): with 560R a +10 % coil at 85 °C needs up to 16.3 V to pull in and the lowest normal bus is
+  16.0 V; 390R pulls in from 15.1 V. It matters now because a relay that stays in shorts its own output.
+- **An open relay coil** leaves that one output shorted to ground through the closed PhotoMOS (85 mA pin current, the stress of a shorted
+  cable, within the DRV135's rating); the other outputs work. No coil monitor: it would add about 25-30 parts whose own faults can mute the mains.
+- **Result at the jack** (30 supply faults, 9 dips, 9 un-mutes, 4 cold starts, 22 phones events): no contact overlap (except with the coil
+  open), largest step 2.7 mV differential with the console silent, ≤ 0.1 mV at a cold start on main / mono and 1.7 mV on C/R. With
+  programme, a dip or an un-mute still shows the DRV135's own step, up to 0.27 V main / 0.55 V mono at 50 Hz, +20 dBu.
+
+The bullets below are the relay-only design's record; where they differ (contact map, six relays, 560 Ω, 2.2M, 2.8 s), the list above holds.
 
 - −V-loss detector reference (v0.13, docs/proposals/clicks_proposal.md RV9): U10B's + input sits on +1.0 V (R238 51K from VREF6,
   R239 10K to GNDD, net SENSE_REF), not on GNDD, and the −V sense divider's lower leg is R53 64K9 (was 51K) so the
@@ -455,9 +484,10 @@ regenerated. By function:
 |------|----------|
 | OPA1612 | GCANCEL buffer (shares a package with the MIX L summer), MIX L/R summers and re-inverters, insert return buffers, both fader post-amps (one package), mono sum and re-inverter |
 | DRV134 | L, R, mono line drivers |
-| LM393B ×1½ | rail sense (both halves of one package, wired-AND), timer Schmitt (half of a second, whose other half is the rude-solo flasher, §19) |
-| MMBT3904 | relay driver, all six coils |
-| Omron (Aratas) G6K-2F-Y DC12 ×3 | main output mute (L, R, mono); C/Room and phones add three (§20, §21) |
+| LM393B ×1½ (+ 1 in the phones guard, §21) | rail sense (both halves of one package, wired-AND), timer Schmitt (half of a second, whose other half is the rude-solo flasher, §19) |
+| BC817-40 + BSS138 | relay driver Q1 and its emitter gate QG (§8) |
+| AQW212S ×3 | main output mute, in series (L, R, mono); C/Room adds two (§20) |
+| Omron (Aratas) G6K-2F-Y DC12 ×3 | main output mute, to ground (L, R, mono); C/Room adds two (§20) |
 | Neutrik NJ6FD-V ×2 | master insert L/R, on the master jack board |
 | Neutrik NC3MAV ×3 | main XLRs, on the master jack board |
 | Bourns PTB0144-2010BPA103 | master fader |
@@ -622,7 +652,7 @@ which stay at 22K so the strip aux pot wipers aren't loaded (architecture sectio
 | DRV135UA | 3 (L, R, mono) + 4 (subs) + 6 (aux) = **13** | |
 | 10 µF NP electrolytic | 2 per DRV134 = **26** | output DC blocking inside the Sense loop; since CS11b a pair sorted within 2 % per driver (their match sets the output balance; `docs/build/build_records.md` §1) |
 | LM393B | 1½ | mute relay control (rail sense, timer Schmitt) |
-| Omron (Aratas) G6K-2F-Y DC12 | 3 | main output mute (C/Room and phones: §23) |
+| Omron (Aratas) G6K-2F-Y DC12 | 3 | main output mute, to ground (C/Room: §23) |
 | Bourns PTB0144 (dual) | 1 | master fader |
 | Bourns PTB0143 | 4 | sub faders |
 | ALPS RK09L1240015 (B10K dual, detent) | 4 | sub pans (v0.11) |
@@ -797,11 +827,11 @@ The EXT receivers run at unity: a −10 dBV source arrives 7.8 dB low on the C/R
 ## 20. Control room outputs
 
 - C/ROOM level: dual A10K (RD902F), pin 1 = GNDA, fed from the CRS followers.
-  Wipers ─ 2.2 µF film + 100K ─ OPA1612 followers (22 pF C0G at the + inputs, v0.8 MG5) ─ DRV134 ×2 ─ mute relay ─
+  Wipers ─ 2.2 µF film + 100K ─ OPA1612 followers (22 pF C0G at the + inputs, v0.8 MG5) ─ DRV134 ×2 ─ PhotoMOS + mute relay to ground (§8) ─
   NJ6FD-V TRS outputs (tip hot, ring cold, sleeve CHASSIS since G2b).
 - **Mute relay on the CR outputs too** (signed off 2026-10-23). They drive the monitor
   speakers, which matters more than the main outputs. Two more G6K-2F-Y DC12 (L and R, both
-  legs, NC to GNDA), driven by the same control as section 8.
+  legs, NC to GNDA), driven by the same control as section 8. Since v0.15 an AQW212S per output does the switching (§8).
 - Gain: unity at full C/ROOM, then +6 dB differential from the DRV134.
 - **DIM (CS7, `docs/proposals/cs7_proposal.md`, signed off 2026-10-28).** SW4, a latching PVA2 beside POWER (panel row POWER | DIM ||
   EXT | PFL ACTIVE). R236 / R237 91K sit between CRSB_L / R and each C/ROOM pot top (CRP_L / R); each pole shorts its
@@ -842,12 +872,19 @@ The EXT receivers run at unity: a −10 dBV source arrives 7.8 dB low on the C/R
   250 mA.
 - Supply: separate branch from ±V through 2.2 Ω + 1000 µF per rail (the Delta has its own
   phones supply). Phones ground (PHONESGND) is a separate wire to the star point, as the Delta.
-- **Mute relay (2026-10-23).** The composite is DC-coupled. After a crowbar, the SCR holds one
+- **Mute since v0.15: two PhotoMOS** (U50 / U51 Toshiba TLP3555A, after the feedback tap; K6, R137 and D22 stay on the board, not fitted, as
+  the way back). Why: K6 opened after the amplifier had moved; the TLP3555A opens in 0.3 ms (1.4 ms at its slowest), the amplifier moves
+  after 7.9 ms or more, so the jack sees only its standing offset go (6-7 mV).
+  - LED string: +VBUS ─ R250 1K5 (1210) ─ both LEDs ─ D103 (BAW56) ─ RLY_DRV. R250 is 1K5, not the proposal's 1K69, so that the LEDs get
+    ≥ 5 mA at the lowest bus. R251 / R252 10K bleed the jack to PHONESGND.
+  - Guard: U52 (LM2901B) trips on about 2 V DC at either output, U53 (LM393B) when +VP or −VP leaves its window (an open R3 / R4). Either
+    one turns Q9 / Q10 on and shorts the string; Q11 latches it until MUTE_GO falls (the next mute). D105 (BAT54S) clamps ±VP to GNDD.
+- **Mute relay (2026-10-23, until v0.14).** The composite is DC-coupled. After a crowbar, the SCR holds one
   rail near 0.9 V while the other stays up, and the output would sit at about 0.6–1.5 V DC,
   20–45 mA into 32 Ω, for the whole fault (rail skew at power-up: 0.4–1.5 V). So the phones get a
   sixth G6K-2F-Y DC12 on the same control as section 8: COM to the jack, NO to the amplifier
   output (after the 4K7 feedback tap, so ≤ 0.1 Ω sits outside the loop), NC to PHONESGND.
-- Jack: NJ6FD-V, tip L and ring R through the relay (NC to PHONESGND), sleeve straight to PHONESGND.
+- Jack: NJ6FD-V, tip L and ring R through the PhotoMOS, sleeve straight to PHONESGND.
 
 ## 22. Meters (main L/R; follow the monitored signal)
 
@@ -955,7 +992,10 @@ scale badly (below).
 | LM2901B | 10 | meters |
 | BCP53-16 | 4 | meter LED current sources (SOT-223) |
 | DG413 | 1 | PFL switcher (+ BZX84C5V1 for +5VL) |
-| G6K-2F-Y DC12 | 3 | CR mute (2), phones mute (1) |
+| G6K-2F-Y DC12 | 2 | CR mute, to ground (K6, phones, not fitted) |
+| AQW212S | 2 | CR mute, in series |
+| TLP3555A | 2 | phones mute |
+| LM2901B, LM393B | 1 + 1 | phones guard (§21) |
 | RD902F A10K | 2 | C/ROOM, PHONES |
 | RD901F A10K | 1 | SOLO LEVEL |
 | PVA2 | 2 | EXT select, DIM (CS7) |
@@ -1015,7 +1055,7 @@ scale badly (below).
   | ±VP phones | OPA1612 + LME49600 | 2.2 Ω | 1000 µF |
   | ±VM meters | LM2901s, LED strings | 10 Ω | 47 µF (Delta values) |
   | ±VL logic | LM393s, relay control, LEDs | 10 Ω | 47 µF |
-  | relay coils | G6K-2F-Y ×6 via one NPN switch | from +V directly (560 Ω each) | — |
+  | relay coils, PhotoMOS LEDs | G6K-2F-Y ×5 and four LED strings (§8, §21) | from +V directly (390 Ω per coil) | — |
 
   The audio branch uses 1 Ω instead of the strips' 10 Ω because it carries more current: ~0.14 A typical, up to
   ~0.25–0.3 A with every DRV134 at +20 dBu into 600 Ω. It is an anti-surge 0805 (ERJ-P06J1R0V) for the PSU-lead
@@ -1051,11 +1091,14 @@ scale badly (below).
 | 10 × LM2901B, 3 × LM393B, DG413 (+5VL zener 2.5 mA) | 17 | 14 |
 | 2 × LME49600 (7.3 mA) + phones load | 65 | 65 |
 | Meter LED strings, 4 × ~5 mA | 20 | 20 |
-| 6 relay coils (9.1 mA each) | 55 | — |
+| 5 relay coils (10 mA each), PhotoMOS strings (43 mA), R246 (v0.15; six coils were 55) | 97 | — |
 | Panel LEDs (AFL, PFL, power, rude solo) | 60 | — |
-| **Master** | **≈ 0.81 A** | **≈ 0.70 A** |
+| **Master** | **≈ 0.85 A** | **≈ 0.70 A** |
 | 24 strips v4.7 at ≈ 104 / 87 mA (v4.4: 100 / 87; v4.3: 92 / 79; v4.0: 85 / 72) | ≈ 2.50 A | ≈ 2.09 A |
-| **Console** | **≈ 3.31 A** | **≈ 2.79 A** |
+| **Console** | **≈ 3.35 A** | **≈ 2.79 A** |
+
+v0.15 (2026-12-31): the output mute adds ≈ 0.04 A on +V, calculated from the string and coil resistors: console ≈ 3.35 A typical, worst
+corner ≈ 4.58 A (was 4.54). It is taken at the master, so no wing PTC sees it.
 
 v0.12 (2026-10-26, `docs/reviews/feature_gaps.md` RET1): each group's second return adds 2 OPA1612 and 2 OPA1656 (the followers),
 ≈ 30 mA per rail typical and ≈ 38 mA at maximum IQ, plus its PFL LED when pressed. Console ≈ 3.31 / 2.79 A typical
@@ -1120,8 +1163,8 @@ choosing.
 
 ## 28. Power-on sequencing
 
-- Power-on mute (section 8) covers the main, C/Room and phones outputs: six relays, closed about 2.8 s after
-  both rails are above 14 V, opened at once if either drops.
+- Power-on mute (section 8) covers the main, C/Room and phones outputs: they open about 7.7 s after
+  both rails are above 14 V and close at once if either drops.
 - Power LED on +VL.
 
 ## 29. Still open
@@ -1139,9 +1182,12 @@ choosing.
   NC5MAH (figures in sections 7, 8, 13, 21, 24, 27). TI lists OPA1612, OPA1656, LME49600,
   DRV134 and DRV135 as ACTIVE. Power entry re-checked for strip v4.0 (2026-10-22): Bourns MF-R and
   MF-RX/72 tables (MF-RX160/72), Neutrik NC7MD-LX via distributors (5 A per contact); §24, 25, 27.
+- Output mute (v0.15), before ordering: one AQW212S on the bench for its pinout (LEDs 1 + / 2 −, 3 + / 4 −, contacts 7-8 and 5-6: Panasonic's
+  drawing could not be opened from here, only the contact pairs were confirmed), the skew of the two LRS-150-24s (sets R55), and whether the
+  0.5-1.4 J before the phones mute opens is safe for headphones.
 - Meter detector simulated and redesigned (section 22).
 - Schematics (M1 modules), generated by `tools/gen_master.py` / `tools/gen_group.py` from this spec, as of
-  2026-10-29 (v0.14, with RV9b; v0.13: RV7-RV9 and D13, 631 / 1818): master 632 parts, 1820 pins / 0 mismatches, check_fp 0, ERC 0; master jack
+  2026-12-31 (v0.15, the output mute; v0.14: 632 / 1820; v0.13: 631 / 1818): master 695 parts, 2007 pins / 0 mismatches, check_fp 0, ERC 0; master jack
   board 89 pins; group 292 parts, 807 pins; group jack board 60 pins; all 0 mismatches, ERC 0 (v0.12: master 620 / 1796,
   group 291 / 805; v0.11: master 579 / 1686, group 186 / 529; v0.7: master 532 / 1579, group 158 / 461). Mute control values are
   simulated (section 8, `sim/mute.cir` v3), PFL detect in `sim/pfldet.py`, the rude-solo flasher in `sim/flasher.cir`.
@@ -1152,5 +1198,5 @@ choosing.
 - An EXT LED (proposed in v0.6 §19) is not possible: both EXT switch poles carry audio; dropped.
 - PVA2 switching sense: settled from the C&K datasheet with a fitting rule (strip spec 16.1); applies here too.
 
-*Document version 0.14 — 29 October 2026 (docs/proposals/clicks_followup_proposal.md RV9b; 0.13: docs/proposals/clicks_proposal.md RV7 / RV8 / RV9, docs/reviews/delta_crosscheck.md D13; 0.12: RET1, CS4b / CS4c / CS11b, CS7, CS2b; 0.11: design review R1/R2/R4/R5; earlier: ground and hum G1–G3, G2b/G3b, wing
+*Document version 0.15 — 31 December 2026 (docs/proposals/output_mute_proposal.md; 0.14: docs/proposals/clicks_followup_proposal.md RV9b; 0.13: docs/proposals/clicks_proposal.md RV7 / RV8 / RV9, docs/reviews/delta_crosscheck.md D13; 0.12: RET1, CS4b / CS4c / CS11b, CS7, CS2b; 0.11: design review R1/R2/R4/R5; earlier: ground and hum G1–G3, G2b/G3b, wing
 power W1/W2, sweepable HPF, master/group review MG1–MG20, parts review S1–S8)*

@@ -196,7 +196,10 @@ class Module:
                               f'(1{"+" if no else "-"}tanh(10*(V({nd(in_)},{nd(5)})-1.6)))'               # in the AC run
                               f'*0.25*(1+tanh(10*(V({nd(13)},{nd(4)})-10)))*(1+tanh(10*(V({nd(12)},{nd(5)})-3)))']
                     elif high(n_in) == no: L.append(f'R{X}_{in_} {nd(d_)} {nd(s_)} 25')
-            elif lib == 'G6K-2':          # energised (mute released): COM 3/6 to NO 4/5
+            elif lib in ('TLP222A-2', 'TLP222A'):   # the output mute's PhotoMOS, on (mute released), typical Ron:
+                pm = (((8, 7), (6, 5)), 0.83) if lib.endswith('-2') else (((4, 3),), 0.045)      # AQW212S; phones TLP3555A
+                L += [f'R{X}_{a} {nd(a)} {nd(b_)} {pm[1]}' for a, b_ in pm[0]]
+            elif lib == 'G6K-2':          # energised (mute released): COM 3/6 to NO 4/5 (K1-K5: NO open, the line is free)
                 L += [f'R{X}_3 {nd(3)} {nd(4)} 0.05', f'R{X}_6 {nd(6)} {nd(5)} 0.05']
             elif lib == 'FerriteBead':
                 L += [f'R{X}_dc {nd(1)} {X}_m 0.05', f'L{X} {X}_m {nd(2)} 0.6u', f'R{X}_p {X}_m {nd(2)} 250']

@@ -1451,6 +1451,5 @@ committed):
 ## Sign-off
 Signed off by Ruslan on 2026-11-13 ("Да, подписываю", to "c2 + D + QG + таймер 4M7"): option 4-c2 for K1-K5,
 option D for the phones, the control fix QG, R55 4M7 (provisional; final after the bench measures the LRS skew).
-Not applied yet: first the deck fixes and the end-to-end run listed in 17, then the generator work once the other
-session's uncommitted schematic edits (they touch `gen_master.py`, `master_lib.py` and the decision records) are
-committed.
+Applied 2026-12-31 as master v0.15, after the end-to-end run of 17 (`om_e2e.py`, `om_e2e.out`) confirmed it. Changed on the way: coil resistors
+560R → 390R, QG's lower gate resistor 470K → 1M, the phones string 1K69 → 1K5; the reasons are in `docs/decisions.md`.

@@ -12,7 +12,8 @@ Classes, first match wins:
   LogicSupply  +-VL, +5VL
   Bus          signal lines on the 34-way bus header (summing buses, PFL, PFLDET, GCANCEL)
   Entry        signal lines on a jack or a board-to-board link (they arrive from outside the board)
-  HighZ        op-amp input nets with no op-amp output on them (summing nodes, resistor-fed + inputs, pot wipers)
+  HighZ        op-amp input nets with no op-amp output on them (summing nodes, resistor-fed + inputs, pot wipers),
+               and the phones guard's detector dividers (MUTE_HIGHZ)
   Switching    LED, comparator-output, DG413-logic, relay-coil and transistor nets (tools/emc_check.py aggressors)
   Default      everything else (op-amp outputs and the low-impedance audio between stages)
 The rules keep HighZ / Entry / Bus copper 1 mm from Switching and 0.5 mm from LogicSupply (tracks, vias and zones;
@@ -54,6 +55,8 @@ CLASSES = {'Default': (0.25, 0.2, 0.6, 0.3), 'Ground': (0.6, 0.2, 0.6, 0.3), 'Ch
 # the PSU (psu_spec.md section 7): its 4 A paths, SMPS in -> chokes -> LDOs -> output, and the 0 V return
 PSU_HIGH = {'POS_IN', 'NEG_IN', 'POS_LC', 'NEG_LC', '+V', '-V', '0V'}
 DETECTOR = {'PK', 'OL_NN'}     # strip overload peak lines (CS1): diode current pulses at overload, up to ~330 mm long
+# the phones guard's detector and window dividers (15-590K at comparator inputs, which the op-amp rule doesn't see)
+MUTE_HIGHZ = {'DET_L', 'DET_R', 'VH_D', 'VL_D', 'S_P', 'S_N', 'REF_P', 'REF_N'}
 # class clearances stay at the board's 0.2 mm: footprints have pad gaps down to 0.25 mm (the load board's slide switches);
 # the wider spacings are track rules in DRU
 DRU = """(version 1)
@@ -138,7 +141,7 @@ def classes_of(path):
         elif n in LOGIC: c = 'LogicSupply'
         elif n in bus: c = 'Bus'
         elif n in entry: c = 'Entry'
-        elif ins and not outs and len(ins) < 3: c = 'HighZ'
+        elif (ins and not outs and len(ins) < 3) or n in MUTE_HIGHZ: c = 'HighZ'
         elif n in agg or n in DETECTOR: c = 'Switching'
         else: c = 'Default'
         out[real.get(n, n)] = c

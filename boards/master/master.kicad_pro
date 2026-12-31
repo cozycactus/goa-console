@@ -814,6 +814,10 @@
         "pattern": "AUX6"
       },
       {
+        "netclass": "Switching",
+        "pattern": "BBM_G"
+      },
+      {
         "netclass": "Chassis",
         "pattern": "CHASSIS"
       },
@@ -842,6 +846,18 @@
         "pattern": "CRS_R"
       },
       {
+        "netclass": "HighZ",
+        "pattern": "DET_L"
+      },
+      {
+        "netclass": "HighZ",
+        "pattern": "DET_R"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "DRV_H"
+      },
+      {
         "netclass": "Entry",
         "pattern": "EXT_LR"
       },
@@ -856,6 +872,10 @@
       {
         "netclass": "Entry",
         "pattern": "EXT_RT"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "FLT_N"
       },
       {
         "netclass": "Switching",
@@ -988,6 +1008,10 @@
       {
         "netclass": "Switching",
         "pattern": "MUTE_GO"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(D103-A)"
       },
       {
         "netclass": "Switching",
@@ -1198,6 +1222,38 @@
         "pattern": "Net-(JP2-C)"
       },
       {
+        "netclass": "Switching",
+        "pattern": "Net-(Q1-E)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(Q10-B)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(Q11-B)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(Q7-B)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(Q9-B)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(R241-Pad2)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(R242-Pad2)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(R243-Pad2)"
+      },
+      {
         "netclass": "HighZ",
         "pattern": "Net-(U12A--)"
       },
@@ -1346,12 +1402,44 @@
         "pattern": "Net-(U44B-+)"
       },
       {
+        "netclass": "Switching",
+        "pattern": "Net-(U45-Pad2)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(U45-Pad4)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(U46-Pad2)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(U47-Pad2)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(U48-Pad2)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(U48-Pad4)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(U49-Pad2)"
+      },
+      {
         "netclass": "HighZ",
         "pattern": "Net-(U4A-+)"
       },
       {
         "netclass": "HighZ",
         "pattern": "Net-(U4B--)"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "Net-(U50-Pad2)"
       },
       {
         "netclass": "HighZ",
@@ -1407,7 +1495,23 @@
       },
       {
         "netclass": "Switching",
+        "pattern": "PH_LED"
+      },
+      {
+        "netclass": "Switching",
+        "pattern": "QG_G"
+      },
+      {
+        "netclass": "Switching",
         "pattern": "RAIL_OK"
+      },
+      {
+        "netclass": "HighZ",
+        "pattern": "REF_N"
+      },
+      {
+        "netclass": "HighZ",
+        "pattern": "REF_P"
       },
       {
         "netclass": "Switching",
@@ -1438,6 +1542,10 @@
         "pattern": "SPARE7"
       },
       {
+        "netclass": "Switching",
+        "pattern": "STR_K"
+      },
+      {
         "netclass": "Bus",
         "pattern": "SUB1"
       },
@@ -1452,6 +1560,22 @@
       {
         "netclass": "Bus",
         "pattern": "SUB4"
+      },
+      {
+        "netclass": "HighZ",
+        "pattern": "S_N"
+      },
+      {
+        "netclass": "HighZ",
+        "pattern": "S_P"
+      },
+      {
+        "netclass": "HighZ",
+        "pattern": "VH_D"
+      },
+      {
+        "netclass": "HighZ",
+        "pattern": "VL_D"
       }
     ]
   },

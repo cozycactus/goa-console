@@ -213,10 +213,11 @@ reservoirs and clamps.
 - **Summing nodes:** short as placed (MIX_L 9 mm, MIX_R 19 mm, PFL_SUM 18 mm); keep them so.
 
 **Outputs and inserts** (to the jack board on CN5, pairs with ground between):
-- **The main outputs:** after the relays, MAIN_L / R / M _XP / XN, 54–111 mm, each pair together; before the relays,
-  10–49 mm.
+- **The main outputs:** from the PhotoMOS (U45-U47) past the relay to CN5, MAIN_L / R / M _XP / XN, 58–138 mm, each pair
+  together; from the drivers' Sense nodes to the PhotoMOS, 8–53 mm. U46 (main R) is the far one: nothing nearer is free.
+- **C/Room outputs:** CRL / CRR _XP / XN the same way, from U48 / U49.
 - **The insert:** MIX_L / R_SEND 145–158 mm behind their 75R; MIX_L / R_RETRAW 183–198 mm.
-- **Phones:** PHO_L / R 159–165 mm from the LME49600s to K6. Route each beside PHONESGND, the phones' own return,
+- **Phones:** PHO_L / R 210–215 mm from the LME49600s to U50 / U51, the empty K6 and the guard's 590K (R253 / R255, a tap: thin is fine). Route each beside PHONESGND, the phones' own return,
   as a pair.
 
 **The C/Room path**
@@ -226,7 +227,8 @@ reservoirs and clamps.
   away from CRS, on B.Cu.
 
 **Switching** (B.Cu, away from all of the above)
-- **RLY_DRV:** 204 mm, the six relay coils from Q1. It passes 3.0 mm from U2A's − input at D20; cross at right angles,
+- **STR_K / PH_LED:** 153 / 96 mm, the PhotoMOS strings' cathode and the phones string; DC while the console runs.
+- **RLY_DRV:** 249 mm, the relay coils from Q1. It passes 3.0 mm from U2A's − input at D20; cross at right angles,
   never alongside.
 - **MUTE_GO:** 99 mm.
 - **The key LEDs' anode lines:** D12 / D13, 129–137 mm.

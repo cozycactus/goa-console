@@ -237,8 +237,9 @@ Unity gain per channel (Rf = R), output noise of the summing amp:
 - 47–100 pF across the feedback resistor (ribbon capacitance at the virtual-earth node).
 - Master insert (TRS, normalled) for the bus compressor.
 - Stereo master fader, balanced outputs L/R (DRV135UA), mono sum output.
-- **Power-on/off mute relay** on the main outputs (and the control-room and phones outputs, 2026-10-23): closes
-  2–3 s after the rails are up, opens immediately when they drop; a released relay grounds the line.
+- **Power-on/off mute** on the main, control-room and phones outputs: a PhotoMOS in series with each leg closes
+  about 7.7 s after the rails are up and opens immediately when they drop; on the main and control-room outputs a released
+  relay also grounds the line (master spec §8, §21, v0.15).
 
 ### 4.2 SSL bus compressor (external, via master insert)
 - Clone of the SSL 4000 bus compressor (Gyraf design). The Gyraf uses THAT 2181 VCAs, which went

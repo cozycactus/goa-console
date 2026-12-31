@@ -48,6 +48,12 @@ MPN['DS'] = 'Diodes B540C-13-F (SS54 class, SMC 40 V 5 A)'
 SYM['DSK'] = ('Device', 'D_Schottky'); FP['DSK'] = 'Diode_SMD:D_SOD-123F'; MPN['DSK'] = 'onsemi MBR140SFT1G'
 # CS4b: a BAV199 per jack-link signal at the link header, as the strip's D18-D22 (pin 3 the signal, 2 +VA, 1 -VA)
 SYM['DD'] = ('Diode', 'BAV99'); FP['DD'] = 'Package_TO_SOT_SMD:SOT-23'; MPN['DD'] = 'Nexperia BAV199,215'
+# the output mute (docs/proposals/output_mute_proposal.md, options c2 + D + QG): PhotoMOS switches, their drive, the phones' fault detector
+SYM.update({'PM2': ('Relay_SolidState', 'TLP222A-2'), 'PM1': ('Relay_SolidState', 'TLP222A'), 'NMOS': ('Transistor_FET', 'BSS138'),
+            'PNPS': ('Transistor_BJT', 'MMBT3906'), 'KKA': ('Device', 'D_Dual_CommonAnode_KKA_Parallel'), 'SCH2': ('Diode', 'BAT54S')})
+FP.update({'PM2': 'goa-console:SOP-8_4.4x9.37mm_P2.54mm_Panasonic_AQW21xS', 'PM1': 'Package_DIP:SMDIP-4_W9.53mm', 'KKA': 'Package_TO_SOT_SMD:SOT-23'})
+MPN.update({'PM2': 'Panasonic AQW212S', 'PM1': 'Toshiba TLP3555A(TP1,F', 'NMOS': 'onsemi BSS138LT1G', 'PNPS': 'onsemi MMBT3906LT1G',
+            'KKA': 'Nexperia BAW56,215', 'SCH2': 'Nexperia BAT54S,215'})
 # wing PTCs MF-RX185/72 (docs/proposals/hpf_proposal.md H4, 2026-10-24): same pads as the MF-RX160/72 (kept on the jig stub), a
 # 1.24 mm wider body; hold 1.50 / 1.33 A at 40 / 50 C against a 1.25 A wing
 PTC185 = dict(fp='goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm', mpn='Bourns MF-RX185/72-0')
@@ -58,6 +64,7 @@ PTC250 = dict(fp='goa-console:Fuse_Bourns_MF-RX250-72_Radial_P10.16mm', mpn='Bou
 # build() (docs/reviews/master_group_review.md MG16; docs/reviews/strip_parts_review.md T9). Value strings keep the minimum rating
 CAP_MPN = {'100n': 'Samsung CL21B104KBCNNNC (X7R 50V)', '1u': 'Samsung CL31B105KBHNNNE (X7R 50V)',
            '2.2u': 'Murata GRM31CR71H225KA88L (X7R 50V)', '330n': 'Samsung CL21B334KBFNNNE (X7R 50V)',
+           '47n': 'Samsung CL21B473KBCNNNC (X7R 50V)', '4.7u': 'Samsung CL31B475KBHNNNE (X7R 50V)',
            '10p C0G': 'KEMET C0805C100J5GACTU', '22p C0G': 'KEMET C0805C220J5GACTU',
            '22p C0G 5%': 'KEMET C0805C220J5GACTU', '33p C0G': 'KEMET C0805C330J5GACTU',
            '100p C0G': 'KEMET C0805C101J5GACTU', '1n C0G': 'KEMET C0805C102J5GACTU',
@@ -79,7 +86,7 @@ FADER2_FP = 'goa-console:Potentiometer_Bourns_PTB0144_Slide_100mm_Dual'
 POT2A_MPN = 'Alpha RD902F-40-15R1-A10K (dual, log)'
 NPCAP = {'10u': 'Capacitor_THT:CP_Radial_D5.0mm_P2.00mm', '22u': 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm',
          '47u': CAP_FP['47u'], '220u': CAP_FP['220u'], '470u': 'Capacitor_THT:CP_Radial_D10.0mm_P5.00mm',
-         '1000u': 'Capacitor_THT:CP_Radial_D12.5mm_P5.00mm', '1u': 'Capacitor_SMD:C_1206_3216Metric',
+         '1000u': 'Capacitor_THT:CP_Radial_D12.5mm_P5.00mm', '1u': 'Capacitor_SMD:C_1206_3216Metric', '4.7u': 'Capacitor_SMD:C_1206_3216Metric',
          '2.2u': CAP_FP['2.2u']}
 NP_FP = {'10u': NPCAP['10u'], '33u': NPCAP['47u'], '100u': NPCAP['220u']}   # MUSE ES in the 47u / 220u footprints
 
@@ -153,7 +160,7 @@ def C(b, v, a, c):
     fp = FILM_2U2 if v == '2.2u film' else NP_FP.get(v.split()[0]) if ' NP' in v else NPCAP.get(v.split()[0])
     r = ref('C'); P(b, r, 'C', v, {1: a, 2: c}, fp=fp); return r
 def CP(b, v, plus, minus): r = ref('C'); P(b, r, 'CP', v, {1: plus, 2: minus}, fp=NPCAP.get(v.split()[0])); return r
-def D(b, anode, cathode, v='1N4148'): r = ref('D'); P(b, r, 'D', v, {2: anode, 1: cathode}); return r
+def D(b, anode, cathode, v='1N4148', **k): r = ref('D'); P(b, r, 'D', v, {2: anode, 1: cathode}, **k); return r
 
 # ---------------------------------------------------------------- circuit blocks (spec sections in brackets)
 def summer(b, bus, out, rf, cf, part='OPA1612', gref='GCANCEL'):   # [2, 12, 13, 18]
@@ -246,15 +253,59 @@ def drv_loop_rs():
             r = R(b, '22R', a, c, mpn='Panasonic ERJ-P06J220V'); rs.append(r); out.append(r)   # placed by moves alone
     return out
 
-def relay(b, a_in, a_out, b_in, b_out, gnd='GNDA', anchor=None):   # [8] G6K-2F-Y: COM 3/6, NC 2/7, NO 4/5
-    """Mute relay: COM to the connector side, NO to the driver (Sense node), NC to ground, so a de-energised relay
-    shorts the line to ground instead of leaving it floating. anchor: the driver it sits beside."""
+def relay(b, a_in, a_out, b_in, b_out, gnd='GNDA', anchor=None, shunt=False, dnp=False):   # [8] G6K-2F-Y: COM 3/6, NC 2/7, NO 4/5
+    """Mute relay: COM on the connector side, NC to ground, so a de-energised relay grounds the line. shunt (output mute c2,
+    docs/proposals/output_mute_proposal.md): NO open, the signal passes the PhotoMOS of line_switches() and no moving contact; 390R, so a
+    +10 % coil at 85 C pulls in from 15.1 V on +VBUS (560R needed 16.3 V, over the lowest normal bus; sim/review/output_mute/om_design.py).
+    dnp: the phones' relay, not fitted beside the PhotoMOS (its place stays as the way back). anchor: the driver it sits beside."""
     k = ref('K'); coil = k + '_COIL'
-    P(b, k, 'RELAY', 'G6K-2F-Y DC12', {1: coil, 8: 'RLY_DRV', 3: a_out, 4: a_in, 2: gnd, 6: b_out, 5: b_in, 7: gnd})
-    rc, df = R(b, '560R', '+VBUS', coil), D(b, 'RLY_DRV', coil); near(rc, k); near(df, k)
+    P(b, k, 'RELAY', 'G6K-2F-Y DC12', {1: coil, 8: 'RLY_DRV', 3: a_out, 4: 'NC' if shunt else a_in, 2: gnd, 6: b_out, 5: 'NC' if shunt else b_in, 7: gnd}, dnp=dnp)
+    rc, df = R(b, '390R' if shunt else '560R', '+VBUS', coil, dnp=dnp), D(b, 'RLY_DRV', coil, dnp=dnp); near(rc, k); near(df, k)
     if anchor: near(k, anchor)
     frag(b, 24, 15, lambda d: frags.relay(d, k, rc, df, gnd))
     return k
+
+def line_switches(b, name, outs, rs, k_net):
+    """Output mute c2: one AQW212S per balanced output in series from the DRV135's Sense nodes to the line (channel 1 the + leg, 2 the - leg),
+    their LEDs in one string from +VBUS through rs down to k_net. Made last. Returns (the resistor, [ICs])."""
+    a = name + '_A'; r = R(b, rs[0], '+VBUS', a, mpn=rs[1]); us = []; n = 2 * len(outs)
+    for i, o in enumerate(outs):
+        u = ref('U'); mid = [a] + [f'{name}_{j}' for j in range(1, n)] + [k_net]
+        P(b, u, 'PM2', 'AQW212S', {1: mid[2 * i], 2: mid[2 * i + 1], 8: o + '_P', 7: o + '_XP'}, unit=1)
+        P(b, u, 'PM2', 'AQW212S', {3: mid[2 * i + 1], 4: mid[2 * i + 2], 5: o + '_N', 6: o + '_XN'}, unit=2); us.append(u)
+    return r, us
+
+def phones_mute(b):
+    """Output mute option D: a TLP3555A after each phones amplifier's feedback tap, its LED string from +VBUS to RLY_DRV; a DC detector on
+    both outputs and a window on +-VP pull FLT_N low, which shorts the string and latches until MUTE_GO next falls. Made last."""
+    F = lambda k, v, pins, **o: (lambda r: (P(b, r, k, v, pins, **o), r)[1])(ref({'PM1': 'U', 'LM2901': 'U', 'CMP': 'U'}.get(k, 'D' if k in ('KKA', 'DD', 'SCH2') else 'Q')))
+    F('PM1', 'TLP3555A', {1: 'PH_LED', 2: 'PH_M', 4: 'PHO_L', 3: 'PHJ_L'}); F('PM1', 'TLP3555A', {1: 'PH_M', 2: 'PH_K', 4: 'PHO_R', 3: 'PHJ_R'})
+    R(b, '1K5', '+VBUS', 'PH_LED', fp='Resistor_SMD:R_1210_3225Metric', mpn='Vishay CRCW12101K50FKEA')       # 0.26 W while shunted at 19.7 V
+    F('KKA', 'BAW56', {3: 'PH_K', 1: 'RLY_DRV', 2: 'PH_LED'})          # series, and anti-parallel over the LEDs (their VR is 5 V)
+    for sd in 'LR': R(b, '10K', f'PHJ_{sd}', 'PHONESGND')
+    # DC detector: +-2 V at PHO, 0.67 s: no full-level programme at 10 Hz or above trips it
+    det = ref('U'); q = {}
+    for sd in 'LR':
+        R(b, '590K', f'PHO_{sd}', f'DET_{sd}'); R(b, '147K', f'DET_{sd}', 'VREF6'); C(b, '1u', f'DET_{sd}', 'GNDD'); C(b, '4.7u', f'DET_{sd}', 'VREF6')
+    R(b, '13K7', 'VREF6', 'VH_D'); R(b, '13K', 'VH_D', 'VL_D'); R(b, '73K2', 'VL_D', 'GNDD')
+    for u, p, n in ((1, 'VH_D', 'DET_L'), (2, 'DET_L', 'VL_D'), (3, 'VH_D', 'DET_R'), (4, 'DET_R', 'VL_D')):
+        i, j, o = CPINS[u]; P(b, det, 'LM2901', 'LM2901', {i: p, j: n, o: 'FLT_N'}, unit=u)
+    P(b, det, 'LM2901', 'LM2901', {3: '+VL', 12: 'GNDD'}, unit=5); C(b, '100n', '+VL', 'GNDD')
+    # +-VP window (an open R3 / R4), 20 ms, hysteresis from DRV_H
+    win = ref('U')
+    P(b, win, 'CMP', 'LM393', {3: 'S_P', 2: 'REF_P', 1: 'FLT_N'}, unit=1); P(b, win, 'CMP', 'LM393', {5: 'REF_N', 6: 'S_N', 7: 'FLT_N'}, unit=2)
+    P(b, win, 'CMP', 'LM393', {8: '+VL', 4: 'GNDD'}, unit=3); C(b, '100n', '+VL', 'GNDD')
+    R(b, '68K', '+VP', 'S_P'); R(b, '29K4', 'S_P', 'GNDD'); C(b, '1u', 'S_P', 'GNDD')
+    R(b, '27K', 'VREF6', 'S_N'); R(b, '100K', 'S_N', '-VP'); C(b, '1u', 'S_N', 'GNDD')
+    for x in 'PN': R(b, '115K', 'VREF6', f'REF_{x}'); R(b, '100K', f'REF_{x}', 'GNDD')
+    R(b, '2M', 'DRV_H', 'REF_P'); R(b, '2M', 'DRV_H', 'S_N')
+    # the shunt across the string: a comparator alone guarantees 6 mA, the string forces up to 11
+    R(b, '47K', '+VL', 'QD_B'); R(b, '47K', 'QD_B', 'FLT_N'); F('PNPS', 'MMBT3906', {1: 'QD_B', 2: '+VL', 3: 'DRV_H'})
+    R(b, '10K', 'DRV_H', 'SH_B'); R(b, '47K', 'SH_B', 'GNDD'); F('NPN', 'MMBT3904', {1: 'SH_B', 2: 'GNDD', 3: 'PH_LED'})
+    # the latch: DRV_H holds FLT_N low through QL until MUTE_GO falls and takes QL's base down
+    F('NPN', 'MMBT3904', {1: 'QL_B', 2: 'GNDD', 3: 'FLT_N'}); R(b, '470K', 'DRV_H', 'QL_B'); R(b, '100K', 'QL_B', 'GNDD')
+    F('DD', 'BAV199', {1: 'GNDD', 3: 'QL_B', 2: 'QL_R'}); R(b, '22K', 'QL_R', 'MUTE_GO')
+    F('SCH2', 'BAT54S', {1: '-VP', 3: 'GNDD', 2: '+VP'})               # an open R3 / R4: the dead rail stays within 0.4 V of ground (S_P)
 
 def routing(b, srcl, srcr, busl, busr, name):               # strip-style routing switch, off grounds the resistor
     sw = ref('SW'); a, c = f'RT_{sw}A', f'RT_{sw}B'

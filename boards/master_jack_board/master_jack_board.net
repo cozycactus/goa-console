@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/Users/ruslanmigirov/projects/goa-console/boards/master_jack_board/master_jack_board.kicad_sch")
-		(date "2026-11-09T20:03:59")
+		(source "/home/claude/goa-console/boards/master_jack_board/master_jack_board.kicad_sch")
+		(date "2026-12-31T18:28:56")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
