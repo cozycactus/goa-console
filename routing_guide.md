@@ -83,7 +83,7 @@ on the strip and group, 0.5–6.5 mm on the master.
 
 | Net | Length | Why | Rule |
 |---|---|---|---|
-| IN_T, IN_R (CN3 → R110 / R111, then U16 + via 220R) | 74–76 mm | balanced input, RF from the ribbon | a pair, with ground on both sides, away from everything below; on the ribbon conductors 1–2 with ground at 3 |
+| IN_T, IN_R (CN3 → clamps D18 / D19 beside it → R110 / R111 and R10 / R112, then U16 + via 220R) | 109 / 100 mm | balanced input, RF from the ribbon | a pair, with ground on both sides, away from everything below; on the ribbon conductors 1–2 with ground at 3 |
 | U8B + input (pan buffer L, from the pan pot; PAN1, strip v4.8) | 24 mm | the pan wiper, up to 2.5 kΩ; was 165 mm from U2B at the fader end until PAN1 | RV8 pin 2 → C79 → U8 pin 5 directly, ground beside it. C79's ground end at U8's ground |
 | FPIN (fader wiper → U2A) | 72 mm | fader wiper, up to 2.5 kΩ | ground beside; away from SIG_B and the routing lines |
 | EQ_LP, EQ_MP, U12–U14 integrator nodes | 35–105 mm | KHN nodes, 10K-ish | short as placed; no logic crossing |
@@ -91,15 +91,15 @@ on the strip and group, 0.5–6.5 mm on the master.
 | MUTEOUT, BUF1 | 88–89 mm | op-amp outputs, low impedance | ordinary care |
 | Aux send lines (pot wiper → 22K at the header, R20–R25) | about 125–145 mm | up to 2.5 kΩ wipers; their 22K at the header is right (bus side short) | run them together as a bundle with ground between pairs where possible; away from SIG_B and the RTE lines |
 | PRESRC → R118 (to U17) | 254 mm | low impedance (U7B output), but it carries the full pre-fader signal past the fader area | away from the routing 4K7s, the DG413 bus side and MUTEOUT |
-| VREF (R40 / R41 → U4, U17) | 271 mm | a DC reference, 5K source | quiet route; see `docs/reviews/met1_ret1_review.md` P2 (100 nF at R40 / R41) |
+| VREF (R40 / R41 → U4, U17) | 279 mm | a DC reference, 5K source | quiet route; see `docs/reviews/met1_ret1_review.md` P2 (100 nF at R40 / R41) |
 
 ### Keep these away from the sensitive nets above (switching)
 
 | Net | Length | What switches |
 |---|---|---|
-| SIG_B (R122 at U17 → Q4 beside D2) | 285 mm | green LED switch base, through 47K; on signal / no signal (≈ 150 ms holds) |
+| SIG_B (R122 at U17 → Q4 beside D2) | 288 mm | green LED switch base, through 47K; on signal / no signal (≈ 150 ms holds) |
 | RTE_LR / RTE_12 / RTE_34 (PVA2 → DG413 logic inputs) | 119–132 mm | routing keys; edges only on a key press |
-| +5VL | 182 mm | DC, zener-derived; quiet but a logic supply |
+| +5VL | 168 mm | DC, zener-derived; quiet but a logic supply |
 | LED anode lines (D3–D8, D2) | short since E1 | key-latched LEDs; D2 by MET1 |
 | U17 output / SIG_HOLD area (beside U17) | local | U17A discharges its hold cap on every signal peak above −20 dBu: an audio-rate pulse; keep the C99 loop tight to GNDD |
 | PK / OL_NN (overload peak lines, strip v5.0 CS1: D1 / D12–D15 → C12 / C103 at U4 / U18) | ~390 mm each (the FPOST tap, D15, is at U2) | held DC nodes (100 nF at the detector end); diode current pulses only when a tap peaks above ±9 V. Route them as a pair on B.Cu, away from the HPF / EQ high-Z nodes; Switching class |
@@ -111,8 +111,8 @@ on the strip and group, 0.5–6.5 mm on the master.
   possible.
 
 ### Bus side
-- **Bus-side stubs:** the bus lines from the header to the DG413s (MIX L / R: 25–31 mm; SUB 1–4: 37–53 mm) and to the
-  22K aux resistors (12–24 mm) are the high-impedance stubs of the summing buses. Keep them as placed: short, with
+- **Bus-side stubs:** the bus lines from the header to the DG413s (MIX L / R: 29–33 mm; SUB 1–4: 38–55 mm) and to the
+  22K aux resistors (14–25 mm) are the high-impedance stubs of the summing buses. Keep them as placed: short, with
   ground beside them, nothing switching alongside.
 - **DG413 logic lines:** they enter on the chip's other side; don't route them between the bus pins.
 

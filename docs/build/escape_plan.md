@@ -1,4 +1,4 @@
-# Escape and layer plan for the dense spots (2026-10-27; re-run 2026-10-28 on strip v5.5 / group CS2b / master CS7)
+# Escape and layer plan for the dense spots (2026-10-27; strip re-run 2026-12-31 on v5.7 as placed since 2026-11-11, group checked the same day; master as of CS7, not re-run: its output mute is under review)
 
 Routing help for the three 4-layer main boards, from `tools/escape_plan.py`: where the board is densest, and which
 outer layer each signal net should take there. It is a starting point for your routing, not a rule set. Nothing in the
@@ -29,7 +29,7 @@ through lines are not counted, since a router runs those in parallel.
 
 | Board | Crossings | Left on one layer after the plan | Layer changes needed | Nets on F.Cu / B.Cu |
 |---|---|---|---|---|
-| Strip | 1211 | 487 | 170 | 102 / 72 |
+| Strip | 1334 | 548 | 196 | 108 / 78 |
 | Group | 1822 | 836 | 161 | 94 / 65 |
 | Master | 2258 | 924 | 320 | 186 / 160 |
 
@@ -38,7 +38,7 @@ through lines are not counted, since a router runs those in parallel.
 | Board | Window | What's there | Crossings → left | Picture |
 |---|---|---|---|---|
 | Strip | y 91–121 | U15 (HPF integrators), RV11 / RV12 / RV14 | 176 → 72 | [channel_strip_1.svg](../escape/channel_strip_1.svg) |
-| Strip | y 121–151 | U12, U13 (the mid KHNs), RV13 / RV15, SW12, CN3 (jack-board link) | 307 → 116 | [channel_strip_2.svg](../escape/channel_strip_2.svg) |
+| Strip | y 121–151 | U12, U13 (the mid KHNs), RV13 / RV15, SW12, CN3 (jack-board link) | 316 → 121 | [channel_strip_2.svg](../escape/channel_strip_2.svg) |
 | Strip | y 151–181 | U14, JP5 / JP6 (insert jumpers), RV2 / RV3 | 176 → 70 | [channel_strip_3.svg](../escape/channel_strip_3.svg) |
 | Group | y 138–168 | U8, U9, U11 (returns), SW8–SW10 | 348 → 157 | [group_1.svg](../escape/group_1.svg) |
 | Group | y 178–208 | U4, U12, U13, U15, CN3 / CN4 (jack-board links, across since 2026-11-11) | 520 → 251 | [group_2.svg](../escape/group_2.svg) |
