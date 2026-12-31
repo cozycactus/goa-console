@@ -307,10 +307,10 @@
     (stroke (width 0.1524) (type solid))
     (fill (color 0 0 0 0))
     (uuid bb82ff0c-f4a9-597b-b617-4ea046eabf0c)
-    (property "Sheetname" "19 HEADPHONES, METER L" (id 0) (at 124.46000000000001 98.35000000000001 0)
+    (property "Sheetname" "19 METER L" (id 0) (at 124.46000000000001 98.35000000000001 0)
       (effects (font (size 1.27 1.27)) (justify left bottom))
     )
-    (property "Sheetfile" "master_sheets/19_headphones.kicad_sch" (id 1) (at 124.46000000000001 112.36 0)
+    (property "Sheetfile" "master_sheets/19_meter_l.kicad_sch" (id 1) (at 124.46000000000001 112.36 0)
       (effects (font (size 1.0 1.0)) (justify left top))
     )
     (instances

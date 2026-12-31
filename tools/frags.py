@@ -41,9 +41,10 @@ def wiper_follower(d, src, out, u, cin, rsh, csh, rbo=None, final=None):
         d.w((19, 4), (22, 4)); d.port(out, (22, 4), 'R')
 
 
-def phones(d, src, u, cin, rsh, csh, buf, rout, rf, cf, rg, caps, out):
+def phones(d, src, u, cin, rsh, csh, buf, rout, rf, cf, rg, cg, caps, out):
     """Headphone composite: wiper follower-style input, OPA1612 driving the LME49600 inside the loop, 2R2 out; the
-    4K7 from the output (after the 2R2) and the 100p from the op-amp's own output to the - node, 2K2 to ground.  40 x 20"""
+    4K7 from the output (after the 2R2) and the 100p from the op-amp's own output to the - node, 2K2 and its series capacitor
+    (DC gain 1) to ground.  40 x 22"""
     p = pins(u); fin = d.nets(u[0])[str(p[0])]; fn = d.nets(u[0])[str(p[1])]; drv = d.nets(u[0])[str(p[2])]
     d.at(u[0], 16, 4, unit=u[1], text='U')
     d.h(cin, 3.5, 3, left=src, text='U'); d.w((0, 3), (2, 3)); d.port(src, (0, 3)); d.w((5, 3), (u[0], p[0]))
@@ -54,8 +55,9 @@ def phones(d, src, u, cin, rsh, csh, buf, rout, rf, cf, rg, caps, out):
     d.w((u[0], p[1]), (13, 5), (13, 14))
     d.h(cf, 16.5, 10, left=fn, text='D'); d.w((13, 10), (15, 10)); d.w((18, 10), (20, 10), (20, 4))
     d.h(rf, 22.5, 14, left=fn, text='D'); d.w((13, 14), (21, 14)); d.w((24, 14), (37, 14), (37, 4))
-    d.v(rg, 13, 15.5, top=fn, text='L')
-    for i, c in enumerate(caps): d.at(c, 27 + 7 * i, 18, rot=180 if d.nets(c)['1'] in GROUNDS else 0)
+    gn = d.v(rg, 13, 15.5, top=fn, text='L'); d.w((13, 17), (13, 17.5), (13, 18)); d.v(cg, 13, 19.5, top=gn)
+    d.w((13, 17.5), (14, 17.5)); d.port(gn, (14, 17.5), 'R')
+    for i, c in enumerate(caps): d.at(c, 27 + 7 * i, 19.5, rot=180 if d.nets(c)['1'] in GROUNDS else 0)
 
 
 def part(d, r, x, y, unit=None):
@@ -202,14 +204,22 @@ def routing(d, srcl, srcr, busl, busr, rl, rr, sw):
         d.w((sw, gnd_pin), (12, y + 1), (12, y + 2)); d.gnd((12, y + 2))
 
 
-def afl(d, junction, sw, r_det, r_led, led):
-    """PFL / AFL key: pole A puts the junction on the PFL bus (else ground), pole B lights the LED and pulls PFLDET.  20 x 15"""
-    d.at(sw, 6, 2, unit=1); d.w((0, 2), (sw, 2)); d.port(junction, (0, 2))
+def afl(d, junction, sw, r_det, r_led, led, feeds=()):
+    """PFL / AFL key: pole A puts the junction on the PFL bus (else ground), pole B lights the LED and pulls PFLDET. feeds: the two
+    summing resistors of a stereo signal, drawn into the junction (shifts the key 10 right).  20 x 15, 30 x 15 with feeds"""
+    if feeds:
+        for r, y, side in zip(feeds, (0, 4), 'UD'):
+            src = next(n for n in d.nets(r).values() if n != junction)
+            d.port(src, (0, y)); d.w((0, y), (2, y)); d.h(r, 3.5, y, left=src, text=side); d.w((5, y), (8, y), (8, 2))
+        d.port(junction, (8, 4), 'D'); d.w((8, 2), (10, 2)); d.shift(10, 0)
+    else: d.port(junction, (0, 2))
+    d.at(sw, 6, 2, unit=1); d.w((0, 2), (sw, 2))
     d.w((sw, 1), (11, 1)); d.port('PFL', (11, 1), 'R'); d.w((sw, 3), (9, 3), (9, 4)); d.gnd((9, 4))
     d.at(sw, 6, 8, unit=2); d.w((sw, 5), (1, 8)); d.port('+VL', (1, 8))
     d.w((sw, 4), (10, 7)); d.at(r_det, 14.5, 7, rot=90, text='U'); d.w((10, 7), (r_det, 1))
     d.w((r_det, 2), (19, 7)); d.port('PFLDET', (19, 7), 'R')
     d.at(r_led, 10, 8.5); d.at(led, 10, 11.5, rot=90); d.gnd((led, 1), 'GNDD')
+    if feeds: d.shift(-10, 0)
 
 
 def power_unit(d, u, cp, cn):
@@ -330,13 +340,13 @@ def meter_sum(d, u, ra, rb, rfx, trim, cf):
 
 def peak(d, u3, dpk, rpk, cpk, c22, r330, r220, r10, dcl, ravg, cavg, jp, u4, rbo):
     """Meter detector: U3 + diode precision peak (220R / 1u, 330K / 220K bleed), the RC average, the PEAK / AVG jumper,
-    the U4 follower and its 470R build-out to DET; R10K from DETO and the clamp diode close U3's loop.  38 x 19"""
+    the U4 follower and its 470R build-out to DET; R10K, wired back from DETO, and the clamp diode close U3's loop.  38 x 19"""
     p = pins(u3); n = d.nets(u3[0]); x2, node, u3o = n[str(p[0])], n[str(p[1])], n[str(p[2])]
     d.at(u3[0], 8, 4, unit=u3[1], text='U')
     d.w((0, 3), (u3[0], p[0])); d.port(x2, (0, 3))
     d.w((u3[0], p[1]), (4, 5), (4, 12))
     deto = d.nets(r10)['1'] if d.nets(r10)['2'] == node else d.nets(r10)['2']
-    d.h(r10, 1.5, 9, left=deto, text='D'); d.w((-2, 9), (0, 9)); d.port(deto, (-2, 9)); d.w((3, 9), (4, 9))
+    d.h(r10, 1.5, 9, left=deto, text='D'); d.w((26, 21), (-2, 21), (-2, 9), (0, 9)); d.w((3, 9), (4, 9))
     d.h(c22, 7.5, 7, left=node, text='D'); d.w((4, 7), (6, 7)); d.w((9, 7), (13, 7))
     d.h(dcl, 8, 12, left=node); d.w((4, 12), (6.5, 12)); d.w((9.5, 12), (13, 12))
     d.w((u3[0], p[2]), (13, 4), (13, 12))

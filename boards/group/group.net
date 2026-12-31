@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/Users/ruslanmigirov/projects/goa-console/boards/group/group.kicad_sch")
-		(date "2026-11-09T20:03:57")
+		(source "/home/claude/goa-console/boards/group/group.kicad_sch")
+		(date "2026-12-30T09:20:27")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -8715,6 +8715,126 @@
 			)
 		)
 		(comp
+			(ref "C48")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "07 STEREO RETURN")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/07_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/07 STEREO RETURN/")
+				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
+			)
+			(tstamps "649b3c42-5a99-55ff-bd8b-1fd18392af72")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C49")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "07 STEREO RETURN")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/07_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/07 STEREO RETURN/")
+				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
+			)
+			(tstamps "3d1a1e57-b057-5a4e-863c-70372f2604bf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C50")
 			(value "100p C0G")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
@@ -9000,6 +9120,126 @@
 				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
 			)
 			(tstamps "dc80d4ca-092c-520f-a35d-7b5c951eaa5b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C57")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "07 STEREO RETURN")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/07_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/07 STEREO RETURN/")
+				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
+			)
+			(tstamps "87099892-cfa5-5eed-8e5e-8b94cfdd1041")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C58")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "07 STEREO RETURN")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/07_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/07 STEREO RETURN/")
+				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
+			)
+			(tstamps "e2b3fe5d-1267-59ad-85c1-9f93181dbd6d")
 			(units
 				(unit
 					(name "A")
@@ -10263,114 +10503,6 @@
 			)
 		)
 		(comp
-			(ref "R65")
-			(value "43K")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "07 STEREO RETURN")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/07_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/07 STEREO RETURN/")
-				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
-			)
-			(tstamps "4957027a-3ba4-56a1-8e8a-325bf58b9434")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R66")
-			(value "43K")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "07 STEREO RETURN")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/07_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/07 STEREO RETURN/")
-				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
-			)
-			(tstamps "61ab15e9-ee46-5038-a261-51f1af0cadbc")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "R74")
 			(value "1M")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
@@ -10988,7 +11120,9 @@
 				(names "/07 STEREO RETURN/")
 				(tstamps "/7d7d4340-9391-5ed7-bc09-b45122834dbb/")
 			)
-			(tstamps "c5be36eb-f870-57b3-a116-21a130672bc0" "1a9b3be8-5f16-580a-bb34-5a4af14e3fb0")
+			(tstamps "c5be36eb-f870-57b3-a116-21a130672bc0" "1a9b3be8-5f16-580a-bb34-5a4af14e3fb0"
+				"0742c192-5c18-58a8-b776-70306dd60033"
+			)
 			(units
 				(unit
 					(name "A")
@@ -11114,246 +11248,6 @@
 						)
 						(pin
 							(num "4")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C48")
-			(value "100n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
-			)
-			(property
-				(name "Sheetname")
-				(value "08 STEREO RETURN, STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/08_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/08 STEREO RETURN, STEREO RETURN 2/")
-				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
-			)
-			(tstamps "649b3c42-5a99-55ff-bd8b-1fd18392af72")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C49")
-			(value "100n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
-			)
-			(property
-				(name "Sheetname")
-				(value "08 STEREO RETURN, STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/08_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/08 STEREO RETURN, STEREO RETURN 2/")
-				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
-			)
-			(tstamps "3d1a1e57-b057-5a4e-863c-70372f2604bf")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C57")
-			(value "100n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
-			)
-			(property
-				(name "Sheetname")
-				(value "08 STEREO RETURN, STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/08_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/08 STEREO RETURN, STEREO RETURN 2/")
-				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
-			)
-			(tstamps "87099892-cfa5-5eed-8e5e-8b94cfdd1041")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C58")
-			(value "100n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
-			)
-			(property
-				(name "Sheetname")
-				(value "08 STEREO RETURN, STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/08_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/08 STEREO RETURN, STEREO RETURN 2/")
-				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
-			)
-			(tstamps "e2b3fe5d-1267-59ad-85c1-9f93181dbd6d")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
 						)
 					)
 				)
@@ -11600,14 +11494,14 @@
 			)
 		)
 		(comp
-			(ref "C80")
-			(value "33u NP 25V")
-			(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+			(ref "C70")
+			(value "100p C0G")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "MPN") "Nichicon UES1E330MPM (MUSE ES)")
+					(name "MPN") "KEMET C0805C101J5GACTU")
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -11622,7 +11516,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Nichicon UES1E330MPM (MUSE ES)")
+				(value "KEMET C0805C101J5GACTU")
 			)
 			(property
 				(name "Sheetname")
@@ -11644,7 +11538,7 @@
 				(names "/08 STEREO RETURN, STEREO RETURN 2/")
 				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
-			(tstamps "beae6ac5-309f-5b23-a770-37a51e025819")
+			(tstamps "19347ce0-f50e-5931-b4ee-c5ab4affd633")
 			(units
 				(unit
 					(name "A")
@@ -11660,14 +11554,14 @@
 			)
 		)
 		(comp
-			(ref "C81")
-			(value "33u NP 25V")
-			(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+			(ref "C71")
+			(value "100p C0G")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "MPN") "Nichicon UES1E330MPM (MUSE ES)")
+					(name "MPN") "KEMET C0805C101J5GACTU")
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -11682,7 +11576,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Nichicon UES1E330MPM (MUSE ES)")
+				(value "KEMET C0805C101J5GACTU")
 			)
 			(property
 				(name "Sheetname")
@@ -11704,7 +11598,7 @@
 				(names "/08 STEREO RETURN, STEREO RETURN 2/")
 				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
-			(tstamps "da8544cc-2312-563e-bbfc-1a51507f81e0")
+			(tstamps "c1cf5b1e-4e37-54a9-af3f-e157d2da0569")
 			(units
 				(unit
 					(name "A")
@@ -11720,14 +11614,14 @@
 			)
 		)
 		(comp
-			(ref "C87")
-			(value "100u NP 25V")
-			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+			(ref "C72")
+			(value "33p C0G")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
+					(name "MPN") "KEMET C0805C330J5GACTU")
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -11742,7 +11636,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Nichicon UES1E101MPM (MUSE ES)")
+				(value "KEMET C0805C330J5GACTU")
 			)
 			(property
 				(name "Sheetname")
@@ -11764,7 +11658,187 @@
 				(names "/08 STEREO RETURN, STEREO RETURN 2/")
 				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
-			(tstamps "7bdb79f0-80cb-5e27-afe4-7be7aacd7c18")
+			(tstamps "59e5ecb7-5463-590b-822e-89f5a79a13d8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C73")
+			(value "33p C0G")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "KEMET C0805C330J5GACTU")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "KEMET C0805C330J5GACTU")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "00b610c3-cd82-5619-bd03-d2dffc6822d3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C74")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "8be9999b-22d7-5e0d-95ab-4e11a7de018c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C75")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "ec0661c0-ba07-5749-9582-7a043859a02e")
 			(units
 				(unit
 					(name "A")
@@ -11825,6 +11899,114 @@
 				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
 			(tstamps "44ab925e-d66b-5fdd-8b90-a09faf17673f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R65")
+			(value "43K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "4957027a-3ba4-56a1-8e8a-325bf58b9434")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R66")
+			(value "43K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "61ab15e9-ee46-5038-a261-51f1af0cadbc")
 			(units
 				(unit
 					(name "A")
@@ -11948,8 +12130,8 @@
 			)
 		)
 		(comp
-			(ref "R89")
-			(value "47K")
+			(ref "R79")
+			(value "1M")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -11986,7 +12168,7 @@
 				(names "/08 STEREO RETURN, STEREO RETURN 2/")
 				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
-			(tstamps "7f81fe28-3f1a-598b-a787-6d743181e1a5")
+			(tstamps "b364a193-84fb-5e58-b193-052967ef5c2c")
 			(units
 				(unit
 					(name "A")
@@ -12002,10 +12184,12 @@
 			)
 		)
 		(comp
-			(ref "R90")
-			(value "47K")
+			(ref "R80")
+			(value "10K 0.1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
+				(field
+					(name "MPN") "Panasonic ERA-6AEB103V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
 				(field
@@ -12019,120 +12203,10 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "08 STEREO RETURN, STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/08_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/08 STEREO RETURN, STEREO RETURN 2/")
-				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
-			)
-			(tstamps "42cc8b85-aba3-56a7-bef8-7a0731ccd839")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R94")
-			(value "47K")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "08 STEREO RETURN, STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/08_stereo_return.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/08 STEREO RETURN, STEREO RETURN 2/")
-				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
-			)
-			(tstamps "45435042-baeb-5554-87d1-858abfe99783")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "RV5")
-			(value "Return 2 level 10K log dual")
-			(footprint "Potentiometer_THT:Potentiometer_Alpha_RD902F-40-00D_Dual_Vertical")
-			(fields
-				(field
-					(name "MPN") "Alpha RD902F-40-15R1-A10K (dual, log)")
-				(field
-					(name "Footprint") "Potentiometer_THT:Potentiometer_Alpha_RD902F-40-00D_Dual_Vertical")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R_Potentiometer_Dual")
-				(description "Dual potentiometer")
 			)
 			(property
 				(name "MPN")
-				(value "Alpha RD902F-40-15R1-A10K (dual, log)")
+				(value "Panasonic ERA-6AEB103V")
 			)
 			(property
 				(name "Sheetname")
@@ -12144,17 +12218,17 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "resistor variable")
+				(value "R res resistor")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "Potentiometer*")
+				(value "R_*")
 			)
 			(sheetpath
 				(names "/08 STEREO RETURN, STEREO RETURN 2/")
 				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
-			(tstamps "b387829d-163a-5e8f-807b-55c474f49436")
+			(tstamps "6a9539b0-4c3c-5e5d-a22e-077c8d631acd")
 			(units
 				(unit
 					(name "A")
@@ -12165,17 +12239,455 @@
 						(pin
 							(num "2")
 						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R81")
+			(value "10K 0.1%")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERA-6AEB103V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERA-6AEB103V")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "3c6920ef-dc78-5871-84ff-4b13d99099e1")
+			(units
+				(unit
+					(name "A")
+					(pins
 						(pin
-							(num "3")
+							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R82")
+			(value "10K 0.1%")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERA-6AEB103V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERA-6AEB103V")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "497c2a4a-a1ae-50fa-bc2b-cb0779808566")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
 						)
 						(pin
-							(num "5")
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R83")
+			(value "10K 0.1%")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "Panasonic ERA-6AEB103V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "MPN")
+				(value "Panasonic ERA-6AEB103V")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "90eb8d27-4b21-5ce0-a476-4600d8fe0a66")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
 						)
 						(pin
-							(num "6")
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R109")
+			(value "1M")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "86719094-f9f3-514f-98c1-05034ed19df1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R110")
+			(value "220R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "842b056f-97aa-59c1-aa22-a4f1eb3c1eeb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R111")
+			(value "220R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "fb4a904d-1f2d-51c5-896a-4ddcdd085c7b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R112")
+			(value "100R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "c97fdfcc-bd8a-5c9e-9144-5b0282e3e9b6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R113")
+			(value "100R")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/08_stereo_return.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
+			)
+			(tstamps "413543c1-2c60-5d9a-905f-eda4db37fb74")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
 						)
 					)
 				)
@@ -12259,14 +12771,14 @@
 			)
 		)
 		(comp
-			(ref "C70")
-			(value "100p C0G")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(ref "U12")
+			(value "OPA1612")
+			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 			(fields
 				(field
-					(name "MPN") "KEMET C0805C101J5GACTU")
+					(name "MPN") "TI OPA1612AIDR")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 				(field
 					(name "Datasheet")
 				)
@@ -12275,58 +12787,86 @@
 				)
 			)
 			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
+				(lib "Amplifier_Operational")
+				(part "OPA1612AxD")
+				(description "Dual SoundPlus High Performance, Bipolar-Input Audio Operational Amplifiers, SOIC-8")
 			)
 			(property
 				(name "MPN")
-				(value "KEMET C0805C101J5GACTU")
+				(value "TI OPA1612AIDR")
 			)
 			(property
 				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
 			)
 			(property
 				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
+				(value "group_sheets/08_stereo_return.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
-				(value "cap capacitor")
+				(value "dual opamp")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "C_*")
+				(value "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*")
 			)
 			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
-			(tstamps "19347ce0-f50e-5931-b4ee-c5ab4affd633")
+			(tstamps "18ad0197-bd95-5cf9-bdb1-dd54e0f4d171" "09287c98-1d13-5ac1-90e8-022e28c379b8")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
-							(num "1")
+							(num "3")
 						)
 						(pin
 							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+					)
+				)
+				(unit
+					(name "C")
+					(pins
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "4")
 						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "C71")
-			(value "100p C0G")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(ref "U14")
+			(value "OPA1656")
+			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 			(fields
 				(field
-					(name "MPN") "KEMET C0805C101J5GACTU")
+					(name "MPN") "TI OPA1656IDR")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 				(field
 					(name "Datasheet")
 				)
@@ -12335,164 +12875,72 @@
 				)
 			)
 			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
+				(lib "Amplifier_Operational")
+				(part "OPA1656ID")
+				(description "Dual Ultra-Low-Noise, Low-Distortion, FET-Input, Burr-Brown Audio Operational Amplifiers, SOIC-8")
 			)
 			(property
 				(name "MPN")
-				(value "KEMET C0805C101J5GACTU")
+				(value "TI OPA1656IDR")
 			)
 			(property
 				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
+				(value "08 STEREO RETURN, STEREO RETURN 2")
 			)
 			(property
 				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
+				(value "group_sheets/08_stereo_return.kicad_sch")
 			)
 			(property
 				(name "ki_keywords")
-				(value "cap capacitor")
+				(value "dual opamp")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "C_*")
+				(value "SOIC*3.9x4.9mm*P1.27mm*")
 			)
 			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+				(names "/08 STEREO RETURN, STEREO RETURN 2/")
+				(tstamps "/49a3a2fe-16ed-5fdb-881a-2348121f1a89/")
 			)
-			(tstamps "c1cf5b1e-4e37-54a9-af3f-e157d2da0569")
+			(tstamps "8fa2117a-9646-59b2-b66b-4d257ce08c8c" "22abd1d0-2ba2-56dd-bd7b-8dd279d5d140")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
-							(num "1")
+							(num "3")
 						)
 						(pin
 							(num "2")
+						)
+						(pin
+							(num "1")
 						)
 					)
 				)
-			)
-		)
-		(comp
-			(ref "C72")
-			(value "33p C0G")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "KEMET C0805C330J5GACTU")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "KEMET C0805C330J5GACTU")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "59e5ecb7-5463-590b-822e-89f5a79a13d8")
-			(units
 				(unit
-					(name "A")
+					(name "B")
 					(pins
 						(pin
-							(num "1")
+							(num "5")
 						)
 						(pin
-							(num "2")
+							(num "6")
+						)
+						(pin
+							(num "7")
 						)
 					)
 				)
-			)
-		)
-		(comp
-			(ref "C73")
-			(value "33p C0G")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "KEMET C0805C330J5GACTU")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "KEMET C0805C330J5GACTU")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "00b610c3-cd82-5619-bd03-d2dffc6822d3")
-			(units
 				(unit
-					(name "A")
+					(name "C")
 					(pins
 						(pin
-							(num "1")
+							(num "8")
 						)
 						(pin
-							(num "2")
+							(num "4")
 						)
 					)
 				)
@@ -12739,6 +13187,186 @@
 			)
 		)
 		(comp
+			(ref "C80")
+			(value "33u NP 25V")
+			(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+			(fields
+				(field
+					(name "MPN") "Nichicon UES1E330MPM (MUSE ES)")
+				(field
+					(name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Nichicon UES1E330MPM (MUSE ES)")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "beae6ac5-309f-5b23-a770-37a51e025819")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C81")
+			(value "33u NP 25V")
+			(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+			(fields
+				(field
+					(name "MPN") "Nichicon UES1E330MPM (MUSE ES)")
+				(field
+					(name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Nichicon UES1E330MPM (MUSE ES)")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "da8544cc-2312-563e-bbfc-1a51507f81e0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C87")
+			(value "100u NP 25V")
+			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+			(fields
+				(field
+					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
+				(field
+					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Nichicon UES1E101MPM (MUSE ES)")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "7bdb79f0-80cb-5e27-afe4-7be7aacd7c18")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C91")
 			(value "100u NP 25V")
 			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
@@ -12784,300 +13412,6 @@
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
 			(tstamps "52d0b987-e470-5baa-a661-fe00bec69a9d")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R79")
-			(value "1M")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "b364a193-84fb-5e58-b193-052967ef5c2c")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R80")
-			(value "10K 0.1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Panasonic ERA-6AEB103V")
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "MPN")
-				(value "Panasonic ERA-6AEB103V")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "6a9539b0-4c3c-5e5d-a22e-077c8d631acd")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R81")
-			(value "10K 0.1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Panasonic ERA-6AEB103V")
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "MPN")
-				(value "Panasonic ERA-6AEB103V")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "3c6920ef-dc78-5871-84ff-4b13d99099e1")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R82")
-			(value "10K 0.1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Panasonic ERA-6AEB103V")
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "MPN")
-				(value "Panasonic ERA-6AEB103V")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "497c2a4a-a1ae-50fa-bc2b-cb0779808566")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R83")
-			(value "10K 0.1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Panasonic ERA-6AEB103V")
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "MPN")
-				(value "Panasonic ERA-6AEB103V")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "90eb8d27-4b21-5ce0-a476-4600d8fe0a66")
 			(units
 				(unit
 					(name "A")
@@ -13387,6 +13721,168 @@
 			)
 		)
 		(comp
+			(ref "R89")
+			(value "47K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "7f81fe28-3f1a-598b-a787-6d743181e1a5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R90")
+			(value "47K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "42cc8b85-aba3-56a7-bef8-7a0731ccd839")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R94")
+			(value "47K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "45435042-baeb-5554-87d1-858abfe99783")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "R98")
 			(value "47K")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
@@ -13441,8 +13937,8 @@
 			)
 		)
 		(comp
-			(ref "R105")
-			(value "43K")
+			(ref "R99")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -13479,7 +13975,7 @@
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "0b281403-913b-50c6-baec-94a8062e8753")
+			(tstamps "e8cb6958-3379-5331-ac50-8ee1e1231bc7")
 			(units
 				(unit
 					(name "A")
@@ -13495,8 +13991,8 @@
 			)
 		)
 		(comp
-			(ref "R106")
-			(value "43K")
+			(ref "R100")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -13533,7 +14029,7 @@
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "aae1d0b0-ce80-5aa4-a43f-7cbf4956a8d2")
+			(tstamps "16703616-c332-5289-b259-b8cb46d286b0")
 			(units
 				(unit
 					(name "A")
@@ -13549,8 +14045,8 @@
 			)
 		)
 		(comp
-			(ref "R109")
-			(value "1M")
+			(ref "R101")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -13587,7 +14083,7 @@
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "86719094-f9f3-514f-98c1-05034ed19df1")
+			(tstamps "fe9a351d-da8f-54ca-843d-e5fd67cb0ec4")
 			(units
 				(unit
 					(name "A")
@@ -13603,8 +14099,8 @@
 			)
 		)
 		(comp
-			(ref "R110")
-			(value "220R")
+			(ref "R102")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -13641,7 +14137,7 @@
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "842b056f-97aa-59c1-aa22-a4f1eb3c1eeb")
+			(tstamps "26aa886d-870d-51ab-b22f-5c6fd14b5a1d")
 			(units
 				(unit
 					(name "A")
@@ -13657,8 +14153,8 @@
 			)
 		)
 		(comp
-			(ref "R111")
-			(value "220R")
+			(ref "R103")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -13695,7 +14191,7 @@
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "fb4a904d-1f2d-51c5-896a-4ddcdd085c7b")
+			(tstamps "dc5cd196-c374-593a-b358-182e47023039")
 			(units
 				(unit
 					(name "A")
@@ -13711,8 +14207,8 @@
 			)
 		)
 		(comp
-			(ref "R112")
-			(value "100R")
+			(ref "R104")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -13749,61 +14245,7 @@
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "c97fdfcc-bd8a-5c9e-9144-5b0282e3e9b6")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R113")
-			(value "100R")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "09 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/09_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/09 STEREO RETURN 2/")
-				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
-			)
-			(tstamps "413543c1-2c60-5d9a-905f-eda4db37fb74")
+			(tstamps "f6278c8c-6b0e-5eb4-ba69-555a6c5d537b")
 			(units
 				(unit
 					(name "A")
@@ -14089,14 +14531,14 @@
 			)
 		)
 		(comp
-			(ref "U12")
-			(value "OPA1612")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(ref "RV5")
+			(value "Return 2 level 10K log dual")
+			(footprint "Potentiometer_THT:Potentiometer_Alpha_RD902F-40-00D_Dual_Vertical")
 			(fields
 				(field
-					(name "MPN") "TI OPA1612AIDR")
+					(name "MPN") "Alpha RD902F-40-15R1-A10K (dual, log)")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Potentiometer_THT:Potentiometer_Alpha_RD902F-40-00D_Dual_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -14105,13 +14547,13 @@
 				)
 			)
 			(libsource
-				(lib "Amplifier_Operational")
-				(part "OPA1612AxD")
-				(description "Dual SoundPlus High Performance, Bipolar-Input Audio Operational Amplifiers, SOIC-8")
+				(lib "Device")
+				(part "R_Potentiometer_Dual")
+				(description "Dual potentiometer")
 			)
 			(property
 				(name "MPN")
-				(value "TI OPA1612AIDR")
+				(value "Alpha RD902F-40-15R1-A10K (dual, log)")
 			)
 			(property
 				(name "Sheetname")
@@ -14123,68 +14565,52 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "dual opamp")
+				(value "resistor variable")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*")
+				(value "Potentiometer*")
 			)
 			(sheetpath
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "4988defa-44b4-59b4-95cc-4f57c8e0d5c2" "09287c98-1d13-5ac1-90e8-022e28c379b8")
+			(tstamps "b387829d-163a-5e8f-807b-55c474f49436")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
-							(num "3")
+							(num "1")
 						)
 						(pin
 							(num "2")
 						)
 						(pin
-							(num "1")
+							(num "3")
 						)
-					)
-				)
-				(unit
-					(name "B")
-					(pins
+						(pin
+							(num "4")
+						)
 						(pin
 							(num "5")
 						)
 						(pin
 							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-					)
-				)
-				(unit
-					(name "C")
-					(pins
-						(pin
-							(num "8")
-						)
-						(pin
-							(num "4")
 						)
 					)
 				)
 			)
 		)
 		(comp
-			(ref "U14")
-			(value "OPA1656")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(ref "SW8")
+			(value "Return 2 MIX")
+			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
 			(fields
 				(field
-					(name "MPN") "TI OPA1656IDR")
+					(name "MPN") "C&K PVA2 EE H1 1.7N V2")
 				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+					(name "Footprint") "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
 				(field
 					(name "Datasheet")
 				)
@@ -14193,13 +14619,13 @@
 				)
 			)
 			(libsource
-				(lib "Amplifier_Operational")
-				(part "OPA1656ID")
-				(description "Dual Ultra-Low-Noise, Low-Distortion, FET-Input, Burr-Brown Audio Operational Amplifiers, SOIC-8")
+				(lib "Switch")
+				(part "SW_DPDT_x2")
+				(description "Switch, dual pole double throw, separate symbols")
 			)
 			(property
 				(name "MPN")
-				(value "TI OPA1656IDR")
+				(value "C&K PVA2 EE H1 1.7N V2")
 			)
 			(property
 				(name "Sheetname")
@@ -14211,29 +14637,29 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "dual opamp")
+				(value "switch dual-pole double-throw DPDT spdt ON-ON")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm*")
+				(value "SW*DPDT*")
 			)
 			(sheetpath
 				(names "/09 STEREO RETURN 2/")
 				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
 			)
-			(tstamps "8fa2117a-9646-59b2-b66b-4d257ce08c8c" "22abd1d0-2ba2-56dd-bd7b-8dd279d5d140")
+			(tstamps "c39e6ed0-0f82-54fb-923b-4f1a6879470b" "83d87a94-8cea-5c8f-909e-e5f87c04bef7")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
-							(num "3")
-						)
-						(pin
 							(num "2")
 						)
 						(pin
 							(num "1")
+						)
+						(pin
+							(num "3")
 						)
 					)
 				)
@@ -14244,21 +14670,164 @@
 							(num "5")
 						)
 						(pin
-							(num "6")
+							(num "4")
 						)
 						(pin
-							(num "7")
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "SW9")
+			(value "Return 2 1-2")
+			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
+			(fields
+				(field
+					(name "MPN") "C&K PVA2 EE H1 1.7N V2")
+				(field
+					(name "Footprint") "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Switch")
+				(part "SW_DPDT_x2")
+				(description "Switch, dual pole double throw, separate symbols")
+			)
+			(property
+				(name "MPN")
+				(value "C&K PVA2 EE H1 1.7N V2")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "switch dual-pole double-throw DPDT spdt ON-ON")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SW*DPDT*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "8343c0e2-6b9a-5841-a209-658b401e8130" "0bd2cc71-8c79-5209-a0b5-af954ac610f0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
 						)
 					)
 				)
 				(unit
-					(name "C")
+					(name "B")
 					(pins
 						(pin
-							(num "8")
+							(num "5")
 						)
 						(pin
 							(num "4")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "SW10")
+			(value "Return 2 3-4")
+			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
+			(fields
+				(field
+					(name "MPN") "C&K PVA2 EE H1 1.7N V2")
+				(field
+					(name "Footprint") "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Switch")
+				(part "SW_DPDT_x2")
+				(description "Switch, dual pole double throw, separate symbols")
+			)
+			(property
+				(name "MPN")
+				(value "C&K PVA2 EE H1 1.7N V2")
+			)
+			(property
+				(name "Sheetname")
+				(value "09 STEREO RETURN 2")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/09_stereo_return_2.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "switch dual-pole double-throw DPDT spdt ON-ON")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SW*DPDT*")
+			)
+			(sheetpath
+				(names "/09 STEREO RETURN 2/")
+				(tstamps "/607a4be6-2a5c-5d4a-b840-719751aeb604/")
+			)
+			(tstamps "b054d54b-a12d-5919-98b1-acd04622c0be" "8a166f27-8971-52dc-b1f1-be1186840c82")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "6")
 						)
 					)
 				)
@@ -14347,126 +14916,6 @@
 						)
 						(pin
 							(num "4")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C74")
-			(value "100n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "8be9999b-22d7-5e0d-95ab-4e11a7de018c")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C75")
-			(value "100n")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
-			(fields
-				(field
-					(name "MPN") "Samsung CL21B104KBCNNNC (X7R 50V)")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Samsung CL21B104KBCNNNC (X7R 50V)")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "ec0661c0-ba07-5749-9582-7a043859a02e")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
 						)
 					)
 				)
@@ -15583,8 +16032,8 @@
 			)
 		)
 		(comp
-			(ref "R99")
-			(value "4K7 1%")
+			(ref "R105")
+			(value "43K")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -15621,7 +16070,7 @@
 				(names "/10 STEREO RETURN 2/")
 				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
 			)
-			(tstamps "e8cb6958-3379-5331-ac50-8ee1e1231bc7")
+			(tstamps "0b281403-913b-50c6-baec-94a8062e8753")
 			(units
 				(unit
 					(name "A")
@@ -15637,8 +16086,8 @@
 			)
 		)
 		(comp
-			(ref "R100")
-			(value "4K7 1%")
+			(ref "R106")
+			(value "43K")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -15675,223 +16124,7 @@
 				(names "/10 STEREO RETURN 2/")
 				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
 			)
-			(tstamps "16703616-c332-5289-b259-b8cb46d286b0")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R101")
-			(value "4K7 1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "fe9a351d-da8f-54ca-843d-e5fd67cb0ec4")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R102")
-			(value "4K7 1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "26aa886d-870d-51ab-b22f-5c6fd14b5a1d")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R103")
-			(value "4K7 1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "dc5cd196-c374-593a-b358-182e47023039")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R104")
-			(value "4K7 1%")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "f6278c8c-6b0e-5eb4-ba69-555a6c5d537b")
+			(tstamps "aae1d0b0-ce80-5aa4-a43f-7cbf4956a8d2")
 			(units
 				(unit
 					(name "A")
@@ -16009,237 +16242,6 @@
 						)
 						(pin
 							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "SW8")
-			(value "Return 2 MIX")
-			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
-			(fields
-				(field
-					(name "MPN") "C&K PVA2 EE H1 1.7N V2")
-				(field
-					(name "Footprint") "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Switch")
-				(part "SW_DPDT_x2")
-				(description "Switch, dual pole double throw, separate symbols")
-			)
-			(property
-				(name "MPN")
-				(value "C&K PVA2 EE H1 1.7N V2")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "switch dual-pole double-throw DPDT spdt ON-ON")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SW*DPDT*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "c39e6ed0-0f82-54fb-923b-4f1a6879470b" "83d87a94-8cea-5c8f-909e-e5f87c04bef7")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-					)
-				)
-				(unit
-					(name "B")
-					(pins
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "6")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "SW9")
-			(value "Return 2 1-2")
-			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
-			(fields
-				(field
-					(name "MPN") "C&K PVA2 EE H1 1.7N V2")
-				(field
-					(name "Footprint") "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Switch")
-				(part "SW_DPDT_x2")
-				(description "Switch, dual pole double throw, separate symbols")
-			)
-			(property
-				(name "MPN")
-				(value "C&K PVA2 EE H1 1.7N V2")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "switch dual-pole double-throw DPDT spdt ON-ON")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SW*DPDT*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "8343c0e2-6b9a-5841-a209-658b401e8130" "0bd2cc71-8c79-5209-a0b5-af954ac610f0")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-					)
-				)
-				(unit
-					(name "B")
-					(pins
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "6")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "SW10")
-			(value "Return 2 3-4")
-			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
-			(fields
-				(field
-					(name "MPN") "C&K PVA2 EE H1 1.7N V2")
-				(field
-					(name "Footprint") "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Switch")
-				(part "SW_DPDT_x2")
-				(description "Switch, dual pole double throw, separate symbols")
-			)
-			(property
-				(name "MPN")
-				(value "C&K PVA2 EE H1 1.7N V2")
-			)
-			(property
-				(name "Sheetname")
-				(value "10 STEREO RETURN 2")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/10_stereo_return_2.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "switch dual-pole double-throw DPDT spdt ON-ON")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SW*DPDT*")
-			)
-			(sheetpath
-				(names "/10 STEREO RETURN 2/")
-				(tstamps "/1e30e429-75b6-5522-9c30-43579071c268/")
-			)
-			(tstamps "b054d54b-a12d-5919-98b1-acd04622c0be" "8a166f27-8971-52dc-b1f1-be1186840c82")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-					)
-				)
-				(unit
-					(name "B")
-					(pins
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "6")
 						)
 					)
 				)

@@ -100,8 +100,7 @@ def stereo_return(title, r, name):
         chain(b, f'{r}_B{sd}', [('s', C(b, '220u NP 25V', f'{r}_B{sd}', f'{r}_RTN{sd}')), ('g', R(b, '47K', f'{r}_RTN{sd}', 'GNDA'))], f'{r}_RTN{sd}')
     for busl, busr, nm in (('MIXL', 'MIXR', 'MIX'), ('SUB1', 'SUB2', '1-2'), ('SUB3', 'SUB4', '3-4')):
         routing(b, r + '_RTNL', r + '_RTNR', busl, busr, f'{name} {nm}')
-    for sd in 'LR': chain(b, f'{r}_PRE{sd}', [('s', R(b, '43K', f'{r}_PRE{sd}', r + '_PFLJ'))], r + '_PFLJ')
-    afl(b, r + '_PFLJ', f'{name} PFL')
+    afl(b, r + '_PFLJ', f'{name} PFL', feeds=[R(b, '43K', f'{r}_PRE{sd}', r + '_PFLJ') for sd in 'LR'])
     return b
 
 stereo_return('STEREO RETURN: receivers (R normalled to L), level, buffers, MIX / 1-2 / 3-4 onto the ribbon, PFL  [spec 16]',
