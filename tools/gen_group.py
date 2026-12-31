@@ -48,6 +48,7 @@ amp(b, 'GCANCEL', 'GC_BUF', 'GC_BUF'); gcu = LAST[0]
 frag(b, 16, 9, lambda d: frags.follower(d, 'GCANCEL', 'GC_BUF', gcu))
 
 b = block('SUBGROUP: sum (selected SUB bus), re-invert, insert, fader + post-amp, DRV135 out, pan to MIX, AFL  [spec 12]')
+bsub = b
 s = 'S'
 summer(b, 'SUB_SEL', s + '_SUM', '4K7', '100p')
 reinv(b, s + '_SUM', s + '_MIX', gref='GC_BUF')
@@ -141,6 +142,9 @@ for bb, sd, u, ps in LAW:
            R(bb, '10K', f'{s}_PBN{sd}', 'GNDA'), C(bb, '22p C0G', f'{s}_PBN{sd}', f'{s}_PB{sd}')]
 # docs/proposals/clicks_proposal.md RV7 (signed off 2026-10-28): the aux AFL film, made last so every ref above stays
 C(LATE_AFL[0], '2.2u', LATE_AFL[1] + '_OUT', LATE_AFL[1] + '_AFLC')
+
+# SR3: the subgroup as two sheets in signal order, its supplies as one rail pair (drawn once every part exists)
+redraw(bsub, (100, 53, frags.subgroup), (60, 42, frags.sub_pan), supplies(bsub))
 
 project_file(OUT); parts_sidecar(OUT)
 build(OUT, 'group', 'Group module - goa console (sub + return + aux master)',

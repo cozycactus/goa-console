@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/claude/goa-console/boards/group/group.kicad_sch")
-		(date "2026-12-30T09:20:27")
+		(date "2026-12-31T16:36:38")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -54,10 +54,10 @@
 		)
 		(sheet
 			(number "2")
-			(name "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+			(name "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 			(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			(title_block
-				(title "BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(title "BUS SELECT, GROUND CANCEL BUFFER")
 				(company "Group module - goa console (sub + return + aux master)")
 				(rev "0.12")
 				(date "2026-10-19")
@@ -150,10 +150,10 @@
 		)
 		(sheet
 			(number "4")
-			(name "/04 SUBGROUP, AUX MASTER/")
+			(name "/04 SUBGROUP/")
 			(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			(title_block
-				(title "SUBGROUP, AUX MASTER")
+				(title "SUBGROUP")
 				(company "Group module - goa console (sub + return + aux master)")
 				(rev "0.12")
 				(date "2026-10-19")
@@ -657,7 +657,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -672,7 +672,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "9553dfc7-b78f-5998-ab5c-44327e781d4f")
@@ -717,7 +717,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -732,130 +732,10 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "58c982a2-f5af-5eb4-8e9c-495567ffef80")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C29")
-			(value "100u NP 25V")
-			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
-			(fields
-				(field
-					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
-				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Nichicon UES1E101MPM (MUSE ES)")
-			)
-			(property
-				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/02_bus_select.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
-				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
-			)
-			(tstamps "04a7bfe0-be9e-51bb-9bdd-e83be3fbd32e")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C30")
-			(value "100u NP 25V")
-			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
-			(fields
-				(field
-					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
-				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Nichicon UES1E101MPM (MUSE ES)")
-			)
-			(property
-				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/02_bus_select.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
-				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
-			)
-			(tstamps "a3eb56bb-787d-595e-a205-3e10c7611560")
 			(units
 				(unit
 					(name "A")
@@ -891,7 +771,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -909,7 +789,7 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "af0c944d-89bb-52f3-bf8b-5541d921852c")
@@ -948,7 +828,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -966,7 +846,7 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "543b6790-94e5-5a35-a40b-0ae88b10771c")
@@ -1005,7 +885,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -1023,7 +903,7 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "0bc59726-29a8-5a53-b623-39abf6a56948")
@@ -1062,7 +942,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -1080,7 +960,7 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "93eefd61-826c-59a7-8157-b6059396739e")
@@ -1119,7 +999,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -1137,7 +1017,7 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "0b88a867-c234-5499-b124-46d9a2eaa33b")
@@ -1176,7 +1056,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -1194,7 +1074,7 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "f5a72b3a-d9aa-5d41-89fb-fa64184303aa")
@@ -1233,7 +1113,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -1251,7 +1131,7 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "2cd966b9-caa9-5318-bd6d-c4a714591743")
@@ -1290,7 +1170,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -1308,172 +1188,10 @@
 				(value "SolderJumper*Open*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "2dc1081c-57bf-595d-b152-808182c44e41")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R21")
-			(value "47K")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/02_bus_select.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
-				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
-			)
-			(tstamps "ec495c5b-a44f-50e2-99d5-d832c9acdfc9")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R22")
-			(value "47K")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/02_bus_select.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
-				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
-			)
-			(tstamps "e2381bb6-637b-5964-bd10-d4be4ee8e4ea")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R25")
-			(value "22K")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/02_bus_select.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
-				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
-			)
-			(tstamps "4bdf8d98-b21f-5202-9398-e10f92d4b1de")
 			(units
 				(unit
 					(name "A")
@@ -1515,7 +1233,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP")
+				(value "02 BUS SELECT, GROUND CANCEL BUFFER")
 			)
 			(property
 				(name "Sheetfile")
@@ -1530,7 +1248,7 @@
 				(value "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*")
 			)
 			(sheetpath
-				(names "/02 BUS SELECT, GROUND CANCEL BUFFER, SUBGROUP/")
+				(names "/02 BUS SELECT, GROUND CANCEL BUFFER/")
 				(tstamps "/c6f167c7-a2cc-5a8e-b581-be96c027800e/")
 			)
 			(tstamps "bc38ef18-8c01-52b3-8de4-44367f4b242b" "8c7d97eb-8dae-54ba-a095-44d8117f3d3e")
@@ -1937,6 +1655,246 @@
 			)
 		)
 		(comp
+			(ref "C15")
+			(value "2.2u film")
+			(footprint "Capacitor_THT:C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2")
+			(fields
+				(field
+					(name "MPN") "KEMET MMK5225K63J06L4BULK (PET 63V; replaces the obsolete WIMA MKS2C042201K00KSSD)")
+				(field
+					(name "Footprint") "Capacitor_THT:C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "KEMET MMK5225K63J06L4BULK (PET 63V; replaces the obsolete WIMA MKS2C042201K00KSSD)")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "ccfb845d-695e-5e0a-9c7e-e424b42e7189")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C18")
+			(value "10p C0G")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "KEMET C0805C100J5GACTU")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "KEMET C0805C100J5GACTU")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "247970f3-65f6-5bd8-b15c-dca714c7f88c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C19")
+			(value "100p C0G")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "MPN") "KEMET C0805C101J5GACTU")
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "KEMET C0805C101J5GACTU")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "16d717c9-71d2-54e8-86a2-1908d7104967")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C20")
+			(value "100u NP 25V")
+			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+			(fields
+				(field
+					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
+				(field
+					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Nichicon UES1E101MPM (MUSE ES)")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "d93d6e2b-c7bc-5dfc-815d-426a7ff79abb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "C21")
 			(value "10u NP 25V")
 			(footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
@@ -2057,14 +2015,14 @@
 			)
 		)
 		(comp
-			(ref "C23")
-			(value "1u")
-			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(ref "D1")
+			(value "Sub AFL red")
+			(footprint "LED_THT:LED_D3.0mm")
 			(fields
 				(field
-					(name "MPN") "Samsung CL31B105KBHNNNE (X7R 50V)")
+					(name "MPN") "Kingbright WP710A10ID")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+					(name "Footprint") "LED_THT:LED_D3.0mm")
 				(field
 					(name "Datasheet")
 				)
@@ -2074,12 +2032,12 @@
 			)
 			(libsource
 				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
+				(part "LED")
+				(description "Light emitting diode")
 			)
 			(property
 				(name "MPN")
-				(value "Samsung CL31B105KBHNNNE (X7R 50V)")
+				(value "Kingbright WP710A10ID")
 			)
 			(property
 				(name "Sheetname")
@@ -2091,77 +2049,17 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "cap capacitor")
+				(value "LED diode")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "C_*")
+				(value "LED* LED_SMD:* LED_THT:*")
 			)
 			(sheetpath
 				(names "/03 SUBGROUP/")
 				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
 			)
-			(tstamps "59037853-e4b8-56ed-9476-8eb81eff440b")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C24")
-			(value "1u")
-			(footprint "Capacitor_SMD:C_1206_3216Metric")
-			(fields
-				(field
-					(name "MPN") "Samsung CL31B105KBHNNNE (X7R 50V)")
-				(field
-					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Samsung CL31B105KBHNNNE (X7R 50V)")
-			)
-			(property
-				(name "Sheetname")
-				(value "03 SUBGROUP")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/03_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/03 SUBGROUP/")
-				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
-			)
-			(tstamps "f21fe958-b57e-527d-a2b3-026952a08c44")
+			(tstamps "d11b0af3-486c-550f-be3f-1ec8e71911d3")
 			(units
 				(unit
 					(name "A")
@@ -2807,8 +2705,8 @@
 			)
 		)
 		(comp
-			(ref "R23")
-			(value "4K7 1%")
+			(ref "R16")
+			(value "100K")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -2845,7 +2743,7 @@
 				(names "/03 SUBGROUP/")
 				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
 			)
-			(tstamps "61a00c19-e5f3-520b-ae80-2d53e5a4549b")
+			(tstamps "5739e382-abdd-512c-9814-9157e5e8eab2")
 			(units
 				(unit
 					(name "A")
@@ -2861,8 +2759,8 @@
 			)
 		)
 		(comp
-			(ref "R24")
-			(value "4K7 1%")
+			(ref "R17")
+			(value "47R")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -2899,7 +2797,331 @@
 				(names "/03 SUBGROUP/")
 				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
 			)
-			(tstamps "64d88c36-bbe9-566d-8338-c7d86284b750")
+			(tstamps "1d6251b1-26df-53c7-ba90-2231483171c5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R18")
+			(value "4K7")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "71df5665-7317-5212-b574-c25224ed031b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R19")
+			(value "2K2")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "75967020-6f74-56e8-8987-64193bcc39af")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R20")
+			(value "47K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "f81bde1a-b097-5dd3-97eb-f547ce0dd62e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R25")
+			(value "22K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "4bdf8d98-b21f-5202-9398-e10f92d4b1de")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R26")
+			(value "100K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "afbbf1cc-deb3-51dc-b1a9-4ca1d1240cc9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R27")
+			(value "4K7")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "10c46de7-026b-5170-9c67-911f8810dbfc")
 			(units
 				(unit
 					(name "A")
@@ -3098,80 +3320,8 @@
 			)
 		)
 		(comp
-			(ref "RV2")
-			(value "Sub pan 10K lin dual CD")
-			(footprint "Potentiometer_THT:Potentiometer_Alps_RK09L_Double_Vertical")
-			(fields
-				(field
-					(name "MPN") "ALPS RK09L1240015")
-				(field
-					(name "Footprint") "Potentiometer_THT:Potentiometer_Alps_RK09L_Double_Vertical")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R_Potentiometer_Dual")
-				(description "Dual potentiometer")
-			)
-			(property
-				(name "MPN")
-				(value "ALPS RK09L1240015")
-			)
-			(property
-				(name "Sheetname")
-				(value "03 SUBGROUP")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/03_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "resistor variable")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Potentiometer*")
-			)
-			(sheetpath
-				(names "/03 SUBGROUP/")
-				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
-			)
-			(tstamps "5268fa20-b304-570a-8580-8be5037c86de")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "4")
-						)
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "SW1")
-			(value "Sub to MIX")
+			(ref "SW2")
+			(value "Sub AFL")
 			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
 			(fields
 				(field
@@ -3214,7 +3364,7 @@
 				(names "/03 SUBGROUP/")
 				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
 			)
-			(tstamps "e14935b8-5c4b-5a3e-8090-6bbe04529484" "0e435b70-0e9c-5a80-aef2-068a3e761936")
+			(tstamps "325ad686-7642-5808-ba63-30c12494b300" "21b7d02e-d675-527f-8ad1-48c0d56e9924")
 			(units
 				(unit
 					(name "A")
@@ -3292,6 +3442,94 @@
 				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
 			)
 			(tstamps "c43f3862-f8ee-5f0e-b336-05916e3d1dcc" "6859079e-9300-59a3-96ea-75c72fbb6581")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+					)
+				)
+				(unit
+					(name "C")
+					(pins
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U3")
+			(value "OPA1612")
+			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+			(fields
+				(field
+					(name "MPN") "TI OPA1612AIDR")
+				(field
+					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Amplifier_Operational")
+				(part "OPA1612AxD")
+				(description "Dual SoundPlus High Performance, Bipolar-Input Audio Operational Amplifiers, SOIC-8")
+			)
+			(property
+				(name "MPN")
+				(value "TI OPA1612AIDR")
+			)
+			(property
+				(name "Sheetname")
+				(value "03 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/03_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "dual opamp")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*")
+			)
+			(sheetpath
+				(names "/03 SUBGROUP/")
+				(tstamps "/0facc0bf-d4fe-58ab-aded-740db19e320b/")
+			)
+			(tstamps "fef1618b-a54e-5d61-a86e-42c3b68e5074")
 			(units
 				(unit
 					(name "A")
@@ -3439,7 +3677,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3454,7 +3692,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "0ee2b5d6-6a42-5657-9641-6239bd840ba9")
@@ -3499,7 +3737,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3514,70 +3752,10 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "d9238a46-d43f-5326-911c-14cb9a63a8f4")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C15")
-			(value "2.2u film")
-			(footprint "Capacitor_THT:C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2")
-			(fields
-				(field
-					(name "MPN") "KEMET MMK5225K63J06L4BULK (PET 63V; replaces the obsolete WIMA MKS2C042201K00KSSD)")
-				(field
-					(name "Footprint") "Capacitor_THT:C_Rect_L7.2mm_W7.2mm_P5.00mm_FKS2_FKP2_MKS2_MKP2")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "KEMET MMK5225K63J06L4BULK (PET 63V; replaces the obsolete WIMA MKS2C042201K00KSSD)")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "ccfb845d-695e-5e0a-9c7e-e424b42e7189")
 			(units
 				(unit
 					(name "A")
@@ -3619,7 +3797,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3634,7 +3812,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "0d3de1d1-562e-5225-b604-a6dfbc89e7d0")
@@ -3679,7 +3857,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3694,7 +3872,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "398d927c-3629-58df-b8f8-0261f2a3de34")
@@ -3713,14 +3891,14 @@
 			)
 		)
 		(comp
-			(ref "C18")
-			(value "10p C0G")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(ref "C23")
+			(value "1u")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "MPN") "KEMET C0805C100J5GACTU")
+					(name "MPN") "Samsung CL31B105KBHNNNE (X7R 50V)")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3735,11 +3913,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "KEMET C0805C100J5GACTU")
+				(value "Samsung CL31B105KBHNNNE (X7R 50V)")
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3754,10 +3932,10 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "247970f3-65f6-5bd8-b15c-dca714c7f88c")
+			(tstamps "59037853-e4b8-56ed-9476-8eb81eff440b")
 			(units
 				(unit
 					(name "A")
@@ -3773,14 +3951,14 @@
 			)
 		)
 		(comp
-			(ref "C19")
-			(value "100p C0G")
-			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(ref "C24")
+			(value "1u")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "MPN") "KEMET C0805C101J5GACTU")
+					(name "MPN") "Samsung CL31B105KBHNNNE (X7R 50V)")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3795,11 +3973,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "KEMET C0805C101J5GACTU")
+				(value "Samsung CL31B105KBHNNNE (X7R 50V)")
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3814,70 +3992,10 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "16d717c9-71d2-54e8-86a2-1908d7104967")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "C20")
-			(value "100u NP 25V")
-			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
-			(fields
-				(field
-					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
-				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "C")
-				(description "Unpolarized capacitor")
-			)
-			(property
-				(name "MPN")
-				(value "Nichicon UES1E101MPM (MUSE ES)")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "cap capacitor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "C_*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "d93d6e2b-c7bc-5dfc-815d-426a7ff79abb")
+			(tstamps "f21fe958-b57e-527d-a2b3-026952a08c44")
 			(units
 				(unit
 					(name "A")
@@ -3919,7 +4037,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3934,7 +4052,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "db71237f-9186-5a3c-aec6-b989b768b67e")
@@ -3979,7 +4097,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -3994,7 +4112,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "f7cb19f4-c371-57f8-b8f0-729c8534a67e")
@@ -4039,7 +4157,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4054,7 +4172,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "760ddd0a-2bb2-5f51-b5a3-039f597c2f7e")
@@ -4099,7 +4217,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4114,7 +4232,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "1714ae6a-03b1-5a83-8c36-8237b93a014e")
@@ -4133,14 +4251,14 @@
 			)
 		)
 		(comp
-			(ref "C36")
-			(value "33u NP 25V")
-			(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+			(ref "C29")
+			(value "100u NP 25V")
+			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
 			(fields
 				(field
-					(name "MPN") "Nichicon UES1E330MPM (MUSE ES)")
+					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
 				(field
-					(name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
 				(field
 					(name "Datasheet")
 				)
@@ -4155,11 +4273,11 @@
 			)
 			(property
 				(name "MPN")
-				(value "Nichicon UES1E330MPM (MUSE ES)")
+				(value "Nichicon UES1E101MPM (MUSE ES)")
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4174,10 +4292,70 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "81b694ef-df0b-56fd-ac95-fa9c7d40750b")
+			(tstamps "04a7bfe0-be9e-51bb-9bdd-e83be3fbd32e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C30")
+			(value "100u NP 25V")
+			(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+			(fields
+				(field
+					(name "MPN") "Nichicon UES1E101MPM (MUSE ES)")
+				(field
+					(name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Nichicon UES1E101MPM (MUSE ES)")
+			)
+			(property
+				(name "Sheetname")
+				(value "04 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/04_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/04 SUBGROUP/")
+				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
+			)
+			(tstamps "a3eb56bb-787d-595e-a205-3e10c7611560")
 			(units
 				(unit
 					(name "A")
@@ -4219,7 +4397,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4234,7 +4412,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "07fa73c5-0531-5a16-b368-56bad8e4c7f0")
@@ -4279,7 +4457,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4294,7 +4472,7 @@
 				(value "C_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "8768e772-05f4-5668-90ff-194aa6d0fee6")
@@ -4313,283 +4491,7 @@
 			)
 		)
 		(comp
-			(ref "D1")
-			(value "Sub AFL red")
-			(footprint "LED_THT:LED_D3.0mm")
-			(fields
-				(field
-					(name "MPN") "Kingbright WP710A10ID")
-				(field
-					(name "Footprint") "LED_THT:LED_D3.0mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "LED")
-				(description "Light emitting diode")
-			)
-			(property
-				(name "MPN")
-				(value "Kingbright WP710A10ID")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "LED diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "LED* LED_SMD:* LED_THT:*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "d11b0af3-486c-550f-be3f-1ec8e71911d3")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R16")
-			(value "100K")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "5739e382-abdd-512c-9814-9157e5e8eab2")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R17")
-			(value "47R")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "1d6251b1-26df-53c7-ba90-2231483171c5")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R18")
-			(value "4K7")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "71df5665-7317-5212-b574-c25224ed031b")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R19")
-			(value "2K2")
-			(footprint "Resistor_SMD:R_0805_2012Metric")
-			(fields
-				(field
-					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Device")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "75967020-6f74-56e8-8987-64193bcc39af")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R20")
+			(ref "R21")
 			(value "47K")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
@@ -4609,7 +4511,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4624,10 +4526,10 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "f81bde1a-b097-5dd3-97eb-f547ce0dd62e")
+			(tstamps "ec495c5b-a44f-50e2-99d5-d832c9acdfc9")
 			(units
 				(unit
 					(name "A")
@@ -4643,8 +4545,8 @@
 			)
 		)
 		(comp
-			(ref "R26")
-			(value "100K")
+			(ref "R22")
+			(value "47K")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -4663,7 +4565,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4678,10 +4580,10 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "afbbf1cc-deb3-51dc-b1a9-4ca1d1240cc9")
+			(tstamps "e2381bb6-637b-5964-bd10-d4be4ee8e4ea")
 			(units
 				(unit
 					(name "A")
@@ -4697,8 +4599,8 @@
 			)
 		)
 		(comp
-			(ref "R27")
-			(value "4K7")
+			(ref "R23")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -4717,7 +4619,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4732,10 +4634,10 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "10c46de7-026b-5170-9c67-911f8810dbfc")
+			(tstamps "61a00c19-e5f3-520b-ae80-2d53e5a4549b")
 			(units
 				(unit
 					(name "A")
@@ -4751,8 +4653,8 @@
 			)
 		)
 		(comp
-			(ref "R36")
-			(value "22K")
+			(ref "R24")
+			(value "4K7 1%")
 			(footprint "Resistor_SMD:R_0805_2012Metric")
 			(fields
 				(field
@@ -4771,7 +4673,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4786,10 +4688,10 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "f11a04b2-db0a-5cd2-8ee9-32a5f65b66c2")
+			(tstamps "64d88c36-bbe9-566d-8338-c7d86284b750")
 			(units
 				(unit
 					(name "A")
@@ -4825,7 +4727,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4840,7 +4742,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "b3b84b4b-0070-548d-b8ec-ea19e64763ba")
@@ -4879,7 +4781,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4894,7 +4796,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "7537f091-250d-5ca0-89f8-356b3421a736")
@@ -4933,7 +4835,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -4948,7 +4850,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "13476609-18bd-50f5-8c7f-2c69eadf93dc")
@@ -4987,7 +4889,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -5002,7 +4904,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "5b439255-5a68-5cbb-bd7f-4a2bab23a97e")
@@ -5041,7 +4943,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -5056,7 +4958,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "6c67a9a6-1840-5108-8e0e-02615eccee97")
@@ -5095,7 +4997,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -5110,7 +5012,7 @@
 				(value "R_*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "37f46213-c5db-53df-a905-bd990262aa3d")
@@ -5129,8 +5031,80 @@
 			)
 		)
 		(comp
-			(ref "SW2")
-			(value "Sub AFL")
+			(ref "RV2")
+			(value "Sub pan 10K lin dual CD")
+			(footprint "Potentiometer_THT:Potentiometer_Alps_RK09L_Double_Vertical")
+			(fields
+				(field
+					(name "MPN") "ALPS RK09L1240015")
+				(field
+					(name "Footprint") "Potentiometer_THT:Potentiometer_Alps_RK09L_Double_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Potentiometer_Dual")
+				(description "Dual potentiometer")
+			)
+			(property
+				(name "MPN")
+				(value "ALPS RK09L1240015")
+			)
+			(property
+				(name "Sheetname")
+				(value "04 SUBGROUP")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/04_subgroup.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "resistor variable")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Potentiometer*")
+			)
+			(sheetpath
+				(names "/04 SUBGROUP/")
+				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
+			)
+			(tstamps "5268fa20-b304-570a-8580-8be5037c86de")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "SW1")
+			(value "Sub to MIX")
 			(footprint "Button_Switch_THT:SW_Push_2P2T_Toggle_CK_PVA2xxH1xxxxxxV2")
 			(fields
 				(field
@@ -5155,7 +5129,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -5170,10 +5144,10 @@
 				(value "SW*DPDT*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
-			(tstamps "325ad686-7642-5808-ba63-30c12494b300" "21b7d02e-d675-527f-8ad1-48c0d56e9924")
+			(tstamps "e14935b8-5c4b-5a3e-8090-6bbe04529484" "0e435b70-0e9c-5a80-aef2-068a3e761936")
 			(units
 				(unit
 					(name "A")
@@ -5200,96 +5174,6 @@
 						)
 						(pin
 							(num "6")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "U3")
-			(value "OPA1612")
-			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
-			(fields
-				(field
-					(name "MPN") "TI OPA1612AIDR")
-				(field
-					(name "Footprint") "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Amplifier_Operational")
-				(part "OPA1612AxD")
-				(description "Dual SoundPlus High Performance, Bipolar-Input Audio Operational Amplifiers, SOIC-8")
-			)
-			(property
-				(name "MPN")
-				(value "TI OPA1612AIDR")
-			)
-			(property
-				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
-			)
-			(property
-				(name "Sheetfile")
-				(value "group_sheets/04_subgroup.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "dual opamp")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*")
-			)
-			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
-				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
-			)
-			(tstamps "6666f2af-d151-525a-997d-6c4cbece6ff5" "fef1618b-a54e-5d61-a86e-42c3b68e5074"
-				"05f27ba1-488f-5298-aea0-d5868b1a284f"
-			)
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
-						)
-						(pin
-							(num "1")
-						)
-					)
-				)
-				(unit
-					(name "B")
-					(pins
-						(pin
-							(num "5")
-						)
-						(pin
-							(num "6")
-						)
-						(pin
-							(num "7")
-						)
-					)
-				)
-				(unit
-					(name "C")
-					(pins
-						(pin
-							(num "8")
-						)
-						(pin
-							(num "4")
 						)
 					)
 				)
@@ -5322,7 +5206,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "04 SUBGROUP, AUX MASTER")
+				(value "04 SUBGROUP")
 			)
 			(property
 				(name "Sheetfile")
@@ -5337,7 +5221,7 @@
 				(value "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*")
 			)
 			(sheetpath
-				(names "/04 SUBGROUP, AUX MASTER/")
+				(names "/04 SUBGROUP/")
 				(tstamps "/c8e8bcc5-3cbd-5b2c-8426-dce093ea882e/")
 			)
 			(tstamps "fc10fd87-a60c-5a84-920b-c6368d98a024" "a2ef85f6-1480-5e08-8a53-ae17a4e4a4dd")
@@ -5669,6 +5553,66 @@
 				(tstamps "/dcd95602-8635-5a83-afc8-78b6be55b072/")
 			)
 			(tstamps "c62bc6a2-9cc3-5dda-bfb4-c77dc54c8588")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C36")
+			(value "33u NP 25V")
+			(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+			(fields
+				(field
+					(name "MPN") "Nichicon UES1E330MPM (MUSE ES)")
+				(field
+					(name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "MPN")
+				(value "Nichicon UES1E330MPM (MUSE ES)")
+			)
+			(property
+				(name "Sheetname")
+				(value "05 AUX MASTER")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/05_aux_master.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/05 AUX MASTER/")
+				(tstamps "/dcd95602-8635-5a83-afc8-78b6be55b072/")
+			)
+			(tstamps "81b694ef-df0b-56fd-ac95-fa9c7d40750b")
 			(units
 				(unit
 					(name "A")
@@ -6668,6 +6612,60 @@
 				(tstamps "/dcd95602-8635-5a83-afc8-78b6be55b072/")
 			)
 			(tstamps "9ecdbf67-c230-5f4b-a0e9-d3c0e2daf5b4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R36")
+			(value "22K")
+			(footprint "Resistor_SMD:R_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "05 AUX MASTER")
+			)
+			(property
+				(name "Sheetfile")
+				(value "group_sheets/05_aux_master.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/05 AUX MASTER/")
+				(tstamps "/dcd95602-8635-5a83-afc8-78b6be55b072/")
+			)
+			(tstamps "f11a04b2-db0a-5cd2-8ee9-32a5f65b66c2")
 			(units
 				(unit
 					(name "A")

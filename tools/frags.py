@@ -179,7 +179,7 @@ def drv134(d, inp, op, on, u, cs_p, cs_n, cv_p, cv_n, rs=()):
         else: d.w((u, pin), (13, (6 if pin == 8 else 10)), (13, y), (c, 1))
         d.w((u, sp), (18 + k, ys)); d.w((c, 2), (18 + k, y), (18 + k, ys)); d.w((18 + k, ys), (21 + k, ys))
         d.port(op if pin == 8 else on, (21 + k, ys), 'R')
-    d.at(cv_p, 28 + k, 5.5); d.at(cv_n, 33 + k, 5.5, rot=180)
+    if cv_p: d.at(cv_p, 28 + k, 5.5); d.at(cv_n, 33 + k, 5.5, rot=180)
 
 
 def relay(d, k, rcoil, dfly, nc_net):
@@ -706,3 +706,96 @@ def jack_board(d):
 
 
 def ps_flags(ps): return [p['ref'] for p in ps if p['key'] == 'FLAG']
+
+
+# ---------------------------------------------------------------- whole sheets (SR3): the stages above, joined by wires
+class Find:
+    """The parts of a block by the nets they join, so a sheet can be drawn from net names alone."""
+    def __init__(self, d): self.d = d
+
+    def two(self, kinds, a, b, value=None):
+        """The one two-pin part of these kinds between nets a and b."""
+        r = [p['ref'] for p in self.d.parts if p['key'] in kinds and sorted(p['pins'].values()) == sorted((a, b)) and value in (None, p['value'])]
+        if len(r) != 1: raise SystemExit(f'{kinds} between {a} and {b}: {r}')
+        return r[0]
+    def r(self, a, b): return self.two(('R',), a, b)
+    def c(self, a, b, value=None): return self.two(('C', 'CP'), a, b, value)
+
+    def pin(self, key, pin, net):
+        """(ref, unit) of the part of this kind with this pin on this net."""
+        r = [(p['ref'], p['unit']) for p in self.d.parts if p['key'] == key and p['pins'].get(str(pin)) == net]
+        if len(r) != 1: raise SystemExit(f'{key} with pin {pin} on {net}: {r}')
+        return r[0]
+
+    def amp(self, out):
+        """(ref, unit) of the op-amp half that drives net out."""
+        r = [(p['ref'], p['unit']) for p in self.d.parts if p['unit'] in PP and p['key'].startswith('OPA') and p['pins'].get(str(PP[p['unit']][2])) == out]
+        if len(r) != 1: raise SystemExit(f'op-amp driving {out}: {r}')
+        return r[0]
+
+
+def stage(d, x, y, fn, *a, wired=(), **k):
+    """Draw a stage with its origin at (x, y); the nets in wired get no label from it: the sheet joins them by wire."""
+    n = len(d.ports); d.shift(x, y); fn(d, *a, **k); d.shift(-x, -y)
+    d.ports[n:] = [p for p in d.ports[n:] if p[0] not in wired]
+
+
+def subgroup(d, s='S', name='SUB', bus='SUB_SEL'):
+    """The subgroup up to its output, one sheet in signal order: sum, re-invert, insert, fader; back to the left for the
+    post-amp, the DRV135 and the AFL key. The pan follows on the next sheet from S_POST.  104 x 53"""
+    f = Find(d); n = lambda t: f'{s}_{t}'; G = 'GNDA'
+    ve, dn, dp = bus + '_VE', n('MIX_DN'), n('MIX_DP')
+    stage(d, 0, 2, inv, bus, n('SUM'), f.amp(n('SUM')), f.two(('FB',), bus, ve), f.r(n('SUM'), ve), f.c(n('SUM'), ve), 'GCANCEL', wired=(n('SUM'),))
+    d.port(n('SUM'), (23, 11), 'U')
+    stage(d, 23, 3, diff, n('SUM'), 'GC_BUF', n('MIX'), f.amp(n('MIX')), f.r(n('SUM'), dn), f.r(dn, n('MIX')), f.r('GC_BUF', dp), f.r(dp, G),
+          f.c(n('MIX'), dn), f.c(dp, G), wired=(n('SUM'), n('MIX')))
+    d.port(n('MIX'), (52, 12), 'U')
+    send, raw, ret, rin, buf = (name + t for t in ('_SEND', '_RETRAW', '_RET', '_RETIN', '_RBUF'))
+    stage(d, 52, 11, insert, n('MIX'), send, raw, n('PRE'), f.r(n('MIX'), send), f.c(raw, ret), f.r(ret, G), f.r(ret, rin), f.c(rin, G),
+          f.amp(buf), f.r(buf, buf + 'O'), f.c(buf + 'O', n('PRE')), f.r(n('PRE'), G), wired=(n('MIX'), n('PRE')))
+    # the fader at the end of the row, its wiper back to the left under it
+    rv = f.pin('POT', 2, n('W'))[0]
+    d.at(rv, 96, 22, mirror='x', text='L'); d.w((90, 18), (96, 18), (rv, 3)); d.port(n('PRE'), (90, 18), 'U')
+    d.w((rv, 2), (100, 22), (100, 26), (40, 26), (0, 26), (0, 32)); d.port(n('W'), (40, 26), 'D')
+    fin, fn_, fo, post = n('FIN'), n('FN'), n('FPOST'), n('POST')
+    stage(d, 0, 29, noninv, n('W'), fo, f.amp(fo), f.c(n('W'), fin), f.r(fin, G), f.c(fin, G), f.r(fo, fn_), f.c(fo, fn_), f.r(fn_, G),
+          f.r(fo, fo + 'O'), f.c(fo + 'O', post), f.r(post, G), post, wired=(n('W'), post))
+    d.port(post, (37, 33), 'U'); d.w((37, 33), (41, 33)); d.w((41, 33), (44, 33))
+    op, on = n('OP'), n('ON'); u = f.pin('DRV134', 4, post)[0]
+    stage(d, 44, 25, drv134, post, op, on, u, f.c(op + '_VO', op), f.c(on + '_VO', on), None, None,
+          rs=(f.r(op + '_DRV', op + '_VO'), f.r(on + '_DRV', on + '_VO')), wired=(post,))
+    j = n('AFLJ'); sw = f.pin('SW', 2, j)[0]; sn, la = sw + '_ON', sw + '_LA'; rj = f.r(post, j)
+    d.h(rj, 57, 40, left=post, text='U'); d.w((41, 33), (41, 40), (55.5, 40)); d.w((58.5, 40), (70, 40)); d.port(j, (70, 40), 'U')
+    stage(d, 70, 38, afl, j, sw, f.r(sn, 'PFLDET'), f.r(sn, la), f.pin('LED', 2, la)[0], wired=(j,))
+
+
+def sub_pan(d, s='S', busl='MIXL', busr='MIXR'):
+    """The subgroup's pan: the dual pot, then two identical rows, law buffer, coupler, 4K7 and the switch to the bus.  60 x 42"""
+    f = Find(d); n = lambda t: f'{s}_{t}'; G = 'GNDA'; post = n('POST'); rv = f.pin('POT2', 2, n('PWL'))[0]
+    d.at(rv, 11, 34); d.fld(rv, (6, 1, 'left'), (6, 2.5, 'left')); at = lambda p: ((d.pin(rv, p)[0] - d.ox) / 2.54, (d.pin(rv, p)[1] - d.oy) / 2.54)
+    (x1, y1), (x6, y6) = at(1), at(6)
+    d.w((rv, 1), (x1, y1 + 4), (x6, y6 + 4), (rv, 6)); d.w((x1 - 4, y1 + 4), (x1, y1 + 4)); d.port(post, (x1 - 4, y1 + 4))
+    for p in (3, 4): d.w((rv, p), (at(p)[0], at(p)[1] + 1)); d.gnd((at(p)[0], at(p)[1] + 1))
+    for sd, y, wp, unit, com, bp, gp, bus in (('L', 5, 2, 1, 2, 1, 3, busl), ('R', 22, 5, 2, 5, 4, 6, busr)):
+        w, pb, pbn, pan = n('PW' + sd), n('PB' + sd), n('PBN' + sd), n('PAN' + sd)
+        d.w((rv, wp), (at(wp)[0], y + 2), (18, y + 2)); d.port(w, (18, y + 2), 'U')
+        stage(d, 18, y, law_buffer, w, pb, f.amp(pb), f.c(w, G), [f.r(w, pb), f.r(pbn, pb), f.r(pbn, G), f.c(pbn, pb)], wired=(w, pb))
+        d.port(pb, (33, y + 3), 'U'); d.h(f.c(pb, pan), 37.5, y + 3, left=pb, text='U'); d.w((33, y + 3), (36, y + 3))
+        sw = next(p['ref'] for p in d.parts if p['key'] == 'SW' and p['pins'].get(str(bp)) == bus); a = d.nets(sw)[str(com)]
+        d.v(f.r(pan, G), 41, y + 4.5, top=pan); d.w((39, y + 3), (41, y + 3)); d.w((41, y + 3), (44, y + 3)); d.port(pan, (44, y + 3), 'U')
+        d.h(f.r(pan, a), 47.5, y + 3, left=pan, text='U'); d.w((44, y + 3), (46, y + 3))
+        d.at(sw, 53, y + 3, unit=unit); d.w((49, y + 3), (sw, com)); d.w((sw, bp), (58, y + 2)); d.port(bus, (58, y + 2), 'R')
+        d.w((sw, gp), (56, y + 4), (56, y + 5)); d.gnd((56, y + 5))
+
+
+def rail_pair(d, ics, pairs=(), pos='+VA', neg='-VA', g='GNDA', at=''):
+    """The block's supplies as one figure, as the strip's sheets 17-18: every IC's supply unit between the two rails with its
+    capacitors; pairs: decoupling with no supply unit of its own (a DRV135's), 'at' naming the IC."""
+    N = len(ics) + len(pairs); w = 9 * (N - 1) + 5
+    d.w((0, 2), (w, 2)); d.w((0, 12), (w, 12)); d.port(pos, (0, 2)); d.port(neg, (0, 12))
+    for k, (u, cp, cn) in enumerate([*ics, *((None, *p) for p in pairs)]):
+        x = 2 + 9 * k
+        if u: d.at(u[0], x, 7, unit=u[1]); d.w((u[0], 8), (x - 1, 2)); d.w((u[0], 4), (x - 1, 12))
+        d.v(cp, x + 3, 3.5, top=pos); d.v(cn, x + 3, 10.5, top=g); d.w((cp, 2 if d.nets(cp)['2'] == g else 1), (x + 3, 7)); d.w((x + 3, 7), (cn, 1 if d.nets(cn)['1'] == g else 2))
+        d.w((x + 3, 7), (x + 1.5, 7), (x + 1.5, 7.5)); d.gnd((x + 1.5, 7.5), g)
+    if at: d.note(at, (9 * len(ics) + 3, 15), 1.27)
