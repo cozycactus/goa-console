@@ -1,0 +1,83 @@
+psu_linear.py, full run 2026-12-31, ngspice 42 (sections run one after another)
+=== steady state (last 0.1 s of 1.4 s): raw min / mean / max, output ripple pk-pk, regulator heat, primary ===
+300/18 VA/V mains x0.9 typ 3.3 / 2.8 A     +V 19.00/19.59/20.17  -V 19.27/19.78/20.28  out +17.060/-17.060  rip 0.06/0.12 mV  I 3.31/2.80  heat  8.4+ 7.6=16.0 W  Icap 5.5/4.8 A  pri 1.00 A 207 VA
+300/18 VA/V mains x0.9 4 / 4 A             +V 18.43/19.12/19.81  -V 18.43/19.12/19.81  out +17.060/-17.060  rip 0.07/0.16 mV  I 4.01/4.01  heat  8.3+ 8.3=16.6 W  Icap 6.4/6.4 A  pri 1.26 A 261 VA
+300/18 VA/V mains x0.9 4.5 / 2.8 A         +V 17.87/20.89/22.13  -V 18.60/21.17/22.15  out +5.684/-5.765  rip 6123.78/6247.29 mV  I 0.96/0.45  heat  8.1+ 3.8=11.9 W  Icap 3.8/2.7 A  pri 0.60 A 123 VA
+300/18 VA/V mains x1.0 typ 3.3 / 2.8 A     +V 21.59/22.18/22.77  -V 21.87/22.38/22.89  out +17.061/-17.061  rip 0.06/0.12 mV  I 3.31/2.80  heat 16.9+14.9=31.8 W  Icap 5.6/4.9 A  pri 1.02 A 235 VA
+300/18 VA/V mains x1.0 4 / 4 A             +V 21.00/21.70/22.40  -V 21.00/21.70/22.40  out +17.061/-17.061  rip 0.07/0.16 mV  I 4.01/4.01  heat 18.6+18.6=37.2 W  Icap 6.5/6.5 A  pri 1.28 A 295 VA
+300/18 VA/V mains x1.0 4.5 / 2.8 A         +V 20.83/21.61/22.39  -V 21.72/22.23/22.74  out +17.061/-17.061  rip 0.08/0.14 mV  I 4.51/2.80  heat 20.6+14.5=35.0 W  Icap 7.2/4.9 A  pri 1.18 A 272 VA
+300/18 VA/V mains x1.1 typ 3.3 / 2.8 A     +V 24.18/24.78/25.38  -V 24.47/24.98/25.50  out +17.061/-17.061  rip 0.06/0.12 mV  I 3.31/2.80  heat 25.6+22.2=47.7 W  Icap 5.8/5.0 A  pri 1.04 A 263 VA
+300/18 VA/V mains x1.1 4 / 4 A             +V 23.58/24.29/24.99  -V 23.58/24.29/24.99  out +17.061/-17.061  rip 0.07/0.16 mV  I 4.01/4.01  heat 29.0+29.0=58.0 W  Icap 6.7/6.7 A  pri 1.30 A 330 VA
+300/18 VA/V mains x1.1 4.5 / 2.8 A         +V 23.40/24.20/24.98  -V 24.32/24.84/25.35  out +17.061/-17.061  rip 0.08/0.14 mV  I 4.51/2.80  heat 32.2+21.8=54.0 W  Icap 7.4/5.0 A  pri 1.20 A 304 VA
+400/18 VA/V mains x0.9 typ 3.3 / 2.8 A     +V 19.26/19.86/20.46  -V 19.51/20.03/20.55  out +17.060/-17.060  rip 0.07/0.13 mV  I 3.31/2.80  heat  9.3+ 8.3=17.6 W  Icap 5.8/5.1 A  pri 1.04 A 216 VA
+400/18 VA/V mains x0.9 4 / 4 A             +V 18.77/19.49/20.20  -V 18.77/19.48/20.20  out +17.060/-17.060  rip 0.08/0.18 mV  I 4.01/4.01  heat  9.7+ 9.7=19.5 W  Icap 6.8/6.8 A  pri 1.31 A 271 VA
+400/18 VA/V mains x0.9 4.5 / 2.8 A         +V 18.60/19.40/20.19  -V 19.41/19.93/20.45  out +17.060/-17.060  rip 0.09/0.15 mV  I 4.51/2.80  heat 10.6+ 8.0=18.6 W  Icap 7.5/5.1 A  pri 1.20 A 249 VA
+400/18 VA/V mains x1.0 typ 3.3 / 2.8 A     +V 21.84/22.45/23.06  -V 22.10/22.62/23.15  out +17.061/-17.061  rip 0.06/0.13 mV  I 3.31/2.80  heat 17.8+15.6=33.4 W  Icap 6.0/5.2 A  pri 1.06 A 244 VA
+400/18 VA/V mains x1.0 4 / 4 A             +V 21.34/22.06/22.78  -V 21.34/22.06/22.78  out +17.061/-17.061  rip 0.07/0.18 mV  I 4.01/4.01  heat 20.1+20.1=40.1 W  Icap 7.0/7.0 A  pri 1.33 A 307 VA
+400/18 VA/V mains x1.0 4.5 / 2.8 A         +V 21.16/21.97/22.77  -V 21.99/22.52/23.05  out +17.061/-17.061  rip 0.08/0.15 mV  I 4.51/2.80  heat 22.2+15.3=37.4 W  Icap 7.7/5.2 A  pri 1.23 A 282 VA
+400/18 VA/V mains x1.1 typ 3.3 / 2.8 A     +V 24.43/25.05/25.67  -V 24.69/25.22/25.76  out +17.061/-17.061  rip 0.06/0.13 mV  I 3.31/2.80  heat 26.4+22.8=49.3 W  Icap 6.1/5.3 A  pri 1.08 A 273 VA
+400/18 VA/V mains x1.1 4 / 4 A             +V 23.91/24.64/25.38  -V 23.91/24.64/25.38  out +17.061/-17.061  rip 0.07/0.18 mV  I 4.01/4.01  heat 30.4+30.4=60.8 W  Icap 7.1/7.1 A  pri 1.36 A 343 VA
+400/18 VA/V mains x1.1 4.5 / 2.8 A         +V 23.73/24.55/25.37  -V 24.58/25.12/25.65  out +17.061/-17.061  rip 0.08/0.15 mV  I 4.51/2.80  heat 33.8+22.5=56.4 W  Icap 7.8/5.4 A  pri 1.25 A 316 VA
+400/20 VA/V mains x0.9 typ 3.3 / 2.8 A     +V 21.57/22.17/22.77  -V 21.84/22.36/22.87  out +17.061/-17.061  rip 0.06/0.12 mV  I 3.31/2.80  heat 16.9+14.8=31.7 W  Icap 5.8/5.1 A  pri 1.15 A 237 VA
+400/20 VA/V mains x0.9 4 / 4 A             +V 21.02/21.73/22.44  -V 21.02/21.73/22.44  out +17.061/-17.061  rip 0.07/0.17 mV  I 4.01/4.01  heat 18.7+18.7=37.5 W  Icap 6.7/6.7 A  pri 1.44 A 298 VA
+400/20 VA/V mains x0.9 4.5 / 2.8 A         +V 20.85/21.64/22.43  -V 21.72/22.23/22.75  out +17.061/-17.061  rip 0.08/0.14 mV  I 4.51/2.80  heat 20.7+14.5=35.2 W  Icap 7.4/5.1 A  pri 1.33 A 275 VA
+400/20 VA/V mains x1.0 typ 3.3 / 2.8 A     +V 24.44/25.04/25.65  -V 24.71/25.23/25.76  out +17.061/-17.061  rip 0.06/0.12 mV  I 3.31/2.80  heat 26.4+22.9=49.3 W  Icap 5.9/5.2 A  pri 1.17 A 269 VA
+400/20 VA/V mains x1.0 4 / 4 A             +V 23.87/24.59/25.31  -V 23.87/24.59/25.31  out +17.061/-17.061  rip 0.07/0.17 mV  I 4.01/4.01  heat 30.2+30.2=60.4 W  Icap 6.9/6.9 A  pri 1.47 A 338 VA
+400/20 VA/V mains x1.0 4.5 / 2.8 A         +V 23.69/24.50/25.30  -V 24.58/25.11/25.63  out +17.061/-17.061  rip 0.08/0.14 mV  I 4.51/2.80  heat 33.6+22.5=56.1 W  Icap 7.6/5.2 A  pri 1.35 A 311 VA
+400/20 VA/V mains x1.1 typ 3.3 / 2.8 A     +V 27.31/27.92/28.54  -V 27.59/28.12/28.65  out +17.061/-17.061  rip 0.06/0.13 mV  I 3.31/2.80  heat 35.9+31.0=66.9 W  Icap 6.0/5.3 A  pri 1.19 A 301 VA
+400/20 VA/V mains x1.1 4 / 4 A             +V 26.73/27.45/28.18  -V 26.73/27.45/28.18  out +17.061/-17.061  rip 0.07/0.17 mV  I 4.01/4.01  heat 41.7+41.7=83.4 W  Icap 7.0/7.0 A  pri 1.49 A 378 VA
+400/20 VA/V mains x1.1 4.5 / 2.8 A         +V 26.55/27.36/28.17  -V 27.46/27.98/28.52  out +17.061/-17.061  rip 0.08/0.14 mV  I 4.51/2.80  heat 46.5+30.6=77.1 W  Icap 7.7/5.3 A  pri 1.37 A 348 VA
+
+=== +1 A load step at the PSU terminals, typical load: deviation of each output, mV: min, max, after 8-10 ms; crossings of the final value ===
+step on +V +V -38.1 0.9 0.1 (3) ; -V -12.6 0.2 0.1 (3)
+step on -V +V 0.0 0.1 0.1 (1) ; -V -45.8 0.2 0.1 (3)
+
+=== power-up ===
+unmuted DRV135 outputs, peak mV, range over 4 DRV135 models: main L diff | CM ; group sub diff | CM;  max |V+ + V-| at the PSU / master, V; +V < 16 V after the event, ms; end state
+mains phase 0                                           4.9-   5.0 |   51.5-  79.1 ;    7.0-  11.2 |  131.1- 262.0 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 70/69 W E 18/16 J  Ipri pk 5.2 A  Vmax 17.06/17.06
+mains phase 90                                          4.9-   5.0 |   51.7-  78.4 ;    7.7-  10.9 |  130.8- 263.5 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 70/69 W E 18/16 J  Ipri pk 4.4 A  Vmax 17.06/17.06
+mains -10 %                                             4.9-   5.0 |   51.0-  77.8 ;    7.3-  10.0 |  130.9- 263.2 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 60/60 W E 11/10 J  Ipri pk 4.7 A  Vmax 17.06/17.06
+mains +10 %                                             4.9-   5.0 |   51.0-  77.8 ;    7.4-  11.4 |  130.5- 263.9 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 79/78 W E 24/22 J  Ipri pk 5.8 A  Vmax 17.06/17.06
+reservoirs +V -20 / -V +20 %                            4.9-   5.0 |   51.7-  78.2 ;    7.7-  11.9 |  131.4- 263.9 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 70/69 W E 18/16 J  Ipri pk 5.2 A  Vmax 17.06/17.06
+reservoirs +V +20 / -V -20 %                            4.9-   5.0 |   51.1-  78.5 ;    7.8-  10.8 |  131.5- 263.8 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 70/69 W E 18/16 J  Ipri pk 5.2 A  Vmax 17.06/17.06
+tracking offset +20 mV                                  8.8-  10.7 |  125.5- 297.5 ;    5.1-  10.8 |  116.5- 153.4 ; 0.05 / 0.06 ;    0 ; +17.19 / -17.23  Ipk 4.1/3.6 A Ppk 70/69 W E 18/16 J  Ipri pk 5.2 A  Vmax 17.20/17.24
+tracking offset -20 mV                                  5.0-   7.3 |  167.4- 244.3 ;   11.6-  18.9 |  233.9- 378.5 ; 0.26 / 0.20 ;    0 ; +16.92 / -16.88  Ipk 4.1/3.6 A Ppk 69/69 W E 18/16 J  Ipri pk 5.2 A  Vmax 16.92/16.88
+4.5 A on +V, mains -10 %                                4.9-   5.0 |   49.6-  78.3 ;    7.2-  10.6 |  129.8- 263.0 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 5.3/3.6 A Ppk 65/60 W E 12/10 J  Ipri pk 4.7 A  Vmax 17.06/17.06
+no inrush resistor                                      4.9-   5.0 |   50.3-  79.0 ;    7.5-  11.3 |  131.0- 261.4 ; 0.03 / 0.02 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 70/69 W E 19/17 J  Ipri pk 26.4 A  Vmax 17.06/17.06
+
+=== mains off at 1.0 s and interruptions ===
+unmuted DRV135 outputs, peak mV, range over 4 DRV135 models: main L diff | CM ; group sub diff | CM;  max |V+ + V-| at the PSU / master, V; +V < 16 V after the event, ms; end state
+off, phase 0                                            7.1-  11.7 |   13.5-  22.3 ;    7.5-   7.9 |    7.9-  15.9 ; 0.03 / 0.05 ;   32 ; +0.41 / -0.44  Ipk 3.3/2.8 A Ppk 18/15 W E 1/1 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+off, phase 90                                           7.1-  11.7 |   13.5-  22.3 ;    7.5-   7.9 |    7.9-  15.9 ; 0.03 / 0.05 ;   37 ; +0.42 / -0.44  Ipk 3.3/2.8 A Ppk 19/16 W E 1/1 J  Ipri pk 2.8 A  Vmax 17.06/17.06
+off, mains -10 %                                        7.5-  11.5 |   13.5-  22.4 ;    8.0-   8.4 |    7.9-  16.1 ; 0.03 / 0.05 ;   16 ; +0.41 / -0.43  Ipk 3.3/2.8 A Ppk 9/8 W E 0/0 J  Ipri pk 0.0 A  Vmax 17.05/17.05
+off, reservoirs +V -20 / -V +20 %                       7.1-  11.6 |   13.5-  22.3 ;    7.6-   8.0 |    7.9-  15.9 ; 0.03 / 0.05 ;   26 ; +0.41 / -0.43  Ipk 3.3/2.8 A Ppk 18/16 W E 0/1 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+off, reservoirs +V +20 / -V -20 %                       7.1-  11.7 |   13.5-  22.3 ;    7.5-   7.9 |    7.9-  15.9 ; 0.03 / 0.05 ;   31 ; +0.41 / -0.44  Ipk 3.3/2.8 A Ppk 18/15 W E 1/0 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+off, 4.5 A on +V                                        7.2-  11.8 |   14.5-  84.2 ;    7.6-   8.0 |    8.0-  84.2 ; 0.59 / 0.59 ;   22 ; +0.02 / -0.61  Ipk 4.5/2.8 A Ppk 22/15 W E 1/1 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+off, 4 A on -V                                          7.1-  11.6 |   12.9-  22.3 ;    7.6-   8.0 |    7.9-  15.9 ; 0.03 / 0.04 ;   25 ; +0.42 / -0.42  Ipk 3.3/4.0 A Ppk 17/20 W E 1/1 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+off, no soft stop (tracking alone)                      6.7-   7.3 |    4.6-  10.3 ;    9.5-   9.6 |   11.7-  13.1 ; 0.01 / 0.03 ;   41 ; +0.93 / -0.93  Ipk 3.3/2.8 A Ppk 18/15 W E 0/1 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+off, no soft stop, reservoirs +20 / -20 %             233.4- 307.1 |  443.6- 476.6 ;  243.4- 314.5 |  471.8- 490.7 ; 1.07 / 1.05 ;   49 ; +1.44 / -0.44  Ipk 3.3/2.8 A Ppk 18/15 W E 1/0 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+interruption 20 ms                                      0.3-   0.4 |    0.0-   0.0 ;    0.4-   0.4 |    0.0-   0.0 ; 0.00 / 0.02 ;    - ; +17.07 / -17.07  Ipk 3.3/2.8 A Ppk 20/17 W E 16/14 J  Ipri pk 5.1 A  Vmax 17.07/17.07
+interruption 100 ms                                     7.1-  11.7 |   28.6-  96.5 ;   10.4-  13.1 |   47.7- 226.2 ; 0.24 / 0.18 ;   32 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 70/69 W E 18/17 J  Ipri pk 6.7 A  Vmax 17.06/17.06
+interruption 300 ms                                     7.1-  11.7 |   31.8-  97.9 ;    9.7-  12.5 |   51.3- 226.3 ; 0.24 / 0.18 ;   32 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 70/69 W E 18/17 J  Ipri pk 6.7 A  Vmax 17.06/17.06
+
+=== hybrid: two LRS-150-24 as raw supplies for the same regulators ===
+unmuted DRV135 outputs, peak mV, range over 4 DRV135 models: main L diff | CM ; group sub diff | CM;  max |V+ + V-| at the PSU / master, V; +V < 16 V after the event, ms; end state
+2.2 mF up, -V unit 300 ms late                          4.9-   5.0 |   51.6-  89.2 ;    7.2-  10.3 |  135.5- 266.6 ; 0.20 / 0.14 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 63/63 W E 16/15 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+2.2 mF up, +V unit 300 ms late                          4.8-   5.0 |   50.4-  82.7 ;    7.6-  11.3 |  132.0- 262.6 ; 0.16 / 0.07 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 63/63 W E 16/15 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+2.2 mF off, +V unit first by 16 ms                      5.6-  20.1 |   20.8-  34.7 ;    5.9-   6.3 |    6.4-  12.5 ; 0.08 / 0.05 ;    6 ; +0.40 / -0.43  Ipk 3.3/2.8 A Ppk 15/13 W E 0/0 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+2.2 mF off, -V unit first by 16 ms                      5.6-  12.1 |   13.5-  21.8 ;    5.9-   7.8 |    7.9-  15.4 ; 0.03 / 0.05 ;    6 ; +0.40 / -0.43  Ipk 3.3/2.8 A Ppk 15/13 W E 0/0 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+10 mF up, -V unit 300 ms late                           4.9-   5.0 |   51.1-  88.1 ;    7.7-  10.2 |  134.9- 266.7 ; 0.20 / 0.14 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 63/63 W E 16/15 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+10 mF up, +V unit 300 ms late                           4.8-   5.0 |   50.7-  82.3 ;    7.1-  11.2 |  131.9- 265.3 ; 0.16 / 0.07 ;    0 ; +17.06 / -17.06  Ipk 4.1/3.6 A Ppk 63/63 W E 16/15 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+10 mF off, +V unit first by 16 ms                       5.6-  12.1 |   13.5-  21.8 ;    5.9-   7.7 |    7.9-  15.4 ; 0.03 / 0.05 ;    9 ; +0.40 / -0.43  Ipk 3.3/2.8 A Ppk 15/13 W E 0/0 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+10 mF off, -V unit first by 16 ms                       5.6-  12.1 |   13.5-  21.8 ;    5.9-   7.7 |    7.9-  15.4 ; 0.03 / 0.05 ;   10 ; +0.40 / -0.43  Ipk 3.3/2.8 A Ppk 15/13 W E 1/0 J  Ipri pk 0.0 A  Vmax 17.06/17.06
+
+=== faults at 1.0 s ===
+unmuted DRV135 outputs, peak mV, range over 4 DRV135 models: main L diff | CM ; group sub diff | CM;  max |V+ + V-| at the PSU / master, V; +V < 16 V after the event, ms; end state
++V secondary opens                                      7.1-  11.7 |   13.4-  22.3 ;    7.5-   7.9 |    7.9-  15.9 ; 0.03 / 0.05 ;   32 ; +0.41 / -0.44  Ipk 3.3/2.8 A Ppk 18/18 W E 1/1 J  Ipri pk 1.6 A  Vmax 17.06/17.06
+-V secondary opens                                      7.1-  11.7 |   13.5-  22.3 ;    7.5-   7.9 |    7.9-  15.9 ; 0.03 / 0.05 ;   38 ; +0.42 / -0.44  Ipk 3.3/2.8 A Ppk 21/15 W E 1/1 J  Ipri pk 1.7 A  Vmax 17.06/17.06
++V crowbar, both fire                                   7.5-  19.1 |   21.3-  34.4 ;   71.5- 129.7 |  124.1- 202.4 ; 12.52 / 0.45 ;    0 ; +0.35 / -0.41  Ipk 6.6/2.8 A Ppk 94/20 W E 0/0 J  Ipri pk 2.2 A  Vmax 17.06/17.06
+-V crowbar, both fire                                   7.5-  13.4 |   16.0-  25.5 ;   63.2- 107.5 |  104.3- 168.7 ; 12.40 / 0.46 ;    0 ; +0.35 / -0.41  Ipk 3.3/6.6 A Ppk 18/107 W E 0/0 J  Ipri pk 2.3 A  Vmax 17.06/17.06
++V crowbar, no cross-fire                            1526.1-1895.4 | 3063.3-3609.8 ; 1710.2-2134.2 | 3329.3-3955.1 ; 14.35 / 13.75 ;    0 ; +0.00 / -0.94  Ipk 6.6/2.8 A Ppk 96/16 W E 1/0 J  Ipri pk 2.2 A  Vmax 17.06/17.06
++V shorted, 0.05 ohm at the PSU                       175.4- 276.2 |  273.3- 425.1 ;  215.9- 326.0 |  334.2- 501.7 ; 14.06 / 0.70 ;    0 ; +0.00 / -0.56  Ipk 7.0/2.7 A Ppk 124/15 W E 0/0 J  Ipri pk 2.2 A  Vmax 17.06/17.06
++V shorted, no imbalance trip                        1637.7-2039.0 | 2746.9-3356.5 ; 1723.6-2154.3 | 3345.9-3981.4 ; 14.26 / 13.83 ;    0 ; +0.38 / -0.63  Ipk 7.4/2.3 A Ppk 164/13 W E 77/0 J  Ipri pk 2.9 A  Vmax 17.06/17.06
++V conductor opens at the master                     1598.2-1949.0 | 3198.2-3742.4 ; 1598.4-1949.9 | 3208.2-3763.0 ; 0.10 / 17.28 ;    - ; +17.06 / -17.06  Ipk 3.3/3.3 A Ppk 18/18 W E 0/8 J  Ipri pk 2.5 A  Vmax 17.19/17.16

@@ -27,6 +27,7 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
 | E6 | `docs/studies/emc_placement_study.md` | 2026-10-27 | strip v4.9 | — |
 | P1 / P2, P4 | `docs/reviews/met1_ret1_review.md` | 2026-10-27 | strip v4.9 | — |
 | PC1-PC3 | `docs/proposals/psu_case_proposal.md` | 2026-10-26 | `psu_case/` | — |
+| LP1-LP3 | `docs/proposals/psu_linear_proposal.md` | open (2026-12-31) | not applied; `sim/review/psu_linear/` | — |
 | TH1-TH3 | `docs/studies/thermal_study.md` | 2026-10-26 | tub | — |
 | TB1-TB4 | `docs/proposals/tub_proposal.md` | 2026-10-26 | `tub/` | — |
 | E9 / E9b | `docs/proposals/stab_caps_proposal.md` | 2026-10-27 | placement | stab_caps_proposal.patch (re-implemented as MOVES), stab_caps_e9b.patch |
