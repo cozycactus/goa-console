@@ -1,0 +1,659 @@
+
+=== (a) Programme while muted, option 1 (shunt held closed, both rails at +/-17 V): a sine at VIN (= POST) ===
+contacts 0.1 ohm each (G6K-2F-Y initial maximum) + 0.01 ohm of GNDA copper shared by the two NC pins; the
+residual is at the jack (10K + 100 pF per leg); mute depth = the residual (diff, rms) against the un-muted diff
+output (+6 dB on VIN). I pin = a DRV135 VO pin (22R) current; P die = the power into the DRV's pins (both legs);
+P 22R = one 22R; +VA = the master audio branch's extra average current for this one driver.
+
+[beh] idle, muted, no programme: P die 0.175 W (beh), +VA 5.2 mA into the DRV
+VIN dBu  f Hz I pin pk mA  rms mA  P die W  P 22R mW diff mV rms       pk CM mV rms depth dB  leg dB  +VA mA
+    -10    50         2.2     1.5    0.221       0.0       0.301     0.43     0.002    -64.2   -64.3     1.4
+    -10   100         4.0     2.8    0.260       0.2       0.562     0.79     0.003    -58.8   -58.9     2.5
+    -10   200         6.5     4.5    0.313       0.5       0.911     1.29     0.004    -54.6   -54.7     4.1
+    -10   500         8.8     6.2    0.361       0.8       1.236     1.75     0.003    -52.0   -52.0     5.6
+    -10  1000         9.3     6.6    0.374       1.0       1.318     1.86     0.002    -51.4   -51.4     6.0
+    -10  2000         9.5     6.7    0.377       1.0       1.341     1.90     0.001    -51.3   -51.3     6.1
+    -10  5000         9.5     6.7    0.378       1.0       1.348     1.91     0.000    -51.2   -51.2     6.1
+     +0    50         6.8     4.7    0.320       0.5       0.952     1.35     0.006    -64.2   -64.3     4.3
+     +0   100        12.7     8.8    0.442       1.7       1.776     2.51     0.010    -58.8   -58.9     8.0
+     +0   200        20.5    14.3    0.604       4.5       2.881     4.07     0.013    -54.6   -54.7    13.0
+     +0   500        27.7    19.5    0.752       8.4       3.909     5.53     0.009    -52.0   -52.0    17.7
+     +0  1000        29.5    20.8    0.789       9.6       4.168     5.89     0.005    -51.4   -51.4    18.8
+     +0  2000        30.0    21.2    0.800       9.9       4.241     5.99     0.003    -51.3   -51.3    19.2
+     +0  5000        30.1    21.3    0.803      10.0       4.263     6.02     0.001    -51.2   -51.2    19.3
+     +4    50        10.8     7.5    0.403       1.2       1.508     2.13     0.009    -64.2   -64.3     6.9
+     +4   100        20.1    14.0    0.595       4.3       2.815     3.98     0.015    -58.8   -58.9    12.8
+     +4   200        32.5    22.7    0.846      11.4       4.566     6.46     0.020    -54.6   -54.7    20.7
+     +4   500        43.9    30.9    1.073      21.1       6.195     8.76     0.015    -52.0   -52.0    28.0
+     +4  1000        46.7    33.0    1.130      24.0       6.606     9.34     0.008    -51.4   -51.4    29.9
+     +4  2000        47.5    33.6    1.146      24.9       6.721     9.50     0.004    -51.3   -51.3    30.4
+     +4  5000        47.8    33.8    1.151      25.1       6.756     9.55     0.002    -51.2   -51.2    30.6
+    +10    50        21.5    14.9    0.626       4.9       3.011     4.26     0.017    -64.2   -64.3    13.7
+    +10   100        40.1    27.9    0.996      17.1       5.617     7.95     0.030    -58.8   -58.9    25.5
+    +10   200        64.8    45.3    1.467      45.2       9.111    12.89     0.040    -54.6   -54.7    41.2
+    +10   500        84.9    61.5    1.875      83.1      12.298    16.96     0.030    -52.0   -52.0    55.7
+    +10  1000        84.9    63.9    1.944      89.9      12.780    16.96     0.016    -51.7   -51.7    58.1
+    +10  2000        84.9    64.5    1.960      91.5      12.888    16.96     0.008    -51.6   -51.6    58.7
+    +10  5000        84.8    64.7    1.967      92.1      12.929    16.96     0.003    -51.6   -51.6    59.0
+    +20    50        67.4    39.2    1.096      33.8       7.907    13.35     0.044    -65.8   -65.9    29.4
+    +20   100        85.1    63.3    1.888      88.1      12.703    17.02     0.092    -61.7   -61.8    56.3
+    +20   200        85.1    78.3    2.460     134.8      15.649    17.01     0.065    -59.9   -59.9    76.2
+    +20   500        84.9    79.4    2.497     138.9      15.865    16.98     0.026    -59.8   -59.8    77.5
+    +20  1000        84.9    79.5    2.500     139.1      15.880    16.97     0.013    -59.8   -59.8    77.6
+    +20  2000        84.9    79.6    2.501     139.2      15.886    16.96     0.007    -59.8   -59.8    77.7
+    +20  5000        84.9    79.6    2.505     139.5      15.900    16.96     0.003    -59.8   -59.8    77.8
+
+[ti] idle, muted, no programme: P die 0.176 W (ti), +VA 5.2 mA into the DRV
+VIN dBu  f Hz I pin pk mA  rms mA  P die W  P 22R mW diff mV rms       pk CM mV rms depth dB  leg dB  +VA mA
+    -10    50         2.3     1.6    0.226       0.1       0.328     0.46     0.002    -63.5   -63.6     1.5
+    -10   100         4.4     3.0    0.268       0.2       0.611     0.86     0.003    -58.1   -58.2     2.8
+    -10   200         7.0     4.9    0.325       0.5       0.990     1.40     0.004    -53.9   -53.9     4.5
+    -10   500         9.5     6.7    0.378       1.0       1.343     1.90     0.003    -51.2   -51.3     6.1
+    -10  1000        10.1     7.2    0.391       1.1       1.431     2.02     0.002    -50.7   -50.7     6.5
+    -10  2000        10.3     7.3    0.395       1.2       1.457     2.06     0.001    -50.5   -50.5     6.6
+    -10  5000        10.4     7.3    0.396       1.2       1.465     2.07     0.000    -50.5   -50.5     6.6
+     +0    50         7.4     5.1    0.333       0.6       1.035     1.46     0.006    -63.5   -63.6     4.7
+     +0   100        13.8     9.6    0.466       2.0       1.932     2.73     0.010    -58.1   -58.2     8.7
+     +0   200        22.3    15.6    0.641       5.3       3.132     4.43     0.014    -53.9   -53.9    14.2
+     +0   500        30.1    21.2    0.801       9.9       4.248     6.01     0.010    -51.2   -51.3    19.2
+     +0  1000        32.0    22.6    0.840      11.3       4.526     6.40     0.006    -50.7   -50.7    20.5
+     +0  2000        32.6    23.0    0.852      11.7       4.606     6.51     0.003    -50.5   -50.5    20.8
+     +0  5000        32.7    23.2    0.856      11.8       4.631     6.54     0.001    -50.5   -50.5    20.9
+     +4    50        11.7     8.1    0.423       1.5       1.640     2.32     0.009    -63.5   -63.6     7.5
+     +4   100        21.8    15.2    0.631       5.1       3.061     4.33     0.016    -58.1   -58.2    13.9
+     +4   200        35.3    24.7    0.902      13.4       4.963     7.02     0.022    -53.9   -53.9    22.4
+     +4   500        47.7    33.6    1.147      24.9       6.730     9.52     0.016    -51.2   -51.3    30.4
+     +4  1000        50.8    35.9    1.208      28.3       7.175    10.14     0.009    -50.7   -50.7    32.4
+     +4  2000        51.6    36.5    1.225      29.4       7.301    10.32     0.005    -50.5   -50.5    33.0
+     +4  5000        51.9    36.7    1.231      29.7       7.339    10.37     0.002    -50.5   -50.5    33.2
+    +10    50        23.4    16.2    0.664       5.8       3.274     4.63     0.019    -63.5   -63.6    14.9
+    +10   100        43.6    30.3    1.063      20.2       6.107     8.64     0.033    -58.1   -58.2    27.7
+    +10   200        70.3    49.3    1.569      53.4       9.899    13.98     0.043    -53.9   -53.9    44.8
+    +10   500        85.1    64.0    1.952      90.0      12.797    17.00     0.030    -51.7   -51.7    58.4
+    +10  1000        86.3    66.1    2.012      96.2      13.221    17.25     0.016    -51.4   -51.4    60.5
+    +10  2000        86.6    66.7    2.026      97.7      13.323    17.31     0.008    -51.3   -51.3    61.0
+    +10  5000        86.7    66.8    2.032      98.3      13.359    17.32     0.003    -51.3   -51.3    61.3
+    +20    50        72.9    40.9    1.110      36.8       8.248    14.45     0.045    -65.5   -65.6    29.9
+    +20   100        87.8    64.2    1.899      90.7      12.887    17.57     0.089    -61.6   -61.6    56.7
+    +20   200        87.8    80.1    2.507     141.3      16.030    17.56     0.068    -59.7   -59.7    78.0
+    +20   500        87.7    82.2    2.566     148.7      16.419    17.54     0.025    -59.5   -59.5    80.2
+    +20  1000        87.7    82.3    2.567     148.9      16.429    17.53     0.013    -59.5   -59.5    80.2
+    +20  2000        87.7    82.3    2.569     148.9      16.431    17.52     0.006    -59.5   -59.5    80.3
+    +20  5000        87.7    82.3    2.572     149.1      16.442    17.52     0.003    -59.5   -59.5    80.4
+
+=== (a) Programme while muted: multitones (crest factor ~4), shunt held closed, rails +/-17 V ===
+  pink: pink: one tone per 1/3 octave, equal amplitudes (equal power per octave), 31.5 Hz-16 kHz
+  bass: pink + 6 dB below 160 Hz (kick and bass ahead, as goa trance)
+  flat: flat ("white": amplitude ~ sqrt(f), power ~ bandwidth), an upper bound for the HF content
+  phases random, the seed chosen for the crest factor; levels are rms at VIN (= POST); 0 dBu = the mix nominal
+
+[beh]
+signal            CF I pin pk mA  rms mA  P die W  P 22R mW diff mV rms CM mV rms depth dB net GNDA mA rms  +VA mA
+pink -10 dBu    3.99        20.3     5.6    0.323       0.7       1.113     0.002    -52.9           0.037     4.4
+pink +0 dBu     3.99        64.2    17.6    0.634       6.8       3.521     0.007    -52.9           0.117    14.1
+pink +4 dBu     3.99        84.9    27.9    0.890      17.1       5.575     0.011    -52.9           0.186    22.3
+pink +10 dBu    3.99        85.0    49.7    1.465      54.3       9.934     0.021    -53.9           0.357    41.7
+bass +0 dBu     3.99        57.9    14.0    0.544       4.3       2.809     0.007    -54.8           0.120    11.2
+bass +4 dBu     3.99        84.8    22.2    0.751      10.9       4.451     0.011    -54.8           0.190    17.8
+flat +0 dBu     4.01        80.6    21.1    0.727       9.8       4.226     0.002    -51.3           0.041    17.0
+flat +4 dBu     4.01        84.9    33.2    1.028      24.3       6.637     0.004    -51.4           0.065    26.8
+
+[ti]
+signal            CF I pin pk mA  rms mA  P die W  P 22R mW diff mV rms CM mV rms depth dB net GNDA mA rms  +VA mA
+pink -10 dBu    3.99        22.0     6.0    0.336       0.8       1.209     0.002    -52.2           0.040     4.8
+pink +0 dBu     3.99        69.5    19.1    0.673       8.0       3.825     0.008    -52.2           0.126    15.3
+pink +4 dBu     3.99        87.6    30.1    0.947      20.0       6.030     0.012    -52.2           0.199    24.2
+pink +10 dBu    3.99        87.8    52.4    1.541      60.3      10.473     0.022    -53.4           0.364    44.3
+bass +0 dBu     3.99        62.9    15.2    0.575       5.1       3.052     0.008    -54.1           0.130    12.2
+bass +4 dBu     3.99        86.0    24.1    0.799      12.8       4.832     0.012    -54.1           0.206    19.3
+flat +0 dBu     4.01        82.4    22.9    0.772      11.6       4.587     0.003    -50.6           0.046    18.5
+flat +4 dBu     4.01        87.7    35.7    1.092      28.0       7.135     0.004    -50.7           0.071    29.0
+
+=== (a) Junction temperature, ambient 40 C ===
+steady state: theta_JA 150 C/W (SBOS094B, SO-8). A 2.8 s pulse: the SOIC-8 Foster networks published for onsemi
+NCV7356 (NCV7356/D Rev. 14, Table 1): another die in another SOIC-8, so an ESTIMATE for the DRV135.
+Zth(t) C/W                                       0.01s      0.1s        1s      2.8s       10s      100s    10000s
+NCV7356 SOIC-8, 53 mm2 Cu (theta_JA 187)           7.1      14.8      36.7      54.3      89.8     175.8     183.5
+NCV7356 SOIC-8, 719 mm2 Cu (theta_JA 128)          7.1      14.6      36.0      54.8      84.6     119.2     126.2
+used: Zth(2.8 s) = 54.3-54.8 C/W (both boards; 54.8 below). Each network scaled to theta_JA 150 C/W gives 44.4 / 65.2 C/W:
+the pulse rise below is +/-20 % uncertain on that alone. The DRV135 die is likely smaller than the NCV7356's, which raises the short-time part
+(< 0.1 s, ~10-15 C/W of the total) more than the 2.8 s value.
+Tj columns: power-up = 2.8 s from 40 C; re-arm = 2.8 s from the idle steady state (40 + 150 x 0.18 W = 67 C); failed coil = steady state; each + the peak ripple of the fast stages (FFT of P(t)).
+"t to 150 C" = from the idle steady state, the Foster nets scaled to theta_JA 150 (both boards; the shorter).
+case                     model  P die W Tj power-up  Tj re-arm Tj failed coil  t to 150 C
+bass +0 dBu              beh      0.544        72 C       88 C          123 C       never
+bass +0 dBu              ti       0.575        74 C       90 C          128 C       never
+bass +4 dBu              beh      0.751        84 C      101 C          155 C     114.1 s
+bass +4 dBu              ti       0.799        87 C      103 C          163 C      61.0 s
+flat +0 dBu              beh      0.727        81 C       98 C          150 C       never
+flat +0 dBu              ti       0.772        83 C      100 C          157 C      81.4 s
+flat +4 dBu              beh      1.028        98 C      115 C          196 C       9.1 s
+flat +4 dBu              ti       1.092       101 C      118 C          205 C       7.1 s
+pink +0 dBu              beh      0.634        77 C       93 C          137 C       never
+pink +0 dBu              ti       0.673        79 C       96 C          143 C       never
+pink +10 dBu             beh      1.465       124 C      141 C          263 C       2.8 s
+pink +10 dBu             ti       1.541       128 C      145 C          275 C       2.4 s
+pink +4 dBu              beh      0.890        92 C      108 C          176 C      22.6 s
+pink +4 dBu              ti       0.947        95 C      112 C          185 C      14.1 s
+pink -10 dBu             beh      0.323        58 C       75 C           89 C       never
+pink -10 dBu             ti       0.336        59 C       76 C           91 C       never
+sine +0 dBu 1000 Hz      beh      0.789        84 C      100 C          159 C      68.8 s
+sine +0 dBu 1000 Hz      ti       0.840        87 C      103 C          166 C      37.5 s
+sine +0 dBu 50 Hz        beh      0.320        58 C       75 C           88 C       never
+sine +0 dBu 50 Hz        ti       0.333        59 C       75 C           90 C       never
+sine +0 dBu 5000 Hz      beh      0.803        84 C      101 C          161 C      57.7 s
+sine +0 dBu 5000 Hz      ti       0.856        87 C      104 C          169 C      31.9 s
+sine +10 dBu 1000 Hz     beh      1.944       148 C      164 C          333 C       1.3 s
+sine +10 dBu 1000 Hz     ti       2.012       151 C      168 C          343 C       1.1 s
+sine +10 dBu 50 Hz       beh      0.626        75 C       92 C          135 C       never
+sine +10 dBu 50 Hz       ti       0.664        78 C       94 C          141 C       never
+sine +10 dBu 5000 Hz     beh      1.967       148 C      165 C          336 C       1.2 s
+sine +10 dBu 5000 Hz     ti       2.032       152 C      169 C          345 C       1.1 s
+sine +20 dBu 1000 Hz     beh      2.500       177 C      194 C          415 C       0.7 s
+sine +20 dBu 1000 Hz     ti       2.567       181 C      198 C          425 C       0.6 s
+sine +20 dBu 50 Hz       beh      1.096       105 C      122 C          210 C       7.0 s
+sine +20 dBu 50 Hz       ti       1.110       107 C      124 C          212 C       6.6 s
+sine +20 dBu 5000 Hz     beh      2.505       178 C      194 C          416 C       0.7 s
+sine +20 dBu 5000 Hz     ti       2.572       181 C      198 C          426 C       0.6 s
+sine +4 dBu 1000 Hz      beh      1.130       103 C      119 C          210 C       6.2 s
+sine +4 dBu 1000 Hz      ti       1.208       107 C      124 C          222 C       5.0 s
+sine +4 dBu 50 Hz        beh      0.403        63 C       79 C          101 C       never
+sine +4 dBu 50 Hz        ti       0.423        64 C       81 C          104 C       never
+sine +4 dBu 5000 Hz      beh      1.151       103 C      120 C          213 C       5.8 s
+sine +4 dBu 5000 Hz      ti       1.231       108 C      125 C          225 C       4.7 s
+sine -10 dBu 1000 Hz     beh      0.374        61 C       77 C           96 C       never
+sine -10 dBu 1000 Hz     ti       0.391        62 C       78 C           99 C       never
+sine -10 dBu 50 Hz       beh      0.221        52 C       69 C           73 C       never
+sine -10 dBu 50 Hz       ti       0.226        52 C       69 C           74 C       never
+sine -10 dBu 5000 Hz     beh      0.378        61 C       78 C           97 C       never
+sine -10 dBu 5000 Hz     ti       0.396        62 C       79 C           99 C       never
+Steady-state limit for Tj <= 150 C at 40 C: P die <= 0.73 W (theta_JA 150); the abs-max Tj is 150 C and SBOS094B shows no thermal shutdown.
+
+=== (c) Mute depth with programme against the contact resistance, and the shunt current in GNDA ===
+shunt held closed; Rc = each NC contact (G6K-2F-Y: 100 mohm max initial; typical not published), + 10 mohm
+of GNDA shared by the two NC pins. "unbal" = the hot leg alone against ground (a TS / unbalanced receiver).
+Series map (as built) for reference: the line on the NC, the driver behind the open NO (1 Gohm here).
+
+[beh]
+signal         map     Rc ohm diff mV rms depth dB unbal dB NC mA rms net GNDA mA rms I pin pk mA
+1 kHz 0 dBu    shunt     0.03      1.2527    -61.8    -61.9     20.87           0.088        29.5
+1 kHz 0 dBu    shunt     0.05      2.0866    -57.4    -57.4     20.86           0.088        29.5
+1 kHz 0 dBu    shunt     0.10      4.1677    -51.4    -51.4     20.83           0.088        29.5
+1 kHz 0 dBu    shunt     0.30     12.4370    -41.9    -41.9     20.72           0.088        29.3
+1 kHz 0 dBu    shunt     1.00     40.7015    -31.6    -31.6     20.34           0.086        28.8
+1 kHz 0 dBu    shunt     3.00    116.0572    -22.5    -22.5     19.33           0.082        27.4
+1 kHz 0 dBu    shunt    10.00    329.3218    -13.4    -13.5     16.46           0.070        23.4
+50 Hz +10 dBu  shunt     0.03      0.9033    -74.7    -74.8     14.91           0.291        21.5
+50 Hz +10 dBu  shunt     0.05      1.5054    -70.2    -70.4     14.91           0.291        21.5
+50 Hz +10 dBu  shunt     0.10      3.0106    -64.2    -64.3     14.91           0.291        21.5
+50 Hz +10 dBu  shunt     0.30      9.0287    -54.7    -54.8     14.91           0.291        21.5
+50 Hz +10 dBu  shunt     1.00     30.0602    -44.2    -44.3     14.89           0.290        21.5
+50 Hz +10 dBu  shunt     3.00     89.8694    -34.7    -34.8     14.84           0.289        21.4
+50 Hz +10 dBu  shunt    10.00    296.0015    -24.4    -24.5     14.66           0.286        21.2
+pink 0 dBu     shunt     0.03      1.0581    -63.3    -63.3     17.62           0.117        64.3
+pink 0 dBu     shunt     0.05      1.7627    -58.9    -58.9     17.61           0.117        64.2
+pink 0 dBu     shunt     0.10      3.5209    -52.9    -52.9     17.59           0.117        64.2
+pink 0 dBu     shunt     0.30     10.5107    -43.4    -43.4     17.50           0.116        63.8
+pink 0 dBu     shunt     1.00     34.4408    -33.1    -33.1     17.20           0.115        62.8
+pink 0 dBu     shunt     3.00     98.5559    -23.9    -23.9     16.41           0.112        59.9
+pink 0 dBu     shunt    10.00    283.1739    -14.8    -14.8     14.14           0.102        51.7
+1 kHz 0 dBu    series    0.10      0.0000   -200.1   -200.1      0.00           0.000         0.1
+50 Hz +10 dBu  series    0.10      0.0000   -200.1   -200.2      0.00           0.000         0.5
+pink 0 dBu     series    0.10      0.0000   -198.9   -198.9      0.00           0.000         0.5
+
+[ti]
+signal         map     Rc ohm diff mV rms depth dB unbal dB NC mA rms net GNDA mA rms I pin pk mA
+1 kHz 0 dBu    shunt     0.03      1.3604    -61.1    -61.1     22.67           0.096        32.1
+1 kHz 0 dBu    shunt     0.05      2.2662    -56.7    -56.7     22.66           0.096        32.1
+1 kHz 0 dBu    shunt     0.10      4.5264    -50.7    -50.7     22.63           0.096        32.0
+1 kHz 0 dBu    shunt     0.30     13.5078    -41.2    -41.2     22.51           0.095        31.9
+1 kHz 0 dBu    shunt     1.00     44.2106    -30.9    -30.9     22.10           0.093        31.3
+1 kHz 0 dBu    shunt     3.00    126.0972    -21.8    -21.8     21.01           0.089        29.8
+1 kHz 0 dBu    shunt    10.00    358.1198    -12.7    -12.7     17.90           0.076        25.4
+50 Hz +10 dBu  shunt     0.03      0.9824    -74.0    -74.1     16.22           0.314        23.4
+50 Hz +10 dBu  shunt     0.05      1.6372    -69.5    -69.6     16.22           0.314        23.4
+50 Hz +10 dBu  shunt     0.10      3.2741    -63.5    -63.6     16.22           0.314        23.4
+50 Hz +10 dBu  shunt     0.30      9.8188    -54.0    -54.0     16.21           0.314        23.4
+50 Hz +10 dBu  shunt     1.00     32.6865    -43.5    -43.6     16.19           0.314        23.4
+50 Hz +10 dBu  shunt     3.00     97.7966    -34.0    -34.1     16.15           0.313        23.3
+50 Hz +10 dBu  shunt    10.00    321.7042    -23.7    -23.7     15.94           0.309        23.0
+pink 0 dBu     shunt     0.03      1.1494    -62.6    -62.6     19.14           0.126        69.6
+pink 0 dBu     shunt     0.05      1.9147    -58.2    -58.2     19.13           0.126        69.6
+pink 0 dBu     shunt     0.10      3.8247    -52.2    -52.2     19.11           0.126        69.5
+pink 0 dBu     shunt     0.30     11.4177    -42.7    -42.7     19.01           0.126        69.2
+pink 0 dBu     shunt     1.00     37.4160    -32.3    -32.3     18.69           0.125        68.1
+pink 0 dBu     shunt     3.00    107.0936    -23.2    -23.2     17.83           0.121        65.0
+pink 0 dBu     shunt    10.00    307.9021    -14.0    -14.0     15.38           0.111        56.2
+1 kHz 0 dBu    series    0.10      0.0000   -199.3   -199.3      0.00           0.000         0.2
+50 Hz +10 dBu  series    0.10      0.0000   -199.3   -199.4      0.00           0.000         0.5
+pink 0 dBu     series    0.10      0.0000   -198.2   -198.2      0.00           0.000         0.5
+
+GNDA (ESTIMATE, layout not drawn yet): each relay's two NC pins (2 and 7, across the body, ~8 mm apart)
+carry equal and opposite leg currents; only their mismatch (the "net" column: the 2 % coupler pair, the 22R pair,
+the DRV135's own CM) leaves the relay: 0.09-0.31 mA rms per relay here, x5 relays = 0.5-1.6 mA. A 1 oz GNDA
+plane is 0.49 mohm/sq; a current spreading between two vias 1-10 mm apart sees ~(0.49 / 2 pi) ln(r2 / r1) =
+0.2-0.4 mohm, so the net current makes ~0.1-0.6 uV. The leg current itself (17-80 mA rms, programme 0 to +20
+dBu) flows from pin 2 to pin 7 as a dipole: ~0.49 mohm x I x 8 mm / (2 pi d) = 0.5-2.5 uV at d = 20 mm,
+0.2-1.0 uV at 50 mm. The aux 5 / 6 DRV135s (U14 / U16, un-muted, same GNDA) amplify an offset between their
+GND pin and their source's ground by ~2 (differential): ~1-5 uV, -118 to -104 dBu, for the 2.8 s, against
+their -98 dBu noise floor in 20 kHz -- if each NC pin has its own via to the plane at the pad and no aux ground
+shares a trace with it. Through the rails instead: +VA / -VA each carry the full-wave |I| of the five drivers
+(2f and up), e.g. ~0.2 A at 2 kHz with +10 dBu at 1 kHz, ~20-30 mV across the 470u / 1R branch, which the aux
+outputs see only through their supply rejection (not simulated).
+
+=== (b) The contact closing onto a live output: every mute while the driver still runs ===
+Relays energised and programme running from t = 0 (rails up, timer run out); the event at 0.300 s. Shunt: the NC
+makes onto the line = the Sense node; "V line" = the line just before (across the open NC), "I make" = the NC
+current from 20 us to 20 ms after the make (the driver's output, current-limited, and the couplers), "I rms" over
+those 20 ms. Series (as built): the NO breaks first ("I NO" = its current just before, "V NO" = across it in the
+1 ms after), then the NC makes onto the floating line. The cable's own charge at the make is not resolved here:
+1/2 C V^2 = 10 nJ for 100 pF at 14 V, 1 uJ for 10 nF (~100 m of cable).
+Sines through the post-amp chain (om_drv.py), the multitone straight into VIN (its t = 0 value would sit on the
+post-amp's input coupler).
+
+[beh]
+event                                           programme     map    t make ms V line V I make mA I rms mA  I NO mA  V NO V
+mains-off, +V falls first                       1 kHz 0 dBu   shunt       23.1     1.08      31.3     20.8
+mains-off, +V falls first                       1 kHz 0 dBu   series      23.1     0.00       0.0      0.0     0.11    1.08
+mains-off, +V falls first                       1 kHz +10 dBu shunt       23.1     3.42      84.8     61.0
+mains-off, +V falls first                       1 kHz +10 dBu series      23.1     0.00       0.0      0.0     0.34    3.43
+mains-off, +V falls first                       1 kHz +20 dBu shunt       23.1    12.54      84.9     76.5
+mains-off, +V falls first                       1 kHz +20 dBu series      23.1     0.00       0.0      0.0     1.25   12.54
+mains-off, +V falls first                       50 Hz +10 dBu shunt       23.1     2.96      79.9     18.4
+mains-off, +V falls first                       50 Hz +10 dBu series      23.1     0.00       0.0      0.0     0.23    2.99
+mains-off, +V falls first                       pink 0 dBu    shunt       23.1     2.12      55.7     17.4
+mains-off, +V falls first                       pink 0 dBu    series      23.1     0.00       0.0      0.0     0.21    1.85
+mains-off, -V falls first                       1 kHz 0 dBu   shunt       20.3     1.08      30.4     20.8
+mains-off, -V falls first                       1 kHz 0 dBu   series      20.3     0.00       0.0      0.0     0.11    1.08
+mains-off, -V falls first                       1 kHz +10 dBu shunt       20.3     3.42      84.8     62.1
+mains-off, -V falls first                       1 kHz +10 dBu series      20.3     0.00       0.0      0.0     0.34    3.43
+mains-off, -V falls first                       1 kHz +20 dBu shunt       20.3    12.19      84.9     77.4
+mains-off, -V falls first                       1 kHz +20 dBu series      20.3     0.00       0.0      0.0     1.20   12.21
+mains-off, -V falls first                       50 Hz +10 dBu shunt       20.3     1.58      21.5     14.1
+mains-off, -V falls first                       50 Hz +10 dBu series      20.3     0.00       0.0      0.0     0.24    0.53
+mains-off, -V falls first                       pink 0 dBu    shunt       20.3     1.41      55.6     17.6
+mains-off, -V falls first                       pink 0 dBu    series      20.3     0.00       0.0      0.0     0.16    1.41
+20 ms dip to +/-12 V                            1 kHz 0 dBu   shunt        9.5     1.08      31.8     20.8
+20 ms dip to +/-12 V                            1 kHz 0 dBu   series       9.5     0.00       0.0      0.0     0.11    1.09
+20 ms dip to +/-12 V                            1 kHz +10 dBu shunt        9.5     3.42      84.8     63.7
+20 ms dip to +/-12 V                            1 kHz +10 dBu series       9.5     0.00       0.0      0.0     0.34    3.43
+20 ms dip to +/-12 V                            1 kHz +20 dBu shunt        9.5     9.23      84.9     79.3
+20 ms dip to +/-12 V                            1 kHz +20 dBu series       9.5     0.00       0.0      0.0     0.93    9.30
+20 ms dip to +/-12 V                            50 Hz +10 dBu shunt        9.5     2.30      21.5     14.0
+20 ms dip to +/-12 V                            50 Hz +10 dBu series       9.5     0.00       0.0      0.0     0.30    1.37
+20 ms dip to +/-12 V                            pink 0 dBu    shunt        9.5     1.93      58.4     17.7
+20 ms dip to +/-12 V                            pink 0 dBu    series       9.5     0.00       0.0      0.0     0.18    1.94
+-V crowbar (1 ms), +V stays                     1 kHz 0 dBu   shunt        9.7     3.57      27.1      3.8
+-V crowbar (1 ms), +V stays                     1 kHz 0 dBu   series       9.7     0.00       0.0      0.0     0.37    3.49
+-V crowbar (1 ms), +V stays                     1 kHz +10 dBu shunt        9.7     3.61      26.8      3.7
+-V crowbar (1 ms), +V stays                     1 kHz +10 dBu series       9.7     0.00       0.0      0.0     0.37    3.55
+-V crowbar (1 ms), +V stays                     1 kHz +20 dBu shunt        9.7     9.72      82.4     28.7
+-V crowbar (1 ms), +V stays                     1 kHz +20 dBu series       9.7     0.00       0.0      0.0     0.98    9.70
+-V crowbar (1 ms), +V stays                     50 Hz +10 dBu shunt        9.7     3.57      29.4      4.1
+-V crowbar (1 ms), +V stays                     50 Hz +10 dBu series       9.7     0.00       0.0      0.0     0.29    3.65
+-V crowbar (1 ms), +V stays                     pink 0 dBu    shunt        9.7     4.80      26.8      3.7
+-V crowbar (1 ms), +V stays                     pink 0 dBu    series       9.7     0.00       0.0      0.0     0.49    4.75
++V crowbar (1 ms), -V stays                     1 kHz 0 dBu   shunt        9.7     3.55      27.2      3.8
++V crowbar (1 ms), -V stays                     1 kHz 0 dBu   series       9.7     0.00       0.0      0.0     0.37    3.49
++V crowbar (1 ms), -V stays                     1 kHz +10 dBu shunt        9.7     3.58      26.9      3.8
++V crowbar (1 ms), -V stays                     1 kHz +10 dBu series       9.7     0.00       0.0      0.0     0.37    3.53
++V crowbar (1 ms), -V stays                     1 kHz +20 dBu shunt        9.7     9.79      84.9     28.7
++V crowbar (1 ms), -V stays                     1 kHz +20 dBu series       9.7     0.00       0.0      0.0     0.99    9.70
++V crowbar (1 ms), -V stays                     50 Hz +10 dBu shunt        9.7     3.58      26.7      3.4
++V crowbar (1 ms), -V stays                     50 Hz +10 dBu series       9.7     0.00       0.0      0.0     0.37    3.50
++V crowbar (1 ms), -V stays                     pink 0 dBu    shunt        9.7     4.60      31.6      3.9
++V crowbar (1 ms), -V stays                     pink 0 dBu    series       9.7     0.00       0.0      0.0     0.49    4.65
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz 0 dBu   shunt        9.5     1.08      31.8     20.8
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz 0 dBu   series       9.5     0.00       0.0      0.0     0.11    1.09
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +10 dBu shunt        9.5     3.42      84.8     63.7
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +10 dBu series       9.5     0.00       0.0      0.0     0.34    3.43
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +20 dBu shunt        9.5    10.81      84.9     79.4
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +20 dBu series       9.5     0.00       0.0      0.0     1.08   10.85
+drive lost at full rails (Q1 / coil / RAIL_OK)  50 Hz +10 dBu shunt        9.5     2.30      21.5     14.0
+drive lost at full rails (Q1 / coil / RAIL_OK)  50 Hz +10 dBu series       9.5     0.00       0.0      0.0     0.30    1.37
+drive lost at full rails (Q1 / coil / RAIL_OK)  pink 0 dBu    shunt        9.5     1.93      58.4     17.7
+drive lost at full rails (Q1 / coil / RAIL_OK)  pink 0 dBu    series       9.5     0.00       0.0      0.0     0.18    1.94
+
+[ti]
+event                                           programme     map    t make ms V line V I make mA I rms mA  I NO mA  V NO V
+mains-off, +V falls first                       1 kHz 0 dBu   shunt       23.1     1.18      34.0     22.6
+mains-off, +V falls first                       1 kHz 0 dBu   series      23.1     0.00       0.0      0.0     0.12    1.19
+mains-off, +V falls first                       1 kHz +10 dBu shunt       23.1     3.73      87.4     62.4
+mains-off, +V falls first                       1 kHz +10 dBu series      23.1     0.00       0.0      0.0     0.37    3.75
+mains-off, +V falls first                       1 kHz +20 dBu shunt       23.1    14.21      87.7     78.4
+mains-off, +V falls first                       1 kHz +20 dBu series      23.1     0.00       0.0      0.0     1.42   14.19
+mains-off, +V falls first                       50 Hz +10 dBu shunt       23.1     3.21      82.0     19.9
+mains-off, +V falls first                       50 Hz +10 dBu series      23.1     0.00       0.0      0.0     0.25    3.26
+mains-off, +V falls first                       pink 0 dBu    shunt       23.1     2.32      60.2     18.9
+mains-off, +V falls first                       pink 0 dBu    series      23.1     0.00       0.0      0.0     0.23    2.02
+mains-off, -V falls first                       1 kHz 0 dBu   shunt       20.3     1.18      33.0     22.6
+mains-off, -V falls first                       1 kHz 0 dBu   series      20.3     0.00       0.0      0.0     0.12    1.19
+mains-off, -V falls first                       1 kHz +10 dBu shunt       20.3     3.73      86.9     63.6
+mains-off, -V falls first                       1 kHz +10 dBu series      20.3     0.00       0.0      0.0     0.37    3.75
+mains-off, -V falls first                       1 kHz +20 dBu shunt       20.3    13.93      87.7     79.4
+mains-off, -V falls first                       1 kHz +20 dBu series      20.3     0.00       0.0      0.0     1.37   13.96
+mains-off, -V falls first                       50 Hz +10 dBu shunt       20.3     1.72      23.4     15.2
+mains-off, -V falls first                       50 Hz +10 dBu series      20.3     0.00       0.0      0.0     0.27    0.58
+mains-off, -V falls first                       pink 0 dBu    shunt       20.3     1.54      60.5     19.1
+mains-off, -V falls first                       pink 0 dBu    series      20.3     0.00       0.0      0.0     0.17    1.54
+20 ms dip to +/-12 V                            1 kHz 0 dBu   shunt        9.5     1.18      34.6     22.6
+20 ms dip to +/-12 V                            1 kHz 0 dBu   series       9.5     0.00       0.0      0.0     0.12    1.19
+20 ms dip to +/-12 V                            1 kHz +10 dBu shunt        9.5     3.73      87.6     66.0
+20 ms dip to +/-12 V                            1 kHz +10 dBu series       9.5     0.00       0.0      0.0     0.37    3.75
+20 ms dip to +/-12 V                            1 kHz +20 dBu shunt        9.5     9.54      87.7     81.9
+20 ms dip to +/-12 V                            1 kHz +20 dBu series       9.5     0.00       0.0      0.0     0.95    9.60
+20 ms dip to +/-12 V                            50 Hz +10 dBu shunt        9.5     2.51      23.4     15.2
+20 ms dip to +/-12 V                            50 Hz +10 dBu series       9.5     0.00       0.0      0.0     0.33    1.49
+20 ms dip to +/-12 V                            pink 0 dBu    shunt        9.5     2.10      63.4     19.2
+20 ms dip to +/-12 V                            pink 0 dBu    series       9.5     0.00       0.0      0.0     0.19    2.11
+-V crowbar (1 ms), +V stays                     1 kHz 0 dBu   shunt        9.7     3.20      20.9      3.1
+-V crowbar (1 ms), +V stays                     1 kHz 0 dBu   series       9.7     0.00       0.0      0.0     0.33    3.13
+-V crowbar (1 ms), +V stays                     1 kHz +10 dBu shunt        9.7     3.23      20.5      3.1
+-V crowbar (1 ms), +V stays                     1 kHz +10 dBu series       9.7     0.00       0.0      0.0     0.33    3.17
+-V crowbar (1 ms), +V stays                     1 kHz +20 dBu shunt        9.7    10.52      85.6     34.5
+-V crowbar (1 ms), +V stays                     1 kHz +20 dBu series       9.7     0.00       0.0      0.0     1.06   10.51
+-V crowbar (1 ms), +V stays                     50 Hz +10 dBu shunt        9.7     3.16      22.7      3.4
+-V crowbar (1 ms), +V stays                     50 Hz +10 dBu series       9.7     0.00       0.0      0.0     0.25    3.24
+-V crowbar (1 ms), +V stays                     pink 0 dBu    shunt        9.7     4.53      26.4      3.0
+-V crowbar (1 ms), +V stays                     pink 0 dBu    series       9.7     0.00       0.0      0.0     0.46    4.49
++V crowbar (1 ms), -V stays                     1 kHz 0 dBu   shunt        9.7     3.16      20.4      3.1
++V crowbar (1 ms), -V stays                     1 kHz 0 dBu   series       9.7     0.00       0.0      0.0     0.33    3.11
++V crowbar (1 ms), -V stays                     1 kHz +10 dBu shunt        9.7     3.17      20.3      3.0
++V crowbar (1 ms), -V stays                     1 kHz +10 dBu series       9.7     0.00       0.0      0.0     0.33    3.12
++V crowbar (1 ms), -V stays                     1 kHz +20 dBu shunt        9.7    10.62      87.8     34.6
++V crowbar (1 ms), -V stays                     1 kHz +20 dBu series       9.7     0.00       0.0      0.0     1.08   10.55
++V crowbar (1 ms), -V stays                     50 Hz +10 dBu shunt        9.7     3.19      21.8      2.7
++V crowbar (1 ms), -V stays                     50 Hz +10 dBu series       9.7     0.00       0.0      0.0     0.33    3.13
++V crowbar (1 ms), -V stays                     pink 0 dBu    shunt        9.7     4.31      31.6      3.2
++V crowbar (1 ms), -V stays                     pink 0 dBu    series       9.7     0.00       0.0      0.0     0.46    4.39
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz 0 dBu   shunt        9.5     1.18      34.6     22.6
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz 0 dBu   series       9.5     0.00       0.0      0.0     0.12    1.19
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +10 dBu shunt        9.5     3.73      87.6     66.0
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +10 dBu series       9.5     0.00       0.0      0.0     0.37    3.75
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +20 dBu shunt        9.5    11.80      87.7     82.1
+drive lost at full rails (Q1 / coil / RAIL_OK)  1 kHz +20 dBu series       9.5     0.00       0.0      0.0     1.18   11.85
+drive lost at full rails (Q1 / coil / RAIL_OK)  50 Hz +10 dBu shunt        9.5     2.52      23.4     15.2
+drive lost at full rails (Q1 / coil / RAIL_OK)  50 Hz +10 dBu series       9.5     0.00       0.0      0.0     0.33    1.48
+drive lost at full rails (Q1 / coil / RAIL_OK)  pink 0 dBu    shunt        9.5     2.10      63.4     19.2
+drive lost at full rails (Q1 / coil / RAIL_OK)  pink 0 dBu    series       9.5     0.00       0.0      0.0     0.19    2.11
+
+Against the G6K-2F-Y (Omron datasheet): rated load 1 A at 30 VDC / 0.3 A at 125 VAC, max switching 1 A, 60 VDC;
+carry 2 A. Minimum arc (R. Holm, Electric Contacts, 1967, the table quoted in US 7,486,488 B2): Au 0.38 A / 15 V
+(confirmed), Ag ~0.4 A / ~12 V (the usual citation; the table row was not legible); an arc needs both (TE,
+"Relay Contact Life", 2020). The driver's short-circuit current bounds every make and break of option 1 here:
+85 mA typ at 25 C, ~110 mA at -50 C (SBOS094B fig. 16), against 0.38-0.4 A.
+
+=== (b) The contact opening at un-mute with programme present, after a 20 ms dip to +/-12 V at 0.300 s ===
+The relays release in the dip and re-arm after the timer (0.25 s here instead of 2.8 s: the muted driver settles
+within ~5 ms, tau = 72R x 10u; one 2.8 s run below checks it). Reference = the same run with no relay (the dip
+does not disturb the driver); "step" = run - reference after the line is connected again (shunt: the NC opens;
+series: the NO closes), peak over 300 ms; "LF" = the same through a 5 ms moving average (the thump, not the
+hard gate of the programme itself, which any relay makes); "50 Hz +10 dBu 45" = that sine started at 45 deg, so
+the contact moves at another phase; "coupler" = the mean of the two 10u's voltages (CM) and their difference
+(diff) over the 2 ms before.
+
+[beh]
+programme            map     t on s step diff mV    CM mV LF diff mV LF CM mV coupler CM mV coupler diff mV
+none                 shunt    0.570        0.042    0.000      0.041    0.000          0.00             2.9
+none                 series   0.579        0.028    0.000      0.028    0.000         -0.00             2.8
+1 kHz 0 dBu          shunt    0.570      430.233  215.758    418.186   29.767         -0.03          -638.7
+1 kHz 0 dBu          series   0.579        2.430    0.888      1.421    0.124         -0.00            -1.7
+1 kHz +10 dBu        shunt    0.570     1328.744  685.215   1290.571   94.742         -0.05         -1941.8
+1 kHz +10 dBu        series   0.579        7.455    2.806      4.438    0.391         -0.00           -11.3
+100 Hz +4 dBu        shunt    0.570     1169.213  502.916   1139.975   78.840          0.92         -1763.7
+100 Hz +4 dBu        series   0.579       11.314    5.930     11.033    0.825         -0.08           -86.0
+50 Hz +10 dBu 0      shunt    0.570     1082.619  781.519   1056.348  119.861         -7.50          1837.3
+50 Hz +10 dBu 0      series   0.579      112.629    7.479    109.721    0.635          0.10           297.8
+50 Hz +10 dBu 45     shunt    0.570     3610.135  775.189   3514.335   99.194        -10.10         -7340.9
+50 Hz +10 dBu 45     series   0.579      153.667    1.843    149.635    0.717         -0.05           -18.4
+50 Hz +10 dBu 90     shunt    0.570     6196.619  316.747   6035.009   28.647         -6.78        -12234.0
+50 Hz +10 dBu 90     series   0.578      329.963   10.262    321.346    1.531         -0.17          -321.8
+50 Hz +10 dBu 135    shunt    0.570     5148.331  326.604   5015.239   69.365          0.46         -9948.5
+50 Hz +10 dBu 135    series   0.578      312.915   12.402    304.762    1.449         -0.19          -435.5
+pink 0 dBu           shunt    0.570      440.129  266.865    420.610   39.464         -0.17          1083.5
+pink 0 dBu           series   0.579       26.259    1.248     16.579    0.123         -0.01            59.2
+bass +4 dBu          shunt    0.570     1735.768  598.320   1681.845   84.853         -3.73         -5206.3
+bass +4 dBu          series   0.579       14.396    1.700      2.611    0.249         -0.01           -72.2
+50 Hz +10 dBu 0 (2.8 s) shunt    3.120     1076.478  780.716   1050.331  119.506          7.46         -1840.7
+50 Hz +10 dBu 0 (2.8 s) series   3.129       97.817    7.531     95.275    0.704         -0.10          -283.9
+
+[ti]
+programme            map     t on s step diff mV    CM mV LF diff mV LF CM mV coupler CM mV coupler diff mV
+none                 shunt    0.570        1.880    0.701      1.834    0.160          0.80           -55.2
+none                 series   0.579        1.151    0.584      1.123    0.131          0.83           -62.6
+1 kHz 0 dBu          shunt    0.570      467.513  167.074    454.999   34.690          0.71          -753.9
+1 kHz 0 dBu          series   0.579        3.340    0.107      2.645    0.013          0.83           -67.3
+1 kHz +10 dBu        shunt    0.570     1390.616  502.740   1352.013  104.919          0.78         -2130.9
+1 kHz +10 dBu        series   0.579        9.625    1.593      5.952    0.325          0.83           -77.5
+100 Hz +4 dBu        shunt    0.570     1279.062  388.152   1246.729   89.724          1.56         -1983.1
+100 Hz +4 dBu        series   0.579       11.290    5.641     11.018    1.185          0.65          -157.6
+50 Hz +10 dBu 0      shunt    0.570     1191.397  604.278   1161.838  136.870         -7.27          1945.9
+50 Hz +10 dBu 0      series   0.579      122.541    5.724    119.385    0.785          1.14           253.4
+50 Hz +10 dBu 45     shunt    0.570     3940.568  594.418   3837.094  115.558        -10.54         -8049.4
+50 Hz +10 dBu 45     series   0.579      168.483    1.462    164.066    0.769          0.83           -91.6
+50 Hz +10 dBu 90     shunt    0.570     6760.840  235.902   6585.172   30.480         -7.09        -13361.1
+50 Hz +10 dBu 90     series   0.579      361.533    7.528    352.102    1.638          0.51          -419.6
+50 Hz +10 dBu 135    shunt    0.570     5620.666  259.767   5475.626   78.064          0.85        -10878.9
+50 Hz +10 dBu 135    series   0.579      343.409    8.690    334.464    1.553          0.39          -538.5
+pink 0 dBu           shunt    0.570      476.942  203.188    455.266   40.751          0.58          1045.0
+pink 0 dBu           series   0.579       27.123    1.526     17.997    0.254          0.82            61.2
+bass +4 dBu          shunt    0.570     1886.478  458.156   1827.694   85.763         -3.29         -5659.7
+bass +4 dBu          series   0.579       15.412    1.899      2.849    0.397          0.85           -80.2
+
+=== (d) External phantom: 48 V through 6K81 per leg at the jack (a TRS-to-XLR lead into a powered mic input) ===
+DC operating point (couplers open), BAV199 at the link to +/-VA (CS4b). "NC" = the NC contact's current per
+leg; "BAV" = the BAV199 into +VA per leg; "Sense pin" = into the DRV135's Sense pin; "Sense - V+" = that pin
+above its V+ pin; "coupler" = the DC across the hot 10u (25 V part); P die in W; "off" on the behavioural model
+only (TI's macromodel keeps its quiescent source running with no supply).
+model state    map     line V   NC mA  BAV mA Sense pin mA Sense - V+ coupler V  P die W PSU +VA mA
+beh   off      series    0.00    7.05    0.00        0.000      0.000      0.00    0.000      -0.00
+beh   off      shunt     0.00    7.05    0.00        0.000      0.001      0.00    0.000      -0.00
+beh   muted    series    0.00    7.05   -0.00        0.000    -16.827     -0.00    0.175       5.20
+beh   muted    shunt     0.00    7.05   -0.00        0.000    -16.826     -0.00    0.175       5.20
+beh   playing  series   17.47    0.00    0.04        2.693      0.645      3.15    0.264       4.37
+beh   playing  shunt    17.47    0.00    0.04        2.693      0.645      3.15    0.264       4.37
+ti    muted    series    0.00    7.05   -0.00        0.000    -16.831     -0.00    0.176       5.22
+ti    muted    shunt     0.00    7.05   -0.00        0.001    -16.826     -0.00    0.176       5.22
+ti    playing  series   17.47    0.00    0.04        2.692      0.645      2.84    0.257       3.95
+ti    playing  shunt    17.47    0.00    0.04        2.692      0.645      2.84    0.257       3.95
+
+Phantom, transients (both legs, from 0.300 s): playing with 1 kHz 0 dBu at VIN; the level at the jack
+(fundamental, diff) against the same run without phantom; then the relay released at 0.300 s (drive lost)
+with phantom already on, and the relay energised at 0.300 s (the end of the 2.8 s) with phantom on
+model case                                         map    jack diff dB NC/NO mA pk pin mA pk Sense-V+ pk coupler V
+beh   playing, phantom switched on at 0.3 s        series        -66.9         3.9       2.5        0.65      3.15
+beh   playing, phantom switched on at 0.3 s        shunt         -66.9         0.0       2.5        0.65      3.15
+beh   playing, no phantom                          series         -0.1         0.1       0.3      -15.75     -0.00
+beh   playing, no phantom                          shunt          -0.1         0.0       0.3      -15.75     -0.00
+beh   phantom on, relay released at 0.3 s (drive lost) series       -200.1        47.8       2.0        0.65     -0.01
+beh   phantom on, relay released at 0.3 s (drive lost) shunt         -51.4        65.3      58.3        0.65     -0.00
+beh   phantom on, relay energised at 0.3 s         series        -66.9        16.9      15.7        0.65      3.15
+beh   phantom on, relay energised at 0.3 s         shunt         -66.9        36.5      29.5        0.65      3.15
+ti    playing, phantom switched on at 0.3 s        series        -49.8         3.9       2.5        0.65      2.84
+ti    playing, phantom switched on at 0.3 s        shunt         -49.8         0.0       2.5        0.65      2.84
+ti    playing, no phantom                          series          0.6         0.1       0.3      -15.65     -0.00
+ti    playing, no phantom                          shunt           0.6         0.0       0.3      -15.65     -0.00
+ti    phantom on, relay released at 0.3 s (drive lost) series       -199.3        48.4       2.0        0.65     -0.01
+ti    phantom on, relay released at 0.3 s (drive lost) shunt         -50.7        91.4      85.1        0.65     -0.00
+ti    phantom on, relay energised at 0.3 s         series        -49.8        39.2      38.6        0.65      2.84
+ti    phantom on, relay energised at 0.3 s         shunt         -49.8        39.1      32.0        0.65      2.84
+
+=== (d) Shorted cable and (e) a TS plug: a leg grounded at the jack (link 0.1 ohm per conductor + 20 mohm in the
+plug / short), each state, series against shunt; programme 1 kHz +4 dBu and pink 0 dBu at VIN. "short mA" = the
+current into the short at the jack (the cold leg: rms); "hot - sleeve" = what an unbalanced receiver on the TS
+lead sees, dB against the un-muted single-ended level (+6 dB on VIN); "off": rails down, nothing to drive (both
+maps already short the line through the NC)
+model short      state    map    signal       P die W I pin pk mA short mA NC mA rms hot-sleeve dB
+beh   cold leg   muted    series 1k +4 dBu      0.183         0.2     0.00      0.00        -205.0
+beh   cold leg   muted    series pink 0 dBu     0.180         0.5     0.00      0.00        -203.9
+beh   cold leg   muted    shunt  1k +4 dBu      1.131        46.8    14.38     33.03         -56.4
+beh   cold leg   muted    shunt  pink 0 dBu     0.635        64.2     7.67     17.59         -57.8
+beh   cold leg   playing  series 1k +4 dBu      0.195         0.8     0.52      0.00          -0.2
+beh   cold leg   playing  series pink 0 dBu     0.186         1.4     0.34      0.00           0.0
+beh   cold leg   playing  shunt  1k +4 dBu      0.195         0.8     0.52      0.00          -0.2
+beh   cold leg   playing  shunt  pink 0 dBu     0.186         1.4     0.34      0.00           0.0
+beh   both legs  muted    series 1k +4 dBu      0.183         0.2     0.00      0.00        -220.9
+beh   both legs  muted    series pink 0 dBu     0.180         0.5     0.00      0.00        -219.7
+beh   both legs  muted    shunt  1k +4 dBu      1.131        46.8    15.04     18.03         -72.2
+beh   both legs  muted    shunt  pink 0 dBu     0.635        64.2     8.02      9.60         -73.7
+beh   both legs  playing  series 1k +4 dBu      1.127        46.6    32.94      0.00         -65.4
+beh   both legs  playing  series pink 0 dBu     0.633        64.0    17.57      0.00         -66.9
+beh   both legs  playing  shunt  1k +4 dBu      1.129        46.7    33.03      0.00         -65.4
+beh   both legs  playing  shunt  pink 0 dBu     0.634        64.1    17.62      0.00         -66.9
+ti    cold leg   muted    series 1k +4 dBu      0.184         0.2     0.00      0.00        -204.3
+ti    cold leg   muted    series pink 0 dBu     0.181         0.5     0.00      0.00        -203.1
+ti    cold leg   muted    shunt  1k +4 dBu      1.208        50.8    15.61     35.89         -55.6
+ti    cold leg   muted    shunt  pink 0 dBu     0.673        69.6     8.33     19.12         -57.1
+ti    cold leg   playing  series 1k +4 dBu      0.201         1.2     0.84      0.00           0.6
+ti    cold leg   playing  series pink 0 dBu     0.190         2.1     0.52      0.00           0.8
+ti    cold leg   playing  shunt  1k +4 dBu      0.201         1.2     0.84      0.00           0.6
+ti    cold leg   playing  shunt  pink 0 dBu     0.190         2.1     0.52      0.00           0.8
+ti    both legs  muted    series 1k +4 dBu      0.184         0.2     0.00      0.00        -220.2
+ti    both legs  muted    series pink 0 dBu     0.181         0.5     0.00      0.00        -219.0
+ti    both legs  muted    shunt  1k +4 dBu      1.209        50.8    16.33     19.59         -71.5
+ti    both legs  muted    shunt  pink 0 dBu     0.674        69.6     8.71     10.43         -73.0
+ti    both legs  playing  series 1k +4 dBu      1.204        50.6    35.77      0.00         -64.7
+ti    both legs  playing  series pink 0 dBu     0.672        69.3    19.09      0.00         -66.2
+ti    both legs  playing  shunt  1k +4 dBu      1.207        50.7    35.87      0.00         -64.7
+ti    both legs  playing  shunt  pink 0 dBu     0.673        69.5    19.13      0.00         -66.1
+
+=== (f) Contact film on the shunt NC (high contact resistance): the power-up with a late rail, muted ===
+peak at the connector while muted (0 to the un-mute, no programme), the shunt with Rc per contact, against the
+series map (Rc on its NC) and no relay; mute depth with programme is in (c)
+model case            map     Rc ohm   diff mV     CM mV    leg mV I pin mA
+beh   -V 100 ms late  none      0.10   603.283      2890      2952     0.64
+beh   -V 100 ms late  series    0.10     0.000     0.000     0.000     0.46
+beh   -V 100 ms late  series   10.00     0.000     0.000     0.000     0.46
+beh   -V 100 ms late  shunt     0.10     0.094     0.113     0.114     0.96
+beh   -V 100 ms late  shunt     1.00     0.936     0.963     0.972     0.96
+beh   -V 100 ms late  shunt     3.00     2.751     2.849     2.883     0.96
+beh   -V 100 ms late  shunt    10.00     8.495     9.438     9.566     0.96
+beh   +V 300 ms late  none      0.10   605.715      3019      3113     0.68
+beh   +V 300 ms late  series    0.10     0.000     0.000     0.000     0.54
+beh   +V 300 ms late  series   10.00     0.000     0.000     0.000     0.54
+beh   +V 300 ms late  shunt     0.10     0.166     0.113     0.114     0.96
+beh   +V 300 ms late  shunt     1.00     1.653     0.962     0.971     0.96
+beh   +V 300 ms late  shunt     3.00     4.908     2.847     2.877     0.96
+beh   +V 300 ms late  shunt    10.00    15.729     9.430     9.557     0.96
+beh   both together   none      0.10     5.011     1.298     3.803     0.00
+beh   both together   series    0.10     0.000     0.000     0.000     0.00
+beh   both together   series   10.00     0.000     0.000     0.000     0.00
+beh   both together   shunt     0.10     0.013     0.000     0.007     0.07
+beh   both together   shunt     1.00     0.131     0.000     0.065     0.07
+beh   both together   shunt     3.00     0.376     0.001     0.188     0.06
+beh   both together   shunt    10.00     1.067     0.002     0.534     0.05
+ti    -V 100 ms late  none      0.10   583.414      2702      2766     0.60
+ti    -V 100 ms late  series    0.10     0.000     0.000     0.000     0.44
+ti    -V 100 ms late  series   10.00     0.000     0.000     0.000     0.44
+ti    -V 100 ms late  shunt     0.10     0.083     0.114     0.117     0.98
+ti    -V 100 ms late  shunt     1.00     0.827     0.968     1.002     0.98
+ti    -V 100 ms late  shunt     3.00     2.433     2.865     2.963     0.98
+ti    -V 100 ms late  shunt    10.00     7.612     9.482     9.793     0.98
+ti    +V 300 ms late  none      0.10   583.016      2838      2911     0.63
+ti    +V 300 ms late  series    0.10     0.000     0.000     0.000     0.50
+ti    +V 300 ms late  series   10.00     0.000     0.000     0.000     0.50
+ti    +V 300 ms late  shunt     0.10     0.134     0.113     0.116     0.97
+ti    +V 300 ms late  shunt     1.00     1.329     0.962     0.987     0.97
+ti    +V 300 ms late  shunt     3.00     3.944     2.845     2.922     0.97
+ti    +V 300 ms late  shunt    10.00    12.667     9.423     9.670     0.97
+ti    both together   none      0.10     3.256     3.998     5.625     0.00
+ti    both together   series    0.10     0.000     0.000     0.000     0.00
+ti    both together   series   10.00     0.000     0.000     0.000     0.00
+ti    both together   shunt     0.10     0.004     0.046     0.046     0.03
+ti    both together   shunt     1.00     0.041     0.050     0.050     0.02
+ti    both together   shunt     3.00     0.119     0.050     0.072     0.02
+ti    both together   shunt    10.00     0.362     0.050     0.221     0.02
+Series map, film on the NO (in the signal path): the loop holds the Sense node, so a linear film R loses
+R / (R + Rload) of the level: 10 ohm into 10K -0.009 dB, into 600 ohm -0.14 dB; a non-linear (sulphide /
+oxide) film at the receiver's ~0.1-1 mA is distortion and crackle, which no linear model shows (the dry-circuit
+risk the as-built map carries and option 1 removes from the signal path).
+
+=== (f) Relay-drive failures: Q1 shorted (every coil on whenever +V > 13.7 V, the coil's must-operate through
+560R, off below ~1.7 V), power-up with a late rail and mains-off; peak at the connector (no programme) ===
+model case                   map    Q1         diff mV     CM mV    leg mV
+beh   up, -V 100 ms late     none   ok         603.283      2890      2952
+beh   up, -V 100 ms late     series ok           0.000     0.000     0.000
+beh   up, -V 100 ms late     series shorted    312.422      3284      3420
+beh   up, -V 100 ms late     shunt  ok           0.094     0.113     0.114
+beh   up, -V 100 ms late     shunt  shorted      8.762     0.113     4.407
+beh   up, +V 300 ms late     none   ok         605.715      3019      3113
+beh   up, +V 300 ms late     series ok           0.000     0.000     0.000
+beh   up, +V 300 ms late     series shorted    138.885     0.721    69.923
+beh   up, +V 300 ms late     shunt  ok           0.166     0.113     0.114
+beh   up, +V 300 ms late     shunt  shorted     24.508     0.113    12.326
+beh   mains-off, +V first    none   ok            1554      2884      3571
+beh   mains-off, +V first    series ok           0.036     0.002     0.019
+beh   mains-off, +V first    series shorted       1554      2884      3571
+beh   mains-off, +V first    shunt  ok           0.036     0.302     0.303
+beh   mains-off, +V first    shunt  shorted       1553      2884      3571
+beh   mains-off, -V first    none   ok            1556      2883      3571
+beh   mains-off, -V first    series ok           0.036     0.002     0.019
+beh   mains-off, -V first    series shorted       1555      2883      3571
+beh   mains-off, -V first    shunt  ok           0.036     0.302     0.303
+beh   mains-off, -V first    shunt  shorted       1555      2883      3571
+ti    up, -V 100 ms late     none   ok         583.414      2702      2766
+ti    up, -V 100 ms late     series ok           0.000     0.000     0.000
+ti    up, -V 100 ms late     series shorted    293.682      3236      3364
+ti    up, -V 100 ms late     shunt  ok           0.083     0.114     0.117
+ti    up, -V 100 ms late     shunt  shorted     11.726     2.237     8.042
+ti    up, +V 300 ms late     none   ok         583.016      2838      2911
+ti    up, +V 300 ms late     series ok           0.000     0.000     0.000
+ti    up, +V 300 ms late     series shorted    136.858     3.160    71.453
+ti    up, +V 300 ms late     shunt  ok           0.134     0.113     0.116
+ti    up, +V 300 ms late     shunt  shorted     20.602     2.279    12.579
+ti    mains-off, +V first    none   ok            1461      2574      3223
+ti    mains-off, +V first    series ok           1.900     2.222     3.171
+ti    mains-off, +V first    series shorted       1462      2574      3223
+ti    mains-off, +V first    shunt  ok           1.772     2.221     3.107
+ti    mains-off, +V first    shunt  shorted       1461      2574      3223
+ti    mains-off, -V first    none   ok            1428      2603      3237
+ti    mains-off, -V first    series ok           1.900     2.221     3.171
+ti    mains-off, -V first    series shorted       1428      2603      3237
+ti    mains-off, -V first    shunt  ok           1.771     2.220     3.105
+ti    mains-off, -V first    shunt  shorted       1430      2603      3237
+
+=== (g) Checks of om_drv.py ===
+1. om_drv.tone() estimates P die from the VO-pin currents (class B: V+ x I when sourcing, |V-| x I when
+   sinking) + 5.2 mA x 34 V, with np.mean over the samples; here: the power into the pins (TI: its supply pins).
+model case               om_drv deck, its estimate W  this deck, pins W
+beh   +4 dBu 1000 Hz                           1.130              1.130
+beh   +4 dBu 50 Hz                             0.403              0.403
+beh   +20 dBu 1000 Hz                          2.524              2.500
+ti    +4 dBu 1000 Hz                           1.206              1.208
+ti    +4 dBu 50 Hz                             0.423              0.424
+ti    +20 dBu 1000 Hz                          2.550              2.567
+
+2. Behavioural clamp, no relay, power-up with a late rail: om_drv's 2.5 V both ways against the datasheet's
+   negative swing (V-) + 1.5 V typ (+ 2 V min); peak at the connector over 0-2.9 s (beh, this deck)
+case              hn V   diff mV     CM mV    leg mV
+-V 100 ms late     2.5   603.283      2890      2952
+-V 100 ms late     2.0   400.291      2684      2726
+-V 100 ms late     1.5   303.803      2423      2444
++V 100 ms late     2.5   605.715      2885      2948
++V 100 ms late     2.0   679.761      2892      2960
++V 100 ms late     1.5   690.860      2902      2979
+-V 300 ms late     2.5   603.283      3015      3115
+-V 300 ms late     2.0   400.291      2831      2896
+-V 300 ms late     1.5   303.803      2589      2614
+
+3. Shunt map, om_drv's deck against this one (no programme): peak at the connector, the pin current, and the
+   step at un-mute; this deck with om_drv's contacts (0.1 / 0.05 ohm)
+model case                                 deck      diff mV     CM mV I pin mA un-mute step mV
+beh   up, -V 100 ms late                   om_drv      0.047     0.089     0.95           0.227
+beh   up, -V 100 ms late                   this        0.047     0.089     0.96           0.226
+beh   up, both together                    om_drv      0.010     0.002     0.07           0.026
+beh   up, both together                    this        0.010     0.002     0.07           0.026
+beh   -V crowbar (1 ms), +V stays          om_drv       1803      3198    27.78 
+beh   -V crowbar (1 ms), +V stays          this         1800      3203    27.44 
+beh   mains-off, +V falls 30 ms first      om_drv      0.131     0.239     2.52 
+beh   mains-off, +V falls 30 ms first      this        0.130     0.239     2.52 
+ti    up, -V 100 ms late                   om_drv      0.060     0.089     0.98           1.257
+ti    up, -V 100 ms late                   this        0.060     0.089     0.98           1.257
+ti    up, both together                    om_drv      0.003     0.001     0.03           1.528
+ti    up, both together                    this        0.008     0.044     0.03           1.528
+ti    -V crowbar (1 ms), +V stays          om_drv       1619      2883    34.07 
+ti    -V crowbar (1 ms), +V stays          this         1619      2883    21.32 
+ti    mains-off, +V falls 30 ms first      om_drv      1.772     2.220     2.69 
+ti    mains-off, +V falls 30 ms first      this        1.772     2.221     2.69 
+
+Runs that needed a retry with another solver option: om_shunt_make_beh_30485_140.cir (make_beh, beh): {'tcon': 0.0001}; om_shunt_make_beh_30485_150.cir (make_beh, beh): {'tcon': 0.0001}; om_shunt_make_beh_30485_180.cir (make_beh, beh): {'tcon': 0.0001}; om_shunt_pht_beh_30485_334.cir (pht_beh, beh): {'tcon': 0.0001}; om_shunt_fail_ti_30485_451.cir (fail_ti, ti): gmin=1e-10 {}

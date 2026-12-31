@@ -1,0 +1,96 @@
+
+=== beh: power-up, no programme. Peak at the connector while muted (mV), then the step at un-mute ===
+case                       map         diff       CM      leg  I pin mA | un-mute at  step diff / CM (mV)  coupler V at un-mute
+both rails together        none       5.012    1.308    3.813      0.00 |
+both rails together        series     0.000    0.000    0.000      0.00 |  2.951 s     0.032 /   0.000       +1.53 / -1.53 mV
+both rails together        shunt      0.010    0.002    0.007      0.07 |  2.951 s     0.026 /   0.000       +1.56 / -1.56 mV
+-V 10 ms late              none     163.216     1134     1139      0.25 |
+-V 10 ms late              series     0.000    0.000    0.000      0.15 |  2.961 s     0.024 /   0.000       +1.55 / -1.55 mV
+-V 10 ms late              shunt      0.046    0.089    0.112      0.95 |  2.961 s     0.013 /   0.000       +1.65 / -1.65 mV
+-V 30 ms late              none     478.685     1900     1915      0.41 |
+-V 30 ms late              series     0.000    0.000    0.000      0.26 |  2.981 s     0.017 /   0.000       +1.61 / -1.61 mV
+-V 30 ms late              shunt      0.046    0.089    0.112      0.95 |  2.981 s     0.017 /   0.000       +1.82 / -1.82 mV
+-V 100 ms late             none     605.983     2889     2951      0.64 |
+-V 100 ms late             series     0.000    0.000    0.000      0.46 |  3.051 s     0.590 /   0.002       +3.58 / -3.58 mV
+-V 100 ms late             shunt      0.047    0.089    0.112      0.95 |  3.051 s     0.227 /   0.001       +3.31 / -3.31 mV
+-V 300 ms late             none     605.983     3013     3112      0.68 |
+-V 300 ms late             series     0.000    0.000    0.000      0.54 |  3.251 s     2.307 /   0.009       +9.27 / -9.27 mV
+-V 300 ms late             shunt      0.120    0.089    0.112      0.95 |  3.251 s     0.825 /   0.003       +7.50 / -7.50 mV
++V 100 ms late             none     608.456     2885     2947      0.64 |
++V 100 ms late             series     0.000    0.000    0.000      0.46 |  3.044 s     0.657 /   0.002       -0.55 / +0.55 mV
++V 100 ms late             shunt      0.046    0.089    0.112      0.95 |  3.044 s     0.276 /   0.001       -0.21 / +0.21 mV
++V 300 ms late             none     608.456     3017     3112      0.68 |
++V 300 ms late             series     0.000    0.000    0.000      0.54 |  3.244 s     2.390 /   0.009       -6.28 / +6.28 mV
++V 300 ms late             shunt      0.119    0.089    0.112      0.95 |  3.244 s     0.879 /   0.003       -4.43 / +4.43 mV
+
+=== beh: power-down and faults at 4.000 s, relays closed before. Peak at the connector from 3.99 s (mV) ===
+case                                               map         diff       CM      leg  I pin mA  first |leg| > 10 mV after  coupler V at the end
+mains-off, +V falls 30 ms first (0.25 V/ms)        none        1553     2880     3568      0.76    58.4 ms                 -0.00 / -0.00 V
+mains-off, +V falls 30 ms first (0.25 V/ms)        series     0.036    0.000    0.018      0.45       never                 -0.02 / -0.02 V
+mains-off, +V falls 30 ms first (0.25 V/ms)        shunt      0.131    0.239    0.302      2.52       never                 +0.00 / -0.00 V
+mains-off, -V falls 30 ms first                    none        1555     2880     3569      0.76    58.4 ms                 +0.00 / +0.00 V
+mains-off, -V falls 30 ms first                    series     0.036    0.000    0.018      0.45       never                 +0.02 / +0.02 V
+mains-off, -V falls 30 ms first                    shunt      0.128    0.239    0.302      2.52       never                 -0.00 / +0.00 V
+mains-off, both together, +V 0.288 / -V 0.243 V/ms none     720.808     1130     1487      0.32    50.8 ms                 -0.00 / -0.00 V
+mains-off, both together, +V 0.288 / -V 0.243 V/ms series     0.036    0.000    0.018      0.18       never                 -0.00 / -0.00 V
+mains-off, both together, +V 0.288 / -V 0.243 V/ms shunt      0.148    0.273    0.343      2.89       never                 +0.00 / -0.00 V
+-V crowbar (1 ms), +V stays                        none        1801     3198     4050      0.87     1.5 ms                 +2.31 / +2.44 V
+-V crowbar (1 ms), +V stays                        series      1800     3198     4050      0.87     1.5 ms                 +2.12 / +2.39 V
+-V crowbar (1 ms), +V stays                        shunt       1803     3198     4050     27.78     1.5 ms                 +2.50 / +2.50 V
++V crowbar (1 ms), -V stays                        none        1799     3200     4050      0.87     1.5 ms                 -2.31 / -2.44 V
++V crowbar (1 ms), -V stays                        series      1801     3200     4050      0.87     1.5 ms                 -2.12 / -2.39 V
++V crowbar (1 ms), -V stays                        shunt       1798     3200     4050     27.81     1.5 ms                 -2.50 / -2.50 V
+-V lost in 68 ms, +V stays                         none        1555     2880     3569      0.76    58.4 ms                 +2.31 / +2.44 V
+-V lost in 68 ms, +V stays                         series     0.036    0.000    0.018      0.45       never                 +2.09 / +2.39 V
+-V lost in 68 ms, +V stays                         shunt      0.128    0.239    0.302      2.52       never                 +2.50 / +2.50 V
+20 ms dip to +/-12 V                               none       0.038    0.000    0.019      0.00       never                 +0.00 / -0.00 V
+20 ms dip to +/-12 V                               series     0.036    0.000    0.018      0.00       never                 +0.00 / -0.00 V
+20 ms dip to +/-12 V                               shunt      0.036    0.000    0.018      0.00       never                 +0.00 / -0.00 V
+
+=== ti: power-up, no programme. Peak at the connector while muted (mV), then the step at un-mute ===
+case                       map         diff       CM      leg  I pin mA | un-mute at  step diff / CM (mV)  coupler V at un-mute
+both rails together        none       3.256    4.005    5.633      0.00 |
+both rails together        series     0.000    0.000    0.000      0.00 |  2.951 s     3.355 /   4.034       -30.51 / +32.17 mV
+both rails together        shunt      0.003    0.001    0.003      0.03 |  2.951 s     1.528 /   2.219       -25.01 / +26.61 mV
+-V 10 ms late              none     153.697  997.958     1006      0.22 |
+-V 10 ms late              series     0.000    0.000    0.000      0.13 |  2.961 s     3.282 /   4.034       -30.27 / +31.93 mV
+-V 10 ms late              shunt      0.050    0.081    0.099      0.92 |  2.961 s     1.495 /   2.219       -24.76 / +26.36 mV
+-V 30 ms late              none     502.550     1759     1787      0.39 |
+-V 30 ms late              series     0.000    0.000    0.000      0.24 |  2.981 s     3.081 /   4.033       -29.60 / +31.27 mV
+-V 30 ms late              shunt      0.062    0.089    0.111      0.98 |  2.981 s     1.415 /   2.219       -24.16 / +25.76 mV
+-V 100 ms late             none     583.413     2702     2766      0.60 |
+-V 100 ms late             series     0.000    0.000    0.000      0.44 |  3.051 s     2.548 /   3.967       -28.01 / +29.68 mV
+-V 100 ms late             shunt      0.060    0.089    0.111      0.98 |  3.051 s     1.257 /   2.218       -22.97 / +24.57 mV
+-V 300 ms late             none     583.413     2847     2917      0.63 |
+-V 300 ms late             series     0.000    0.000    0.000      0.50 |  3.251 s     1.320 /   3.501       -23.92 / +25.58 mV
+-V 300 ms late             shunt      0.086    0.089    0.111      0.97 |  3.251 s     0.849 /   2.217       -19.91 / +21.51 mV
++V 100 ms late             none     583.014     2696     2761      0.60 |
++V 100 ms late             series     0.000    0.000    0.000      0.44 |  3.044 s     4.198 /   4.037       -33.30 / +34.96 mV
++V 100 ms late             shunt      0.060    0.089    0.111      0.98 |  3.044 s     1.825 /   2.220       -27.25 / +28.85 mV
++V 300 ms late             none     583.014     2838     2911      0.63 |
++V 300 ms late             series     0.000    0.000    0.000      0.50 |  3.244 s     5.605 /   4.041       -37.93 / +39.60 mV
++V 300 ms late             shunt      0.088    0.089    0.111      0.97 |  3.244 s     2.281 /   2.222       -30.68 / +32.28 mV
+
+=== ti: power-down and faults at 4.000 s, relays closed before. Peak at the connector from 3.99 s (mV) ===
+case                                               map         diff       CM      leg  I pin mA  first |leg| > 10 mV after  coupler V at the end
+mains-off, +V falls 30 ms first (0.25 V/ms)        none        1462     2574     3224      0.69    58.7 ms                 +0.00 / +0.00 V
+mains-off, +V falls 30 ms first (0.25 V/ms)        series     1.900    2.221    3.171      0.40       never                 -0.01 / -0.02 V
+mains-off, +V falls 30 ms first (0.25 V/ms)        shunt      1.772    2.220    3.106      2.69       never                 -0.00 / -0.00 V
+mains-off, -V falls 30 ms first                    none        1428     2603     3237      0.69    58.7 ms                 +0.00 / +0.00 V
+mains-off, -V falls 30 ms first                    series     1.900    2.221    3.171      0.40       never                 +0.02 / +0.03 V
+mains-off, -V falls 30 ms first                    shunt      1.771    2.220    3.106      2.70       never                 -0.00 / -0.00 V
+mains-off, both together, +V 0.288 / -V 0.243 V/ms none     749.365     1143     1499      0.32    51.0 ms                 +0.00 / +0.00 V
+mains-off, both together, +V 0.288 / -V 0.243 V/ms series     1.900    2.221    3.171      0.18       never                 +0.00 / +0.00 V
+mains-off, both together, +V 0.288 / -V 0.243 V/ms shunt      1.771    2.220    3.106      3.00       never                 -0.00 / -0.00 V
+-V crowbar (1 ms), +V stays                        none        1620     2883     3648      0.78     1.5 ms                 +2.03 / +2.17 V
+-V crowbar (1 ms), +V stays                        series      1619     2883     3648      0.78     1.5 ms                 +1.87 / +2.14 V
+-V crowbar (1 ms), +V stays                        shunt       1619     2883     3648     34.07     1.5 ms                 +2.19 / +2.22 V
++V crowbar (1 ms), -V stays                        none        1648     2844     3623      0.77     1.5 ms                 -2.03 / -2.16 V
++V crowbar (1 ms), -V stays                        series      1648     2844     3623      0.77     1.5 ms                 -1.87 / -2.12 V
++V crowbar (1 ms), -V stays                        shunt       1648     2844     3623     20.80     1.5 ms                 -2.19 / -2.21 V
+-V lost in 68 ms, +V stays                         none        1429     2603     3237      0.69    58.7 ms                 +2.03 / +2.17 V
+-V lost in 68 ms, +V stays                         series     1.900    2.221    3.171      0.40       never                 +1.85 / +2.14 V
+-V lost in 68 ms, +V stays                         shunt      1.771    2.220    3.106      2.70       never                 +2.19 / +2.22 V
+20 ms dip to +/-12 V                               none       1.859    2.221    3.150      0.00       never                 -0.03 / +0.03 V
+20 ms dip to +/-12 V                               series     1.900    2.221    3.171      0.00       never                 -0.03 / +0.03 V
+20 ms dip to +/-12 V                               shunt      1.770    2.220    3.105      0.03       never                 -0.03 / +0.03 V

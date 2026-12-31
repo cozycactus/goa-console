@@ -1,0 +1,337 @@
+om_opt4hw.py (round 3, item opt4hw), ngspice ** ngspice-46 : Circuit level simulation program - every run checked: no abort / timestep / singular-matrix message, time vector to tstop, no interp / linearize
+
+=== (0) PARTS (datasheet numbers used here; "on disk" = read in this item from the copies fetched in this session)
+    AQW212S: Panasonic ASCTB141E 201209-T p.1-3 (on disk); 2 Form A, SOP8 4.4 x 9.37 x 2.1 mm, P2.54; IFon typ/max 0.9 / 3.0 mA, IFoff min/typ 0.4 / 0.8 mA; IF recommended 5 mA, abs max 50 mA; VF 1.14 V at 5 mA, 1.25 / 1.5 V at 50 mA; Ron 0.83 / 2.5 ohm; on 0.65 / 2 ms, off 0.08 / 0.2 ms; Coff ~85 pF at 0 V (fig. 12); fig. 5: IFon typ 0.6 (-40 C) / 0.75 (0 C) / 0.9 (25 C) / 1.3 (40 C) / 1.85 (60 C) / 3.2 mA (85 C); fig. 6: IFoff typ 0.55 (0 C) / 0.75 (25 C) / 3.0 mA (85 C)
+    TLP4176A: Toshiba TLP4176A Rev.3.0.A 2026-04-07 p.1-7 (on disk); 1 Form B, 2.54SOP4 (11-5H1S): body 3.9 x 4.4, 7.0 over leads, h 2.1; IFon typ/max 1.0 / 3.0 mA, IFoff min/typ 0.1 / None mA; IF recommended 5-25 mA, abs max 50 mA, -0.5 mA/C above 25 C (20 mA at 85 C); VF 1.0 / 1.15 / 1.3 V at 10 mA; Ron 1 / 2.5 ohm; on closes 0.3 / 1 ms, off opens 0.7 / 3 ms; Coff 100 pF typ; fig. 12.6: IFC typ 0.57 (-40) / 0.85 (0) / 1.0 (25) / 1.35 (60) / 1.6 (85) / 2.0 mA (105 C); fig. 12.7: tON 0.45 / 0.33 / 0.2 ms, tOFF 0.62 / 0.7 / 0.95 ms at 0 / 25 / 80 C
+    AQV252G3S: Panasonic ASCTB388E (phones2 / om_ctrl readings; not re-read here); 1 Form A, SOP6 6.3 x 4.4, P2.54; IFon typ/max 0.5 / 3.0 mA, IFoff min/typ 0.2 / 0.4 mA; IF recommended 5-30 mA, abs max 50 mA; VF 1.14 V at 5 mA, 1.32 / 1.5 V at 50 mA; Ron 0.033 / 0.06 ohm; on 1.8 / 5 ms, off 0.15 / 0.5 ms; Coff ~510 pF at 0 V; -
+    AQY212G3HS: Panasonic ASCTB133E 202602 p.1-5 (on disk); 1 Form A, SOP4 4.4 x 4.3 x 2.1, 6.8 over leads, P2.54; IFon typ/max 1.0 / 3.0 mA, IFoff min/typ 0.2 / 0.9 mA; IF recommended 5 mA (test), abs max 50 mA; VF 1.14 V at 5 mA, 1.32 / 1.5 V at 50 mA; Ron 0.08 / 0.15 ohm; on 2.2 / 7.5 ms, off 0.12 / 0.5 ms; Coff ~150-230 pF (fig. 12, phones2 checker); Topr -40..105 C
+
+=== (a1) LED STRINGS, hand calculation (VF per LED from AQW21xS fig. 7 at ~5-20 mA: 1.18 / 1.15 / 1.09 / 1.07 V at
+    0 / 25 / 70 / 85 C typ; corners +/-0.15 V = ESTIMATE for Panasonic, TLP4176A datasheet 1.0 / 1.3 V at 10 mA; series
+    diode 1N4148 card; Q1 VCE(sat) + QG VDS 0.06 V (typ) / 0.15 V (max corner), the SPICE range of (a2)). mA; P in mW.
+    strings: S_main = main L + main R (4 LEDs, 1K0), S_cr = C/R L + C/R R (4 LEDs, 1K0), S_mono (2 LEDs, 1K3), S_ph (phones, 2 LEDs + diode, 1K8)
+    +VBUS  T C  VF   | S_main  S_cr  S_mono  S_ph | P(1K0) P(1K3) P(1K8) P(1K8, detector shunt on) | coil (as built)
+     13.6    0 max  |   8.13   8.13   8.30   5.58 |     66     90     56    103 |  7.71
+     13.6    0 typ  |   8.82   8.82   8.60   5.80 |     78     96     61    103 |  7.71
+     13.6   25 max  |   8.25   8.25   8.35   5.64 |     68     91     57    103 |  7.18
+     13.6   25 typ  |   8.94   8.94   8.65   5.86 |     80     97     62    103 |  7.18
+     13.6   70 max  |   8.49   8.49   8.44   5.76 |     72     93     60    103 |  6.39
+     13.6   70 typ  |   9.18   9.18   8.74   5.97 |     84     99     64    103 |  6.39
+     13.6   85 max  |   8.57   8.57   8.47   5.79 |     73     93     60    103 |  6.17
+     13.6   85 typ  |   9.26   9.26   8.77   6.01 |     86    100     65    103 |  6.17
+     17.0    0 typ  |  12.22  12.22  11.22   7.69 |    149    164    106    161 |  9.65
+     17.0   25 typ  |  12.34  12.34  11.26   7.74 |    152    165    108    161 |  8.99
+     17.0   70 typ  |  12.58  12.58  11.35   7.86 |    158    168    111    161 |  8.00
+     17.0   85 typ  |  12.66  12.66  11.38   7.90 |    160    168    112    161 |  7.72
+     19.1    0 typ  |  14.32  14.32  12.83   8.86 |    205    214    141    203 | 10.84
+     19.1    0 min  |  14.92  14.92  13.06   9.02 |    223    222    147    203 | 10.84
+     19.1   25 typ  |  14.44  14.44  12.88   8.91 |    209    216    143    203 | 10.10
+     19.1   25 min  |  15.04  15.04  13.11   9.08 |    226    223    148    203 | 10.10
+     19.1   70 typ  |  14.68  14.68  12.97   9.03 |    216    219    147    203 |  8.99
+     19.1   70 min  |  15.28  15.28  13.20   9.19 |    233    227    152    203 |  8.99
+     19.1   85 typ  |  14.76  14.76  13.00   9.07 |    218    220    148    203 |  8.67
+     19.1   85 min  |  15.36  15.36  13.23   9.23 |    236    228    153    203 |  8.67
+     19.7    0 typ  |  14.92  14.92  13.29   9.19 |    223    230    152    216 | 11.18
+     19.7    0 min  |  15.52  15.52  13.52   9.36 |    241    238    158    216 | 11.18
+     19.7   25 typ  |  15.04  15.04  13.34   9.24 |    226    231    154    216 | 10.42
+     19.7   25 min  |  15.64  15.64  13.57   9.41 |    245    239    159    216 | 10.42
+     19.7   70 typ  |  15.28  15.28  13.43   9.36 |    233    235    158    216 |  9.27
+     19.7   70 min  |  15.88  15.88  13.66   9.53 |    252    243    163    216 |  9.27
+     19.7   85 typ  |  15.36  15.36  13.46   9.40 |    236    236    159    216 |  8.95
+     19.7   85 min  |  15.96  15.96  13.69   9.57 |    255    244    165    216 |  8.95
+    worst string resistor 255 mW (19.7 V, 85 C, VF min); R_ph with the detector shunt on 216 mW at 19.7 V.
+    ratings at 85 C: ERJ-P06 (0805, 0.5 W at 70 C) 412 mW; Yageo RT0805 (0805 thin film, today's 560R / 680R lines) 103 mW; 1206 RT1206 0.25 W -> 206 mW.
+    minimum string current at the RAIL_OK threshold (13.6 V, VF max): 0 C: main 8.13 / mono 8.30 / ph 5.58 mA, 25 C: main 8.25 / mono 8.35 / ph 5.64 mA, 70 C: main 8.49 / mono 8.44 / ph 5.76 mA, 85 C: main 8.57 / mono 8.47 / ph 5.79 mA
+    maximum string current at the 19.7 V fault peak (VF min): 0 C: main 15.52 / mono 13.52 / ph 9.36 mA, 25 C: main 15.64 / mono 13.57 / ph 9.41 mA, 70 C: main 15.88 / mono 13.66 / ph 9.53 mA, 85 C: main 15.96 / mono 13.69 / ph 9.57 mA
+
+=== (a2) Q1 / QG / STRINGS AT TRANSISTOR LEVEL: om_ctrl.control() (base network as built: R58 / R59 / R240 4K7,
+    D10 + R60, D11) with QG (BSS138, gate 1M / 470K from RAIL_OK) in Q1's emitter; steady play state (MUTE_T 60 s
+    state, relays energised), stiff bus. Q1 "typ" = sim/mute.cir's MMBT3904 card (hFE at 50 mA / 1 V = 130); "min" = BF x 0.318
+    -> hFE 60.0 at 50 mA (datasheet min 60) and 43.8 at 100 mA (datasheet min 30; typ card 100); "min" rows also take QG at VGS(th) 1.5 V /
+    RDS(on) 6 ohm at 4.5 V (KP 0.056) and, at 13.6 V, the LEDs at VF max. Currents mA, voltages V.
+    var  +VBUS  T  corner | Q1 IC   IB   forced beta  VCE    QG VDS | strings on RLY_DRV (mA) | on Q2 (A strings; c2/c3) mA, Q2 VDS
+    c1    13.6   0 typ  |  31.36 1.159   27.1  0.1362  0.0375 | S_ph=5.73 S_main=8.58 S_cr=8.58 S_mono=8.46 | 
+    c1    13.6   0 min  |  29.49 1.119   26.4  0.1410  0.1661 | S_ph=5.51 S_main=7.91 S_cr=7.91 S_mono=8.15 | 
+    c1    13.6  25 typ  |  31.67 1.169   27.1  0.1420  0.0411 | S_ph=5.79 S_main=8.69 S_cr=8.69 S_mono=8.50 | 
+    c1    13.6  25 min  |  29.63 1.124   26.4  0.1458  0.1854 | S_ph=5.54 S_main=7.96 S_cr=7.96 S_mono=8.16 | 
+    c1    13.6  85 typ  |  32.44 1.193   27.2  0.1554  0.0502 | S_ph=5.92 S_main=8.96 S_cr=8.96 S_mono=8.60 | 
+    c1    13.6  85 min  |  29.98 1.136   26.4  0.1571  0.2331 | S_ph=5.62 S_main=8.08 S_cr=8.08 S_mono=8.19 | 
+    c1    17.0   0 typ  |  42.41 1.514   28.0  0.1513  0.0445 | S_ph=7.58 S_main=11.89 S_cr=11.89 S_mono=11.04 | 
+    c1    17.0   0 min  |  41.87 1.466   28.6  0.1620  0.1966 | S_ph=7.50 S_main=11.73 S_cr=11.73 S_mono=10.92 | 
+    c1    17.0  25 typ  |  42.71 1.523   28.0  0.1573  0.0487 | S_ph=7.64 S_main=11.99 S_cr=11.99 S_mono=11.08 | 
+    c1    17.0  25 min  |  42.11 1.469   28.7  0.1669  0.2208 | S_ph=7.54 S_main=11.82 S_cr=11.82 S_mono=10.94 | 
+    c1    17.0  85 typ  |  43.44 1.546   28.1  0.1712  0.0593 | S_ph=7.76 S_main=12.25 S_cr=12.25 S_mono=11.17 | 
+    c1    17.0  85 min  |  42.69 1.476   28.9  0.1791  0.2819 | S_ph=7.64 S_main=12.03 S_cr=12.03 S_mono=11.00 | 
+    c1    19.7   0 typ  |  51.22 1.797   28.5  0.1629  0.0470 | S_ph=9.06 S_main=14.53 S_cr=14.53 S_mono=13.09 | 
+    c1    19.7   0 min  |  50.69 1.750   29.0  0.1753  0.1961 | S_ph=8.97 S_main=14.38 S_cr=14.38 S_mono=12.97 | 
+    c1    19.7  25 typ  |  51.51 1.806   28.5  0.1691  0.0513 | S_ph=9.11 S_main=14.64 S_cr=14.64 S_mono=13.13 | 
+    c1    19.7  25 min  |  50.92 1.753   29.1  0.1800  0.2202 | S_ph=9.01 S_main=14.46 S_cr=14.46 S_mono=12.99 | 
+    c1    19.7  85 typ  |  52.23 1.829   28.6  0.1832  0.0619 | S_ph=9.24 S_main=14.89 S_cr=14.89 S_mono=13.22 | 
+    c1    19.7  85 min  |  51.48 1.759   29.3  0.1920  0.2812 | S_ph=9.11 S_main=14.66 S_cr=14.66 S_mono=13.05 | 
+    c2    13.6   0 typ  |  46.63 1.150   40.6  0.1686  0.0552 | S_ph=5.71 | S_main=8.73 S_cr=8.73 S_mono=8.58 | Q2 26.0 mA, VDS 0.023
+    c2    13.6   0 min  |  45.66 1.086   42.1  0.1949  0.2571 | S_ph=5.43 | S_main=8.12 S_cr=8.12 S_mono=8.32 | Q2 24.6 mA, VDS 0.091
+    c2    13.6  25 typ  |  44.08 1.160   38.0  0.1690  0.0568 | S_ph=5.76 | S_main=8.84 S_cr=8.84 S_mono=8.62 | Q2 26.3 mA, VDS 0.025
+    c2    13.6  25 min  |  43.13 1.093   39.5  0.1863  0.2698 | S_ph=5.47 | S_main=8.18 S_cr=8.18 S_mono=8.34 | Q2 24.7 mA, VDS 0.102
+    c2    13.6  85 typ  |  39.20 1.187   33.0  0.1712  0.0604 | S_ph=5.91 | S_main=9.13 S_cr=9.13 S_mono=8.74 | Q2 27.0 mA, VDS 0.031
+    c2    13.6  85 min  |  38.25 1.112   34.4  0.1810  0.2976 | S_ph=5.57 | S_main=8.33 S_cr=8.33 S_mono=8.39 | Q2 25.1 mA, VDS 0.131
+    c2    17.0   0 typ  |  58.83 1.505   39.1  0.1828  0.0612 | S_ph=7.56 | S_main=12.05 S_cr=12.05 S_mono=11.17 | Q2 35.3 mA, VDS 0.031
+    c2    17.0   0 min  |  57.96 1.438   40.3  0.2135  0.2718 | S_ph=7.43 | S_main=11.95 S_cr=11.95 S_mono=11.09 | Q2 35.0 mA, VDS 0.130
+    c2    17.0  25 typ  |  55.61 1.516   36.7  0.1826  0.0630 | S_ph=7.61 | S_main=12.16 S_cr=12.16 S_mono=11.21 | Q2 35.5 mA, VDS 0.034
+    c2    17.0  25 min  |  54.78 1.445   37.9  0.2018  0.2871 | S_ph=7.48 | S_main=12.05 S_cr=12.05 S_mono=11.13 | Q2 35.2 mA, VDS 0.146
+    c2    17.0  85 typ  |  49.46 1.542   32.1  0.1838  0.0673 | S_ph=7.75 | S_main=12.44 S_cr=12.44 S_mono=11.32 | Q2 36.2 mA, VDS 0.041
+    c2    17.0  85 min  |  48.66 1.461   33.3  0.1944  0.3214 | S_ph=7.61 | S_main=12.30 S_cr=12.30 S_mono=11.20 | Q2 35.8 mA, VDS 0.188
+    c2    19.7   0 typ  |  68.53 1.789   38.3  0.1943  0.0624 | S_ph=9.03 | S_main=14.70 S_cr=14.70 S_mono=13.23 | Q2 42.6 mA, VDS 0.038
+    c2    19.7   0 min  |  67.68 1.726   39.2  0.2295  0.2612 | S_ph=8.91 | S_main=14.59 S_cr=14.59 S_mono=13.13 | Q2 42.3 mA, VDS 0.158
+    c2    19.7  25 typ  |  64.79 1.799   36.0  0.1936  0.0641 | S_ph=9.09 | S_main=14.81 S_cr=14.81 S_mono=13.27 | Q2 42.9 mA, VDS 0.041
+    c2    19.7  25 min  |  63.99 1.732   36.9  0.2144  0.2762 | S_ph=8.96 | S_main=14.68 S_cr=14.68 S_mono=13.16 | Q2 42.5 mA, VDS 0.177
+    c2    19.7  85 typ  |  57.63 1.825   31.6  0.1938  0.0681 | S_ph=9.23 | S_main=15.08 S_cr=15.08 S_mono=13.37 | Q2 43.5 mA, VDS 0.050
+    c2    19.7  85 min  |  56.86 1.749   32.5  0.2050  0.3104 | S_ph=9.09 | S_main=14.90 S_cr=14.90 S_mono=13.23 | Q2 43.0 mA, VDS 0.226
+    c3    13.6   0 typ  |  34.29 1.157   29.6  0.1426  0.0409 | S_ph=5.73 S_mainB=8.61 S_crB=8.61 S_monoB=8.48 | S_main=8.73 S_cr=8.73 S_mono=8.58 | Q2 26.0 mA, VDS 0.023
+    c3    13.6   0 min  |  32.35 1.113   29.1  0.1492  0.1820 | S_ph=5.50 S_mainB=7.94 S_crB=7.94 S_monoB=8.15 | S_main=8.12 S_cr=8.12 S_mono=8.32 | Q2 24.6 mA, VDS 0.091
+    c3    13.6  25 typ  |  34.61 1.167   29.7  0.1486  0.0448 | S_ph=5.78 S_mainB=8.73 S_crB=8.73 S_monoB=8.52 | S_main=8.84 S_cr=8.84 S_mono=8.62 | Q2 26.3 mA, VDS 0.025
+    c3    13.6  25 min  |  32.49 1.117   29.1  0.1539  0.2031 | S_ph=5.53 S_mainB=7.99 S_crB=7.99 S_monoB=8.17 | S_main=8.18 S_cr=8.18 S_mono=8.34 | Q2 24.7 mA, VDS 0.102
+    c3    13.6  85 typ  |  35.42 1.190   29.8  0.1625  0.0547 | S_ph=5.91 S_mainB=9.02 S_crB=9.02 S_monoB=8.62 | S_main=9.13 S_cr=9.13 S_mono=8.74 | Q2 27.0 mA, VDS 0.031
+    c3    13.6  85 min  |  32.86 1.128   29.1  0.1654  0.2554 | S_ph=5.61 S_mainB=8.13 S_crB=8.13 S_monoB=8.19 | S_main=8.33 S_cr=8.33 S_mono=8.39 | Q2 25.1 mA, VDS 0.131
+    c3    17.0   0 typ  |  46.01 1.512   30.4  0.1583  0.0482 | S_ph=7.58 S_mainB=11.91 S_crB=11.91 S_monoB=11.05 | S_main=12.05 S_cr=12.05 S_mono=11.17 | Q2 35.3 mA, VDS 0.031
+    c3    17.0   0 min  |  45.39 1.460   31.1  0.1715  0.2129 | S_ph=7.48 S_mainB=11.73 S_crB=11.73 S_monoB=10.91 | S_main=11.95 S_cr=11.95 S_mono=11.09 | Q2 35.0 mA, VDS 0.130
+    c3    17.0  25 typ  |  46.33 1.521   30.5  0.1646  0.0527 | S_ph=7.63 S_mainB=12.02 S_crB=12.02 S_monoB=11.09 | S_main=12.16 S_cr=12.16 S_mono=11.21 | Q2 35.5 mA, VDS 0.034
+    c3    17.0  25 min  |  45.64 1.462   31.2  0.1761  0.2391 | S_ph=7.52 S_mainB=11.83 S_crB=11.83 S_monoB=10.94 | S_main=12.05 S_cr=12.05 S_mono=11.13 | Q2 35.2 mA, VDS 0.146
+    c3    17.0  85 typ  |  47.10 1.543   30.5  0.1789  0.0641 | S_ph=7.76 S_mainB=12.29 S_crB=12.29 S_monoB=11.19 | S_main=12.44 S_cr=12.44 S_mono=11.32 | Q2 36.2 mA, VDS 0.041
+    c3    17.0  85 min  |  46.23 1.467   31.5  0.1882  0.3053 | S_ph=7.62 S_mainB=12.05 S_crB=12.05 S_monoB=11.00 | S_main=12.30 S_cr=12.30 S_mono=11.20 | Q2 35.8 mA, VDS 0.188
+    c3    19.7   0 typ  |  55.37 1.795   30.8  0.1705  0.0507 | S_ph=9.05 S_mainB=14.54 S_crB=14.54 S_monoB=13.09 | S_main=14.70 S_cr=14.70 S_mono=13.23 | Q2 42.6 mA, VDS 0.038
+    c3    19.7   0 min  |  54.75 1.744   31.4  0.1858  0.2116 | S_ph=8.96 S_mainB=14.37 S_crB=14.37 S_monoB=12.96 | S_main=14.59 S_cr=14.59 S_mono=13.13 | Q2 42.3 mA, VDS 0.158
+    c3    19.7  25 typ  |  55.67 1.804   30.9  0.1768  0.0553 | S_ph=9.10 S_mainB=14.65 S_crB=14.65 S_monoB=13.13 | S_main=14.81 S_cr=14.81 S_mono=13.27 | Q2 42.9 mA, VDS 0.041
+    c3    19.7  25 min  |  54.99 1.746   31.5  0.1900  0.2376 | S_ph=9.00 S_mainB=14.45 S_crB=14.45 S_monoB=12.98 | S_main=14.68 S_cr=14.68 S_mono=13.16 | Q2 42.5 mA, VDS 0.177
+    c3    19.7  85 typ  |  56.42 1.826   30.9  0.1915  0.0667 | S_ph=9.23 S_mainB=14.91 S_crB=14.91 S_monoB=13.23 | S_main=15.08 S_cr=15.08 S_mono=13.37 | Q2 43.5 mA, VDS 0.050
+    c3    19.7  85 min  |  55.56 1.751   31.7  0.2018  0.3034 | S_ph=9.09 S_mainB=14.67 S_crB=14.67 S_monoB=13.04 | S_main=14.90 S_cr=14.90 S_mono=13.23 | Q2 43.0 mA, VDS 0.226
+
+=== (b) RV9b: -V LOST WITH THE OUTPUTS PLAYING (one LRS stops: om_ctrl's cached lrs_b bus, the -V unit off at
+    5 ms, +VBUS stays ~16.7 V, -VBUS ends at ~+0.3 V; component-level control, end state = mean of the last 20 ms
+    of the 0.3 s window, MUTE_GO and RAIL_OK logically low). Q1 at its SPICE card (IS x1; "IS x3" = a leakier
+    part); LEDs as diodes, so the strings share the leakage by their own exponential I-V. uA per string.
+    "sink 6m" = the LM393B at its minimum sink (om_ctrl CMP isnk 6 mA): a higher V_OL, so RLY_B sits higher (the spec's
+    0.18-0.5 V range is its V_OL corner).
+    var  QG   T  IS  sink | RAIL_OK MUTE_GO RLY_B  -VBUS | Q1 IC uA | strings (uA)
+    c1   no   25 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.000 S_main=0.000 S_cr=0.000 S_mono=0.000
+    c1   no   85 x1 16m  |  0.451  0.540  0.270  0.305 |     0.092 | S_ph=0.092 S_main=0.000 S_cr=0.000 S_mono=0.000
+    c1   no   85 x1 6m   |  0.587  0.854  0.427  0.305 |    14.422 | S_ph=3.413 S_main=0.053 S_cr=0.053 S_mono=10.903
+    c1   no   85 x3 6m   |  0.587  0.854  0.426  0.305 |    43.013 | S_ph=8.464 S_main=0.106 S_cr=0.106 S_mono=34.337
+    c1   yes  25 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.000 S_main=0.000 S_cr=0.000 S_mono=0.000
+    c1   yes  85 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.000 S_main=0.000 S_cr=0.000 S_mono=0.000
+    c1   yes  85 x1 6m   |  0.587  0.854  0.427  0.305 |     0.000 | S_ph=0.000 S_main=0.000 S_cr=0.000 S_mono=0.000
+    c1   yes  85 x3 6m   |  0.587  0.854  0.427  0.305 |     0.000 | S_ph=0.000 S_main=0.000 S_cr=0.000 S_mono=0.000
+    c3   no   25 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.003 S_mainB=0.000 S_crB=0.000 S_monoB=0.002 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.023 V
+    c3   no   85 x1 16m  |  0.451  0.540  0.270  0.305 |     0.092 | S_ph=0.230 S_mainB=0.006 S_crB=0.006 S_monoB=0.114 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c3   no   85 x1 6m   |  0.587  0.854  0.427  0.305 |    14.517 | S_ph=0.261 S_mainB=0.008 S_crB=0.008 S_monoB=0.189 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c3   no   85 x3 6m   |  0.587  0.854  0.426  0.305 |    43.321 | S_ph=0.379 S_mainB=0.013 S_crB=0.013 S_monoB=0.516 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c3   yes  25 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.003 S_mainB=0.000 S_crB=0.000 S_monoB=0.002 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.023 V
+    c3   yes  85 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.230 S_mainB=0.006 S_crB=0.006 S_monoB=0.113 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c3   yes  85 x1 6m   |  0.587  0.854  0.427  0.305 |     0.000 | S_ph=0.230 S_mainB=0.006 S_crB=0.006 S_monoB=0.113 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c3   yes  85 x3 6m   |  0.587  0.854  0.427  0.305 |     0.000 | S_ph=0.230 S_mainB=0.006 S_crB=0.006 S_monoB=0.113 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c2   no   25 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.001 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.023 V
+    c2   no   85 x1 16m  |  0.451  0.540  0.270  0.305 |     0.092 | S_ph=0.096 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c2   no   85 x1 6m   |  0.587  0.854  0.427  0.305 |    14.633 | S_ph=0.103 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c2   yes  25 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.001 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.023 V
+    c2   yes  85 x1 16m  |  0.451  0.540  0.270  0.305 |     0.000 | S_ph=0.096 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    c2   yes  85 x1 6m   |  0.587  0.854  0.427  0.305 |     0.000 | S_ph=0.096 S_main=0.000 S_cr=0.000 S_mono=0.000 | Q2 0.000 uA, G2 0.022 V
+    Datasheet view of the same base voltage (MMBT3904LT1/D Rev. 15 fig. 19, typical VBE(on), extrapolated below 0.1 mA:
+    ESTIMATE; ICEX 50 nA max applies only with the base reverse-biased by 3 V, not here):
+       25 C: IC at VBE 0.18 / 0.40 / 0.45 / 0.50 V = 4.64e-06 / 0.0215 / 0.147 / 1 uA
+       50 C: IC at VBE 0.18 / 0.40 / 0.45 / 0.50 V = 0.000154 / 0.372 / 2.18 / 12.8 uA
+       70 C: IC at VBE 0.18 / 0.40 / 0.45 / 0.50 V = 0.00176 / 2.69 / 14.3 / 75.6 uA
+       85 C: IC at VBE 0.18 / 0.40 / 0.45 / 0.50 V = 0.00911 / 10.3 / 50.8 / 251 uA
+    With QG, its gate sits at 0.32 x RAIL_OK low (<= 0.9 V) = <= 0.29 V; BSS138 off-state current (hand ESTIMATE:
+    IDSS 0.5 uA max 25 C / 5 uA 125 C, log-interpolated, + subthreshold from VGS(th) 0.8 V min, -2.5 mV/C):
+       25 C: 0.50 uA at VGS 0.29 V, 0.50 uA at 0 V
+       70 C: 1.54 uA at VGS 0.29 V, 1.41 uA at 0 V
+       85 C: 2.41 uA at VGS 0.29 V, 1.99 uA at 0 V
+    Thresholds (into ONE string, the worst split): AQW212S A turn-off >= 0.4 mA min (25 C; ASCTB141E p.2, typ rises
+    with T, fig. 6); TLP4176A B return IFT >= 0.1 mA min (25 C only, Rev.3.0.A p.3; IFC typ x1.6 at 85 C, fig. 12.6);
+    AQY412S: not read (ASCTB140E not on disk); AQV252G3S IFoff >= 0.2 mA min; AQY212G3HS IFoff >= 0.2 mA min
+    (ASCTB133E 202602 p.2).
+
+=== (a3) THE DRIVE IN TIME (component-level control as built + QG + this drive; no programme; ms after the event:
+    the dip start / the SCR firing / the -V unit stopping / the J1 opening; "up" = from MUTE_T 10 mV under VREF6 with
+    C_g empty). PhotoMOS states from the simulated LED currents of main L's string (A: AQW212S; B: TLP4176A or
+    AQY412S; phones: AQV252G3S on S_ph) through om_ctrl.PM's state machine, corner typ / max (max: operate 3 mA,
+    turn-off 0.4 mA (0.1 mA TLP4176A), maximum times). "A on" = intervals in which A conducts. Overlap = A conducting
+    while the line shunt (B, or K1's NC in c2) conducts: must be "-". Dips at the 60 s timer state, one rail to
+    +/-12 V (20 us edges); bbm rows with Q2 at VGS(th) 0.8 V (the shortest delay); up rows at 25 C / Vth 1.3 V and
+    85 C / Vth 0.8 V.
+    c1  up         QG T25 Vth1.3: RAIL_OK low -; drive off 0.00-9.15; A on typ 9.32-end / max 9.62-end; phones on typ 10.05-end / max 11.60-end
+    c1  up         QG T85 Vth0.8: RAIL_OK low -; drive off 0.00-6.26; A on typ 6.54-end / max 7.11-end; phones on typ 7.89-end / max 10.76-end
+    c1  crow_n     QG T25 Vth1.3: RAIL_OK low 0.01-end; drive off 0.01-end; A on typ -4.98-0.09 / max -4.98-0.21; phones on typ -4.98-0.16 / max -4.98-0.51
+    c1  crow_n     noQG T25 Vth1.3: RAIL_OK low 0.01-end; drive off 0.01-0.67,8.89-end; A on typ -4.98-0.09,0.89-8.98 / max -4.98-0.21,1.21-9.10; phones on typ -4.98-0.16,1.63-9.05 / max -4.98-0.51,3.24-9.39
+    c1  crow_p     QG T25 Vth1.3: RAIL_OK low 0.01-2.35,58.75-end; drive off 0.01-2.38; A on typ -4.98-0.09 / max -4.98-0.21; phones on typ -4.98-0.16 / max -4.98-0.51
+    c1  lrs_b      QG T25 Vth1.3: RAIL_OK low 12.49-end; drive off 12.50-end; A on typ -4.98-12.59 / max -4.98-12.71; phones on typ -4.98-12.66 / max -4.98-13.01
+    c1  open_p_10  QG T25 Vth1.3: RAIL_OK low 7.29-10.52; drive off 7.29-10.54; A on typ -4.98-7.38,10.76-end / max -4.98-7.50,11.23-end; phones on typ -4.98-7.45,11.77-end / max -4.98-7.80,13.68-end
+    c1  dip_p_0.2  QG T25 Vth0.8: RAIL_OK low 0.01-0.21; drive off 0.01-0.22; A on typ -2.00-0.10,0.37-end / max -2.00-0.21,0.67-end; phones on typ -2.00-0.17,1.10-end / max -2.00-end
+    c1  dip_p_0.5  QG T25 Vth0.8: RAIL_OK low 0.01-0.51; drive off 0.01-0.52; A on typ -2.00-0.10,0.67-end / max -2.00-0.22,0.97-end; phones on typ -2.00-0.17,1.40-end / max -2.00-0.51,2.95-end
+    c1  dip_p_1    QG T25 Vth0.8: RAIL_OK low 0.01-1.01; drive off 0.01-1.02; A on typ -2.00-0.10,1.18-end / max -2.00-0.22,1.48-end; phones on typ -2.00-0.17,1.91-end / max -2.00-0.52,3.46-end
+    c1  dip_p_2    QG T25 Vth0.8: RAIL_OK low 0.01-2.01; drive off 0.01-2.02; A on typ -2.00-0.10,2.17-end / max -2.00-0.22,2.48-end; phones on typ -2.00-0.17,2.90-end / max -2.00-0.52,4.46-end
+    c1  dip_p_3    QG T25 Vth0.8: RAIL_OK low 0.01-3.01; drive off 0.01-3.02; A on typ -2.00-0.10,3.17-end / max -2.00-0.22,3.48-end; phones on typ -2.00-0.17,3.90-end / max -2.00-0.52,5.46-end
+    c1  dip_p_5    QG T25 Vth0.8: RAIL_OK low 0.01-5.01; drive off 0.01-end; A on typ -2.00-0.10 / max -2.00-0.22; phones on typ -2.00-0.17 / max -2.00-0.52
+    c1  dip_p_10   QG T25 Vth0.8: RAIL_OK low 0.01-10.01; drive off 0.01-end; A on typ -2.00-0.10 / max -2.00-0.22; phones on typ -2.00-0.17 / max -2.00-0.52
+    c1  dip_n_0.5  QG T25 Vth0.8: RAIL_OK low 0.01-0.51; drive off 0.01-0.52; A on typ -2.00-0.10,0.67-end / max -2.00-0.22,0.97-end; phones on typ -2.00-0.17,1.40-end / max -2.00-0.51,2.96-end
+    c1  dip_n_2    QG T25 Vth0.8: RAIL_OK low 0.01-2.01; drive off 0.01-2.02; A on typ -2.00-0.10,2.17-end / max -2.00-0.22,2.47-end; phones on typ -2.00-0.17,2.90-end / max -2.00-0.52,4.45-end
+    c1  dip_n_4    QG T25 Vth0.8: RAIL_OK low 0.01-4.01; drive off 0.01-4.02; A on typ -2.00-0.10,4.17-end / max -2.00-0.22,4.47-end; phones on typ -2.00-0.17,4.90-end / max -2.00-0.52,6.45-end
+    c1  dip_n_10   QG T25 Vth0.8: RAIL_OK low 0.01-10.01; drive off 0.01-end; A on typ -2.00-0.10 / max -2.00-0.22; phones on typ -2.00-0.17 / max -2.00-0.52
+    c2  up         QG T25 Vth1.3: RAIL_OK low -; drive off 0.00-9.10; A on typ 38.91-end / max 40.68-end; phones on typ 9.98-end / max 11.54-end; K1 NC closed 0.00-10.07; overlap typ - / max -
+    c2  up         QG T85 Vth0.8: RAIL_OK low -; drive off 0.00-6.20; A on typ 23.94-end / max 25.95-end; phones on typ 7.82-end / max 10.70-end; K1 NC closed 0.00-7.23; overlap typ - / max -
+    c2  crow_n     QG T25 Vth1.3: RAIL_OK low 0.01-end; drive off 0.01-end; A on typ -4.98-0.10 / max -4.98-0.22; phones on typ -4.98-0.16 / max -4.98-0.51; K1 NC closed 2.30-end; overlap typ - / max -
+    c2  crow_n     noQG T25 Vth1.3: RAIL_OK low 0.01-end; drive off 0.01-0.70,8.89-end; A on typ -4.98-0.10 / max -4.98-0.22; phones on typ -4.98-0.16,1.63-9.05 / max -4.98-0.51,3.23-9.39; K1 NC closed 11.19-end; overlap typ - / max -
+    c2  crow_p     QG T25 Vth1.3: RAIL_OK low 0.01-2.34,58.80-end; drive off 0.01-2.37,2.46-10.07; A on typ -4.98-0.11 / max -4.98-0.23; phones on typ -4.98-0.16 / max -4.98-0.51; K1 NC closed 2.30-end; overlap typ - / max -
+    c2  lrs_b      QG T25 Vth1.3: RAIL_OK low 12.49-end; drive off 12.50-end; A on typ -4.98-12.60 / max -4.98-12.72; phones on typ -4.98-12.66 / max -4.98-13.01; K1 NC closed 14.79-end; overlap typ - / max -
+    c2  open_p_10  QG T25 Vth1.3: RAIL_OK low 7.29-10.52; drive off 7.29-10.54; A on typ -4.98-7.39,40.39-end / max -4.98-7.51,42.17-end; phones on typ -4.98-7.45,11.77-end / max -4.98-7.80,13.69-end; K1 NC closed 9.44-11.76; overlap typ - / max -
+    c2  dip_p_0.2  QG T25 Vth0.8: RAIL_OK low 0.01-0.21; drive off 0.01-0.22; A on typ -2.00-0.12,19.52-end / max -2.00-0.23,21.14-end; phones on typ -2.00-0.17,1.10-end / max -2.00-end; K1 NC closed -; overlap typ - / max -
+    c2  dip_p_0.5  QG T25 Vth0.8: RAIL_OK low 0.01-0.51; drive off 0.01-0.52; A on typ -2.00-0.12,19.82-end / max -2.00-0.24,21.45-end; phones on typ -2.00-0.17,1.40-end / max -2.00-0.51,2.96-end; K1 NC closed -; overlap typ - / max -
+    c2  dip_p_1    QG T25 Vth0.8: RAIL_OK low 0.01-1.01; drive off 0.01-1.02; A on typ -2.00-0.12,20.32-end / max -2.00-0.24,21.95-end; phones on typ -2.00-0.17,1.90-end / max -2.00-0.52,3.46-end; K1 NC closed 2.32-2.70; overlap typ - / max -
+    c2  dip_p_2    QG T25 Vth0.8: RAIL_OK low 0.01-2.01; drive off 0.01-2.02; A on typ -2.00-0.12,21.32-end / max -2.00-0.24,22.95-end; phones on typ -2.00-0.17,2.90-end / max -2.00-0.52,4.47-end; K1 NC closed 2.32-2.98; overlap typ - / max -
+    c2  dip_p_3    QG T25 Vth0.8: RAIL_OK low 0.01-3.01; drive off 0.01-3.02; A on typ -2.00-0.12,22.32-end / max -2.00-0.24,23.94-end; phones on typ -2.00-0.17,3.89-end / max -2.00-0.52,5.46-end; K1 NC closed 2.32-3.99; overlap typ - / max -
+    c2  dip_p_5    QG T25 Vth0.8: RAIL_OK low 0.01-5.01; drive off 0.01-end; A on typ -2.00-0.12 / max -2.00-0.24; phones on typ -2.00-0.17 / max -2.00-0.52; K1 NC closed 2.32-end; overlap typ - / max -
+    c2  dip_p_10   QG T25 Vth0.8: RAIL_OK low 0.01-10.01; drive off 0.01-end; A on typ -2.00-0.12 / max -2.00-0.24; phones on typ -2.00-0.17 / max -2.00-0.52; K1 NC closed 2.32-end; overlap typ - / max -
+    c2  dip_n_0.5  QG T25 Vth0.8: RAIL_OK low 0.01-0.51; drive off 0.01-0.52; A on typ -2.00-0.10,19.82-end / max -2.00-0.22,21.45-end; phones on typ -2.00-0.16,1.40-end / max -2.00-0.51,2.97-end; K1 NC closed -; overlap typ - / max -
+    c2  dip_n_2    QG T25 Vth0.8: RAIL_OK low 0.01-2.01; drive off 0.01-2.02; A on typ -2.00-0.10,21.32-end / max -2.00-0.22,22.95-end; phones on typ -2.00-0.16,2.89-end / max -2.00-0.51,4.46-end; K1 NC closed 2.32-2.97; overlap typ - / max -
+    c2  dip_n_4    QG T25 Vth0.8: RAIL_OK low 0.01-4.01; drive off 0.01-4.02; A on typ -2.00-0.10,23.32-end / max -2.00-0.22,24.95-end; phones on typ -2.00-0.16,4.90-end / max -2.00-0.51,6.46-end; K1 NC closed 2.32-4.99; overlap typ - / max -
+    c2  dip_n_10   QG T25 Vth0.8: RAIL_OK low 0.01-10.01; drive off 0.01-end; A on typ -2.00-0.10 / max -2.00-0.22; phones on typ -2.00-0.16 / max -2.00-0.51; K1 NC closed 2.32-end; overlap typ - / max -
+    c3  up         QG T25 Vth1.3: RAIL_OK low -; drive off 0.00-9.11; A on typ 38.95-end / max 40.72-end; phones on typ 10.01-end / max 11.57-end; TLP4176A closed typ 0.00-9.42 / max 0.00-10.38; overlap typ - / max -; AQY412S closed typ 0.00-9.34 / max 0.00-9.81; overlap typ - / max -
+    c3  up         QG T85 Vth0.8: RAIL_OK low -; drive off 0.00-6.22; A on typ 23.97-end / max 25.98-end; phones on typ 7.85-end / max 10.73-end; TLP4176A closed typ 0.00-6.60 / max 0.00-7.81; overlap typ - / max -; AQY412S closed typ 0.00-6.60 / max 0.00-7.47; overlap typ - / max -
+    c3  crow_n     QG T25 Vth1.3: RAIL_OK low 0.01-end; drive off 0.01-end; A on typ -4.98-0.10 / max -4.98-0.22; phones on typ -4.98-0.16 / max -4.98-0.51; TLP4176A closed typ 0.31-end / max 1.01-end; overlap typ - / max -; AQY412S closed typ 0.22-end / max 1.01-end; overlap typ - / max -
+    c3  crow_n     noQG T25 Vth1.3: RAIL_OK low 0.01-end; drive off 0.01-0.68,8.89-end; A on typ -4.98-0.10 / max -4.98-0.22; phones on typ -4.98-0.16,1.65-9.05 / max -4.98-0.51,3.26-9.39; TLP4176A closed typ 0.31-1.03,9.20-end / max 9.90-end; overlap typ - / max -; AQY412S closed typ 0.22-0.97,9.11-end / max 9.90-end; overlap typ - / max -
+    c3  crow_p     QG T25 Vth1.3: RAIL_OK low 0.01-2.34,58.80-end; drive off 0.01-2.37,2.75-10.01; A on typ -4.98-0.11 / max -4.98-0.23; phones on typ -4.98-0.16 / max -4.98-0.51; TLP4176A closed typ 0.32-end / max 1.01-end; overlap typ - / max -; AQY412S closed typ 0.22-end / max 1.01-end; overlap typ - / max -
+    c3  lrs_b      QG T25 Vth1.3: RAIL_OK low 12.49-end; drive off 12.50-end; A on typ -4.98-12.60 / max -4.98-12.72; phones on typ -4.98-12.66 / max -4.98-13.01; TLP4176A closed typ 12.81-end / max 13.51-end; overlap typ - / max -; AQY412S closed typ 12.72-end / max 13.51-end; overlap typ - / max -
+    c3  open_p_10  QG T25 Vth1.3: RAIL_OK low 7.29-10.52; drive off 7.29-10.54; A on typ -4.98-7.39,40.39-end / max -4.98-7.51,42.17-end; phones on typ -4.98-7.44,11.77-end / max -4.98-7.79,13.69-end; TLP4176A closed typ 7.59-10.92 / max 8.30-12.10; overlap typ - / max -; AQY412S closed typ 7.50-10.85 / max 8.30-11.55; overlap typ - / max -
+    c3  dip_p_0.2  QG T25 Vth0.8: RAIL_OK low 0.01-0.21; drive off 0.01-0.22; A on typ -2.00-0.11,19.51-end / max -2.00-0.23,21.14-end; phones on typ -2.00-0.17,1.09-end / max -2.00-end; TLP4176A closed typ - / max -; overlap typ - / max -; AQY412S closed typ - / max -; overlap typ - / max -
+    c3  dip_p_0.5  QG T25 Vth0.8: RAIL_OK low 0.01-0.51; drive off 0.01-0.52; A on typ -2.00-0.11,19.81-end / max -2.00-0.23,21.44-end; phones on typ -2.00-0.17,1.40-end / max -2.00-0.51,2.96-end; TLP4176A closed typ 0.32-0.81 / max -; overlap typ - / max -; AQY412S closed typ 0.23-0.72 / max -; overlap typ - / max -
+    c3  dip_p_1    QG T25 Vth0.8: RAIL_OK low 0.01-1.01; drive off 0.01-1.02; A on typ -2.00-0.11,20.32-end / max -2.00-0.23,21.94-end; phones on typ -2.00-0.17,1.90-end / max -2.00-0.52,3.46-end; TLP4176A closed typ 0.32-1.31 / max 1.01-2.27; overlap typ - / max -; AQY412S closed typ 0.23-1.23 / max 1.01-1.70; overlap typ - / max -
+    c3  dip_p_2    QG T25 Vth0.8: RAIL_OK low 0.01-2.01; drive off 0.01-2.02; A on typ -2.00-0.11,21.32-end / max -2.00-0.23,22.95-end; phones on typ -2.00-0.17,2.90-end / max -2.00-0.52,4.46-end; TLP4176A closed typ 0.32-2.31 / max 1.02-3.27; overlap typ - / max -; AQY412S closed typ 0.23-2.22 / max 1.02-2.70; overlap typ - / max -
+    c3  dip_p_3    QG T25 Vth0.8: RAIL_OK low 0.01-3.01; drive off 0.01-3.02; A on typ -2.00-0.11,22.32-end / max -2.00-0.23,23.94-end; phones on typ -2.00-0.17,3.91-end / max -2.00-0.52,5.47-end; TLP4176A closed typ 0.32-3.32 / max 1.02-4.28; overlap typ - / max -; AQY412S closed typ 0.23-3.23 / max 1.02-3.71; overlap typ - / max -
+    c3  dip_p_5    QG T25 Vth0.8: RAIL_OK low 0.01-5.01; drive off 0.01-end; A on typ -2.00-0.11 / max -2.00-0.23; phones on typ -2.00-0.17 / max -2.00-0.52; TLP4176A closed typ 0.32-end / max 1.02-end; overlap typ - / max -; AQY412S closed typ 0.23-end / max 1.02-end; overlap typ - / max -
+    c3  dip_p_10   QG T25 Vth0.8: RAIL_OK low 0.01-10.01; drive off 0.01-end; A on typ -2.00-0.11 / max -2.00-0.23; phones on typ -2.00-0.17 / max -2.00-0.52; TLP4176A closed typ 0.32-end / max 1.02-end; overlap typ - / max -; AQY412S closed typ 0.23-end / max 1.02-end; overlap typ - / max -
+    c3  dip_n_0.5  QG T25 Vth0.8: RAIL_OK low 0.01-0.51; drive off 0.01-0.52; A on typ -2.00-0.11,19.82-end / max -2.00-0.23,21.45-end; phones on typ -2.00-0.17,1.40-end / max -2.00-0.51,2.95-end; TLP4176A closed typ 0.32-0.81 / max -; overlap typ - / max -; AQY412S closed typ 0.23-0.72 / max -; overlap typ - / max -
+    c3  dip_n_2    QG T25 Vth0.8: RAIL_OK low 0.01-2.01; drive off 0.01-2.02; A on typ -2.00-0.11,21.32-end / max -2.00-0.23,22.95-end; phones on typ -2.00-0.17,2.90-end / max -2.00-0.52,4.45-end; TLP4176A closed typ 0.32-2.31 / max 1.02-3.27; overlap typ - / max -; AQY412S closed typ 0.23-2.22 / max 1.02-2.69; overlap typ - / max -
+    c3  dip_n_4    QG T25 Vth0.8: RAIL_OK low 0.01-4.01; drive off 0.01-4.02; A on typ -2.00-0.11,23.32-end / max -2.00-0.23,24.95-end; phones on typ -2.00-0.17,4.90-end / max -2.00-0.52,6.46-end; TLP4176A closed typ 0.32-4.31 / max 1.02-5.27; overlap typ - / max -; AQY412S closed typ 0.23-4.23 / max 1.02-4.70; overlap typ - / max -
+    c3  dip_n_10   QG T25 Vth0.8: RAIL_OK low 0.01-10.01; drive off 0.01-end; A on typ -2.00-0.11 / max -2.00-0.23; phones on typ -2.00-0.17 / max -2.00-0.52; TLP4176A closed typ 0.32-end / max 1.02-end; overlap typ - / max -; AQY412S closed typ 0.23-end / max 1.02-end; overlap typ - / max -
+
+
+=== (c) PLACEMENT PROBES (scratch allocator <scratch>/opt4hw/pcb/alloc.py, KiCad 10 Python, on a copy of
+    boards/master/master.kicad_pcb = HEAD; freespot.py's rules + place_master.py's keep-outs; nothing saved). Footprints:
+    scratch <scratch>/opt4hw/fp/opt4hw.pretty: AQW212S SOP8 (pads 0.8 x 1.2 on a 6.0 mm row, P2.54: INFERRED from
+    Panasonic's SOP4 pad, ASCTB133E 202602 p.5; courtyard 7.7 x 9.87), AQV252G3S SOP6 (0.8 x 1.2 on 6.0, phones2's
+    ASCTB388E reading; 7.7 x 6.8), one SOP4 land for TLP4176A + AQY412S (0.8 x 1.85 on 6.25: covers Toshiba 11-5H1S and
+    Panasonic SOP4; 8.6 x 4.8); KiCad SO-4_4.4x4.3mm_P2.54mm for AQY212G3HS (its pads = ASCTB133E's). Switches: the spot
+    (within 40 mm) whose output pads are closest to their nets (mm from each pad to the nearest board pad of its net;
+    "relays excluded" = K1-K6 and their 560R / 1N4148 excluded from the board, their pads kept as the reference points
+    of the as-built routes). Other parts: the nearest free spot to the anchor. Order: A2 first, then A1, A3-A5, phones,
+    B, resistors, QG, bbm.
+  -- c1 (relays excluded from the board; phones AQV252G3S SOP6)
+     A2         PM_AQW212S_SOP8_P2.54              F rot  90 at ( 28.77, 187.61)   0.5 mm from anchor [K2 / MAIN_R] crtyd (23.8,183.7)-(33.8,191.5) | pad-to-net mm: MAIN_R_P 7.9 / MAIN_R_XP 8.1; MAIN_R_N 0.7 / MAIN_R_XN 0.5 | sum 17.3
+     A1         PM_AQW212S_SOP8_P2.54              B rot 270 at ( 21.82, 168.11)   0.5 mm from anchor [K1 / MAIN_L] crtyd (16.8,164.2)-(26.8,172.0) | pad-to-net mm: MAIN_L_P 0.4 / MAIN_L_XP 3.0; MAIN_L_N 0.5 / MAIN_L_XN 2.9 | sum 6.7
+     A3         PM_AQW212S_SOP8_P2.54              F rot  90 at ( 21.27, 217.61)   0.5 mm from anchor [K3 / MAIN_M] crtyd (16.3,213.7)-(26.2,221.5) | pad-to-net mm: MAIN_M_P 7.9 / MAIN_M_XP 8.1; MAIN_M_N 0.7 / MAIN_M_XN 0.5 | sum 17.3
+     A4         PM_AQW212S_SOP8_P2.54              F rot 180 at ( 56.27, 213.11)   3.0 mm from anchor [K4 / CRL] crtyd (52.4,208.1)-(60.2,218.1) | pad-to-net mm: CRL_P 4.4 / CRL_XP 1.6; CRL_N 4.4 / CRL_XN 1.6 | sum 12.1
+     A5         PM_AQW212S_SOP8_P2.54              B rot 180 at ( 24.77, 241.61)   0.5 mm from anchor [K5 / CRR] crtyd (20.9,236.6)-(28.7,246.6) | pad-to-net mm: CRR_P 0.4 / CRR_XP 2.9; CRR_N 0.4 / CRR_XN 2.9 | sum 6.7
+     UPH_L      PM_AQV252G3S_SOP6_P2.54            F rot 180 at ( 36.44, 166.29)   2.5 mm from anchor [K6 / PHO_L-PHJ_L] crtyd (32.5,162.8)-(40.3,169.7) | pad-to-net mm: PHO_L 0.3 / PHJ_L 2.7 | sum 3.0
+     UPH_R      PM_AQV252G3S_SOP6_P2.54            B rot 270 at ( 35.29, 150.37)  13.5 mm from anchor [K6 / PHO_R-PHJ_R] crtyd (31.8,146.5)-(38.7,154.3) | pad-to-net mm: PHO_R 16.9 / PHJ_R 13.2 | sum 30.2
+     R_main     R_0805_2012Metric                  F rot  90 at ( 15.53, 167.69)   1.5 mm from anchor [A1] crtyd (14.5,166.0)-(16.5,169.4)
+     R_cr       R_0805_2012Metric                  F rot   0 at ( 60.64, 219.65)   4.5 mm from anchor [A4] crtyd (58.9,218.7)-(62.4,220.6)
+     R_mono     R_0805_2012Metric                  F rot   0 at ( 24.16, 212.49)   1.5 mm from anchor [A3] crtyd (22.4,211.5)-(25.9,213.5)
+     R_ph       R_0805_2012Metric                  F rot   0 at ( 42.20, 167.50)   5.5 mm from anchor [UPH] crtyd (40.5,166.5)-(43.9,168.5)
+     D_ser      D_SOD-323                          F rot  90 at ( 31.32, 168.64)   5.5 mm from anchor [UPH] crtyd (30.3,167.0)-(32.3,170.3)
+     D_ap       D_SOD-323                          B rot   0 at ( 36.07, 161.53)   6.0 mm from anchor [UPH] crtyd (34.4,160.5)-(37.7,162.5)
+     QG         SOT-23                             B rot  90 at ( 12.47, 237.25)   3.0 mm from anchor [Q1] crtyd (10.7,235.3)-(14.2,239.2)
+     RG1        R_0805_2012Metric                  B rot  90 at (  7.02, 237.77)   2.5 mm from anchor [Q1] crtyd (6.0,236.0)-(8.0,239.5)
+     RG2        R_0805_2012Metric                  B rot   0 at (  8.54, 234.40)   3.0 mm from anchor [Q1] crtyd (6.8,233.4)-(10.3,235.4)
+  -- c1 with phones AQY212G3HS (SOP4) - phones lines only
+     UPH_L      SO-4_4.4x4.3mm_P2.54mm             F rot 180 at ( 36.33, 167.28)   3.5 mm from anchor [K6 / PHO_L-PHJ_L] crtyd (32.4,164.8)-(40.2,169.7) | pad-to-net mm: PHO_L 0.1 / PHJ_L 0.4 | sum 0.6
+     UPH_R      SO-4_4.4x4.3mm_P2.54mm             F rot 270 at ( 38.45, 160.77)   3.5 mm from anchor [K6 / PHO_R-PHJ_R] crtyd (36.0,156.9)-(40.9,164.7) | pad-to-net mm: PHO_R 5.7 / PHJ_R 2.7 | sum 8.4
+  -- c3 (relays excluded; B = SOP4 land; bbm)
+     A2         PM_AQW212S_SOP8_P2.54              F rot  90 at ( 28.77, 187.61)   0.5 mm from anchor [K2 / MAIN_R] crtyd (23.8,183.7)-(33.8,191.5) | pad-to-net mm: MAIN_R_P 7.9 / MAIN_R_XP 8.1; MAIN_R_N 0.7 / MAIN_R_XN 0.5 | sum 17.3
+     A1         PM_AQW212S_SOP8_P2.54              B rot 270 at ( 21.82, 168.11)   0.5 mm from anchor [K1 / MAIN_L] crtyd (16.8,164.2)-(26.8,172.0) | pad-to-net mm: MAIN_L_P 0.4 / MAIN_L_XP 3.0; MAIN_L_N 0.5 / MAIN_L_XN 2.9 | sum 6.7
+     A3         PM_AQW212S_SOP8_P2.54              F rot  90 at ( 21.27, 217.61)   0.5 mm from anchor [K3 / MAIN_M] crtyd (16.3,213.7)-(26.2,221.5) | pad-to-net mm: MAIN_M_P 7.9 / MAIN_M_XP 8.1; MAIN_M_N 0.7 / MAIN_M_XN 0.5 | sum 17.3
+     A4         PM_AQW212S_SOP8_P2.54              F rot 180 at ( 56.27, 213.11)   3.0 mm from anchor [K4 / CRL] crtyd (52.4,208.1)-(60.2,218.1) | pad-to-net mm: CRL_P 4.4 / CRL_XP 1.6; CRL_N 4.4 / CRL_XN 1.6 | sum 12.1
+     A5         PM_AQW212S_SOP8_P2.54              B rot 180 at ( 24.77, 241.61)   0.5 mm from anchor [K5 / CRR] crtyd (20.9,236.6)-(28.7,246.6) | pad-to-net mm: CRR_P 0.4 / CRR_XP 2.9; CRR_N 0.4 / CRR_XN 2.9 | sum 6.7
+     UPH_L      PM_AQV252G3S_SOP6_P2.54            F rot 180 at ( 36.44, 166.29)   2.5 mm from anchor [K6 / PHO_L-PHJ_L] crtyd (32.5,162.8)-(40.3,169.7) | pad-to-net mm: PHO_L 0.3 / PHJ_L 2.7 | sum 3.0
+     UPH_R      PM_AQV252G3S_SOP6_P2.54            B rot 270 at ( 35.29, 150.37)  13.5 mm from anchor [K6 / PHO_R-PHJ_R] crtyd (31.8,146.5)-(38.7,154.3) | pad-to-net mm: PHO_R 16.9 / PHJ_R 13.2 | sum 30.2
+     B1P        PM_SOP4_P2.54_TLP4176A_AQY412S     B rot  90 at ( 13.00, 174.93)   8.0 mm from anchor [K1 / MAIN_L_XP] crtyd (10.6,170.6)-(15.4,179.3) | pad-to-net mm: MAIN_L_XP 4.8 / GNDA 1.1 | sum 5.8
+     B1N        PM_SOP4_P2.54_TLP4176A_AQY412S     F rot 270 at ( 29.50, 168.00)  12.5 mm from anchor [K1 / MAIN_L_XN] crtyd (27.1,163.7)-(31.9,172.3) | pad-to-net mm: MAIN_L_XN 3.5 / GNDA 2.8 | sum 6.3
+     B2P        PM_SOP4_P2.54_TLP4176A_AQY412S     F rot  90 at ( 19.95, 196.61)  21.0 mm from anchor [K2 / MAIN_R_XP] crtyd (17.5,192.3)-(22.4,201.0) | pad-to-net mm: MAIN_R_XP 9.0 / GNDA 9.3 | sum 18.3
+     B2N        PM_SOP4_P2.54_TLP4176A_AQY412S     F rot  90 at ( 14.44, 185.16)  20.0 mm from anchor [K2 / MAIN_R_XN] crtyd (12.0,180.8)-(16.9,189.5) | pad-to-net mm: MAIN_R_XN 14.3 / GNDA 3.1 | sum 17.4
+     B3P        PM_SOP4_P2.54_TLP4176A_AQY412S     F rot   0 at ( 11.46, 220.11)  15.5 mm from anchor [K3 / MAIN_M_XP] crtyd (7.1,217.7)-(15.8,222.6) | pad-to-net mm: MAIN_M_XP 8.1 / GNDA 5.6 | sum 13.7
+     B3N        PM_SOP4_P2.54_TLP4176A_AQY412S     F rot   0 at ( 14.71, 209.02)   9.5 mm from anchor [K3 / MAIN_M_XN] crtyd (10.4,206.6)-(19.1,211.5) | pad-to-net mm: MAIN_M_XN 5.9 / GNDA 3.2 | sum 9.2
+     B4P        PM_SOP4_P2.54_TLP4176A_AQY412S     F rot 270 at ( 49.72, 211.71)   9.0 mm from anchor [K4 / CRL_XP] crtyd (47.3,207.4)-(52.2,216.1) | pad-to-net mm: CRL_XP 4.3 / GNDA 3.3 | sum 7.5
+     B4N        PM_SOP4_P2.54_TLP4176A_AQY412S     F rot 270 at ( 55.59, 203.57)  13.5 mm from anchor [K4 / CRL_XN] crtyd (53.1,199.2)-(58.0,207.9) | pad-to-net mm: CRL_XN 3.5 / GNDA 3.3 | sum 6.9
+     B5P        PM_SOP4_P2.54_TLP4176A_AQY412S     B rot  90 at ( 25.06, 251.22)  16.0 mm from anchor [K5 / CRR_XP] crtyd (22.6,246.9)-(27.5,255.6) | pad-to-net mm: CRR_XP 3.0 / GNDA 3.0 | sum 6.0
+     B5N        PM_SOP4_P2.54_TLP4176A_AQY412S     B rot  90 at ( 31.55, 240.76)   5.0 mm from anchor [K5 / CRR_XN] crtyd (29.1,236.4)-(34.0,245.1) | pad-to-net mm: CRR_XN 4.4 / GNDA 1.9 | sum 6.3
+     R_main     R_0805_2012Metric                  F rot  90 at ( 15.53, 167.69)   1.5 mm from anchor [A1] crtyd (14.5,166.0)-(16.5,169.4)
+     R_cr       R_0805_2012Metric                  F rot   0 at ( 60.64, 219.65)   4.5 mm from anchor [A4] crtyd (58.9,218.7)-(62.4,220.6)
+     R_mono     R_0805_2012Metric                  F rot   0 at ( 24.16, 212.49)   1.5 mm from anchor [A3] crtyd (22.4,211.5)-(25.9,213.5)
+     R_ph       R_0805_2012Metric                  F rot   0 at ( 42.20, 167.50)   5.5 mm from anchor [UPH] crtyd (40.5,166.5)-(43.9,168.5)
+     D_ser      D_SOD-323                          B rot   0 at ( 36.07, 161.53)   6.0 mm from anchor [UPH] crtyd (34.4,160.5)-(37.7,162.5)
+     D_ap       D_SOD-323                          F rot   0 at ( 37.38, 173.96)   6.5 mm from anchor [UPH] crtyd (35.7,173.0)-(39.0,175.0)
+     R_mainB    R_0805_2012Metric                  F rot   0 at ( 15.00, 164.54)   4.0 mm from anchor [B1P] crtyd (13.3,163.5)-(16.7,165.5)
+     R_crB      R_0805_2012Metric                  F rot   0 at ( 62.00, 217.00)   5.0 mm from anchor [B4P] crtyd (60.3,216.0)-(63.7,218.0)
+     R_monoB    R_0805_2012Metric                  F rot  90 at ( 21.07, 211.62)   3.0 mm from anchor [B3P] crtyd (20.1,209.9)-(22.1,213.3)
+     QG         SOT-23                             B rot  90 at ( 12.47, 237.25)   3.0 mm from anchor [Q1] crtyd (10.7,235.3)-(14.2,239.2)
+     RG1        R_0805_2012Metric                  B rot  90 at (  7.02, 237.77)   2.5 mm from anchor [Q1] crtyd (6.0,236.0)-(8.0,239.5)
+     RG2        R_0805_2012Metric                  B rot   0 at (  8.54, 234.40)   3.0 mm from anchor [Q1] crtyd (6.8,233.4)-(10.3,235.4)
+     Q2         SOT-23                             B rot   0 at (  9.94, 241.73)   4.5 mm from anchor [Q1] crtyd (8.0,240.0)-(11.9,243.5)
+     Q_r        SOT-23                             B rot   0 at (  7.62, 231.54)   6.0 mm from anchor [Q1] crtyd (5.6,229.8)-(9.6,233.3)
+     R_pu       R_0805_2012Metric                  B rot  90 at ( 15.47, 237.25)   6.0 mm from anchor [Q1] crtyd (14.5,235.5)-(16.5,239.0)
+     R_b        R_0805_2012Metric                  B rot   0 at ( 11.48, 231.07)   6.5 mm from anchor [Q1] crtyd (9.8,230.1)-(13.2,232.1)
+     R_bb       R_0805_2012Metric                  B rot   0 at ( 14.73, 233.43)   6.5 mm from anchor [Q1] crtyd (13.0,232.4)-(16.5,234.4)
+     R_g        R_0805_2012Metric                  B rot   0 at (  5.97, 243.31)   7.0 mm from anchor [Q1] crtyd (4.2,242.3)-(7.7,244.3)
+     C_g        C_0805_2012Metric                  B rot   0 at ( 16.32, 240.30)   7.5 mm from anchor [Q1] crtyd (14.6,239.3)-(18.1,241.3)
+  -- c2 (K1-K5 fitted as shunts, K6 + R137 + D22 excluded; the Sense distance measured without the relay's NO pad)
+     A2         PM_AQW212S_SOP8_P2.54              F rot 270 at ( 35.57, 166.08)  15.0 mm from anchor [K2 / MAIN_R] crtyd (30.6,162.2)-(40.5,170.0) | pad-to-net mm: MAIN_R_P 3.0 / MAIN_R_XP 23.1; MAIN_R_N 8.1 / MAIN_R_XN 15.1 | sum 49.4
+     A1         PM_AQW212S_SOP8_P2.54              B rot 270 at ( 20.65, 166.37)   4.0 mm from anchor [K1 / MAIN_L] crtyd (15.7,162.5)-(25.6,170.3) | pad-to-net mm: MAIN_L_P 5.0 / MAIN_L_XP 1.1; MAIN_L_N 16.7 / MAIN_L_XN 0.8 | sum 23.6
+     A3         PM_AQW212S_SOP8_P2.54              F rot 270 at ( 13.24, 208.71)  11.0 mm from anchor [K3 / MAIN_M] crtyd (8.3,204.8)-(18.2,212.6) | pad-to-net mm: MAIN_M_P 10.9 / MAIN_M_XP 12.3; MAIN_M_N 13.1 / MAIN_M_XN 10.7 | sum 46.9
+     A4         PM_AQW212S_SOP8_P2.54              B rot  90 at ( 61.33, 230.31)  14.0 mm from anchor [K4 / CRL] crtyd (56.3,226.4)-(66.3,234.2) | pad-to-net mm: CRL_P 7.5 / CRL_XP 13.2; CRL_N 6.3 / CRL_XN 18.4 | sum 45.5
+     A5         PM_AQW212S_SOP8_P2.54              B rot 180 at ( 23.93, 240.41)   7.5 mm from anchor [K5 / CRR] crtyd (20.0,235.4)-(27.8,245.4) | pad-to-net mm: CRR_P 11.5 / CRR_XP 1.4; CRR_N 4.7 / CRR_XN 1.5 | sum 19.0
+     UPH_L      PM_AQV252G3S_SOP6_P2.54            B rot 270 at ( 34.98, 151.09)  16.5 mm from anchor [K6 / PHO_L-PHJ_L] crtyd (31.5,147.2)-(38.4,155.0) | pad-to-net mm: PHO_L 15.1 / PHJ_L 12.3 | sum 27.5
+     UPH_R      PM_AQV252G3S_SOP6_P2.54            B rot   0 at ( 62.70, 167.50)  26.0 mm from anchor [K6 / PHO_R-PHJ_R] crtyd (58.8,164.1)-(66.6,170.9) | pad-to-net mm: PHO_R 9.8 / PHJ_R 19.6 | sum 29.3
+     R_main     R_0805_2012Metric                  B rot   0 at ( 17.37, 171.48)   3.5 mm from anchor [A1] crtyd (15.6,170.5)-(19.1,172.5)
+     R_cr       R_0805_2012Metric                  F rot  90 at ( 60.00, 217.00)   3.0 mm from anchor [A4] crtyd (59.0,215.3)-(61.0,218.7)
+     R_mono     R_0805_2012Metric                  F rot  90 at ( 21.00, 211.00)   3.0 mm from anchor [A3] crtyd (20.0,209.3)-(22.0,212.7)
+     R_ph       R_0805_2012Metric                  F rot   0 at ( 42.70, 167.50)   6.0 mm from anchor [UPH] crtyd (41.0,166.5)-(44.4,168.5)
+     D_ser      D_SOD-323                          B rot   0 at ( 36.02, 161.04)   6.5 mm from anchor [UPH] crtyd (34.4,160.0)-(37.7,162.0)
+     D_ap       D_SOD-323                          F rot   0 at ( 37.38, 173.96)   6.5 mm from anchor [UPH] crtyd (35.7,173.0)-(39.0,175.0)
+     QG         SOT-23                             B rot  90 at ( 12.47, 237.25)   3.0 mm from anchor [Q1] crtyd (10.7,235.3)-(14.2,239.2)
+     RG1        R_0805_2012Metric                  B rot  90 at (  7.02, 237.77)   2.5 mm from anchor [Q1] crtyd (6.0,236.0)-(8.0,239.5)
+     RG2        R_0805_2012Metric                  B rot   0 at (  8.54, 234.40)   3.0 mm from anchor [Q1] crtyd (6.8,233.4)-(10.3,235.4)
+     Q2         SOT-23                             B rot   0 at (  9.94, 241.73)   4.5 mm from anchor [Q1] crtyd (8.0,240.0)-(11.9,243.5)
+     Q_r        SOT-23                             B rot   0 at (  7.62, 231.54)   6.0 mm from anchor [Q1] crtyd (5.6,229.8)-(9.6,233.3)
+     R_pu       R_0805_2012Metric                  B rot  90 at ( 15.47, 237.25)   6.0 mm from anchor [Q1] crtyd (14.5,235.5)-(16.5,239.0)
+     R_b        R_0805_2012Metric                  B rot   0 at ( 14.73, 233.43)   6.5 mm from anchor [Q1] crtyd (13.0,232.4)-(16.5,234.4)
+     R_bb       R_0805_2012Metric                  B rot  90 at ( 11.48, 231.07)   6.5 mm from anchor [Q1] crtyd (10.5,229.3)-(12.5,232.8)
+     R_g        R_0805_2012Metric                  B rot   0 at (  5.97, 243.31)   7.0 mm from anchor [Q1] crtyd (4.2,242.3)-(7.7,244.3)
+     C_g        C_0805_2012Metric                  B rot   0 at ( 16.32, 240.30)   7.5 mm from anchor [Q1] crtyd (14.6,239.3)-(18.1,241.3)
+
+=== (d) PARTS, STOCK, PRICE (Digi-Key product / search pages read 2026-11-13; USD at qty 1 / 10 / 100 as shown;
+    Mouser: both fetches timed out, nothing read)
+    MPN | maker | Digi-Key PN | status | stock | price 1 / 10 / 100 | lead | package
+    AQW212S | Panasonic | 255-4191-5-ND | Active | 720 | 5.83 / 5.196 / 4.6282 | 34 wk | 8-SOP 4.40 mm
+    TLP4176A(TP,F | Toshiba | 264-TLP4176A(TP,FCT-ND | Active | 0 (backorder; "2,500 expected 01-Feb-2027") | 1.93 / 1.719 / 1.5315 | 14 wk | 4-SOP
+    TLP4176A(F | Toshiba | 264-TLP4176A(F-ND | - | 0 | 1.93 | - | 4-SOP
+    AQY412S | Panasonic | 255-2697-ND | Active | 6,809 | 5.50 / 4.899 / 4.3635 | 28 wk | 4-SOP
+    AQV252G3S | Panasonic | AQV252G3S-ND | Active | 145 (tube) | 11.46 / 10.205 / 9.2205 (75) | 23 wk | 6-SOP 4.40 mm
+    AQV252G3SX | Panasonic | 255-5745-2-ND | - | 2,221 | 10.81 (1) | - | 6-SOP, reel
+    AQY212G3HS | Panasonic | 255-AQY212G3HS-ND | Active | 258 | 9.29 / 8.277 / 7.3717 | 23 wk | 4-SOP
+    TLP3555A(TP1,F / (F | Toshiba | - | Active | 1,519 / 1,474 | 3.58 / 3.38 (1) | - | 4-SMD 7.62 mm / 4-DIP
+    BSS138 | onsemi | - | Active | 694,436 | 0.33 (1), 0.06181 (3000) | - | SOT-23-3
+    BSS138LT1G | onsemi | - | Active | 680,902 | 0.35 (1) | - | SOT-23-3
+    G6K-2F-Y DC12 | Aratas (Omron) | (Z129-ND per spec) | - | not shown | 5.05 | 26 wk (spec section 8) | SMD
+    like-for-like against K1-K5 (5 x G6K at 5.05 = 25.25; their 5 x 560R + 5 x 1N4148 leave the order in c1 / c3):
+      c1            26.50 USD  (+1.25); with one spare switch per type: +5.20
+      c2            52.33 USD  (+27.08); with one spare switch per type: +5.20
+      c3 TLP4176A   44.42 USD  (+19.17); with one spare switch per type: +5.20 +1.72
+      c3 AQY412S    76.22 USD  (+50.97); with one spare switch per type: +5.20 +4.90
+    spares today: bom/order_bom.csv line 84 orders 8 G6K (6 fitted + 2 spares) = 40.40 USD.
+    phones (against K6, 5.05): 2 x AQV252G3S 20.41 (+15.36); 2 x AQY212G3HS 16.55 (+11.50); 2 x TLP3555A 6.76 (+1.71); + R_ph, 2 diodes (~0.3); the detector is phones3's.
+    small parts are existing master lines except BSS138 (new line) and the 1K0 / 1K3 / 1K8 ERJ-P06 values (new values of an
+    existing series): 1M (RT0805FRE071ML), 470K (RT0805FRE07470KL), 100K (RT0805FRE07100KL), 2M2 (RC0805FR-072M2L),
+    4K7 (ERJ-P06J472V), MMBT3904LT1G; C_g 47n 0805 (X7R 50 V or C0G) is a new line.
+    +VBUS current at 17 V, 25 C (section (a2), SPICE): as built six coils 53.8 mA (om_ctrl); c1 42.7 mA (-11.1);
+    c2 55.6 + 35.5 (Q2) = 91.1 mA (+37.3); c3 46.3 + 35.5 = 81.8 mA (+28.0); spec section 27's 4.54 A +V corner moves by
+    <= +0.04 A (c2). Raising the line strings to 1K5 / 2K0 halves the A / B share at the cost of the hot operate margin.
+
+runs 152, rejected 0 []; wall 134 s (sections 0, a1, a2, b, a3; sections c, d print logs and read-today data, no ngspice)

@@ -1,0 +1,343 @@
+om_upstream_skew.py all: parts ticheck, diag, skew, timer, pop, lost
+
+=== ticheck: one rail absent (parked at +/-0.45 V), every input at 0 V, DC operating point, output V (2K load): follower (+ 100K to 0 V) / x3.14 stage / inverting summer output (its virtual earth); "no operating point": ngspice finds no DC solution (OPS cm2 with -V absent: the clamped follower has a flat region; in the transient runs, section diag, its followers sit at ~(V-) + 2.4 V and the x3.14 stage near 9 V, as TI's macro) ===
+-V absent  V+ +17.00 V-  +0.45  TI OPA161x        : follower  +2.450  x3.14  +7.778  summer +16.609 (virtual earth  +0.601)
+-V absent  V+ +17.00 V-  +0.45  OPS cm1           : follower  +1.047  x3.14  +1.047  summer  +1.047 (virtual earth  +0.523)
+-V absent  OPS cm2           : no operating point
+-V absent  V+ +17.00 V-  +0.45  OPU (no CM limit) : follower  +1.047  x3.14  +1.047  summer  +1.047 (virtual earth  +0.523)
++V absent  V+  -0.45 V- -17.00  TI OPA161x        : follower  -2.450  x3.14  -7.777  summer -16.641 (virtual earth  -0.601)
++V absent  V+  -0.45 V- -17.00  OPS cm1           : follower  -1.047  x3.14  -1.047  summer  -1.047 (virtual earth  -0.523)
++V absent  V+  -0.45 V- -17.00  OPS cm2           : follower  -1.047  x3.14  -1.047  summer  -1.047 (virtual earth  -0.524)
++V absent  V+  -0.45 V- -17.00  OPU (no CM limit) : follower  -1.047  x3.14  -1.047  summer  -1.047 (virtual earth  -0.524)
+
+=== Mechanism: node voltages through a 300 ms skew (series configuration, typ, levels A), mV; times relative to RAIL_OK (negative = during the skew) ===
+cm1 v3, -V 300 ms late (RAIL_OK at 0.456 s); t =   -0.20   -0.01   +0.05   +0.30   +1.00   +2.00   +2.80 s
+  vap         16857    16857    16857    16857    16857    16857    16857
+  van        593.03   -13168   -16857   -16857   -16857   -16857   -16857
+  s_pre      891.20  -529.92  -522.99  -496.96  -430.69  -350.63  -297.39
+  s_mute       1459  -530.38  -523.45  -497.42  -431.15  -351.09  -297.85
+  s_fpin     180.89  -265.66  -202.95   -65.92    -2.56    -0.77    -1.54
+  s_fpost      1458  -832.59  -635.90  -206.16    -7.42    -1.82    -4.22
+  s_panl     655.60  -410.33   -47.73    70.73    -9.84    -0.17     0.03
+  mixl       677.18     0.01     0.09     0.12     0.10     0.10     0.10
+  mix_l        1193    -9796    -1142     1686  -237.36    -6.43    -1.64
+  m_c16        1046    -9430  -620.96     1816  -128.29    76.36    47.77
+  m_u2bo       1192    -9430  -620.93     1816  -128.25    76.40    47.81
+  pre_l      928.41    -8664   315.89     1860   -79.54    53.35     2.36
+  m_u5ap     102.37    -1871   955.17   261.58     3.86    -9.86    -9.38
+  post_l       1257    -4423     4216   179.14   132.01   -16.44     1.59
+  mono         1193    -8846     8431   358.20   263.91   -32.98     3.09
+  m_swml       1183    -4314     4305     2.23    83.63   -63.29   -32.71
+  crs_l        1182    -4313     4304     2.23    83.61   -63.28   -32.70
+  cro_l        1193  -768.66     1605  -427.38    66.23    -8.70    -3.81
+  pho_l        1997  -768.01     4656    -1470    58.35    -5.04    -3.75
+  ml_sp      690.31    -5870     5661    -1690   215.63    -7.62     3.40
+  ml_sn      376.99    -3007    -5786     1723  -220.33     7.82    -3.47
+  Sense diff   313.32    -2863    11447    -3413   435.96   -15.44     6.88
+cm1 v3, +V 300 ms late (RAIL_OK at 0.449 s); t =   -0.20   -0.01   +0.05   +0.30   +1.00   +2.00   +2.80 s
+  vap       -593.03    12468    16857    16857    16857    16857    16857
+  van        -16857   -16857   -16857   -16857   -16857   -16857   -16857
+  s_pre       -1355    85.63    83.63    78.41    66.65    53.26    44.55
+  s_mute      -1459    85.16    83.16    77.95    66.19    52.80    44.08
+  s_fpin    -186.95   172.79   130.36    37.89    -5.11    -6.85    -6.73
+  s_fpost     -1458   542.52   409.45   119.42   -15.45   -20.88   -20.51
+  s_panl    -677.06   445.46   119.77   -47.97     6.40     0.17     0.03
+  mixl      -697.79     0.20     0.13     0.09     0.10     0.10     0.10
+  mix_l       -1193    10629     2856    -1147   150.20     1.51    -1.65
+  m_c16       -1051    10313     2329    -1470   -60.31  -126.70   -79.00
+  m_u2bo      -1192    11861     2329    -1470   -60.27  -126.66   -78.96
+  pre_l     -936.73    11166     1360    -1818  -110.78   -48.17    11.06
+  m_u5ap    -108.42     2721  -490.46  -435.05     9.25     3.04    -2.18
+  post_l      -1256     7155    -2869  -870.42    26.61     4.14    -8.72
+  mono        -1193    11856    -5737    -1741    53.11     8.18   -17.54
+  m_swml      -1185     7062    -2972  -713.51    90.19    49.91    27.31
+  crs_l       -1185     7060    -2971  -713.33    90.17    49.90    27.30
+  cro_l       -1193     1563    -1332   189.75   -45.95    -7.67    -7.28
+  pho_l       -1897     3184    -4250     1144   -66.56    -7.88    -6.63
+  ml_sp     -712.54     5747    -4682     1049  -147.83    -1.96    -0.47
+  ml_sn     -393.49    -2664     4783    -1067   150.71     1.99     0.50
+  Sense diff  -319.05     8411    -9466     2116  -298.54    -3.95    -0.97
+cm2 v3, -V 300 ms late (RAIL_OK at 0.456 s); t =   -0.20   -0.01   +0.05   +0.30   +1.00   +2.00   +2.80 s
+  vap         16857    16857    16857    16857    16857    16857    16857
+  van        593.03   -13168   -16857   -16857   -16857   -16857   -16857
+  s_pre        1728    -1191    -1173    -1113  -962.92  -782.75  -663.21
+  s_mute       2860    -1192    -1174    -1113  -963.37  -783.20  -663.66
+  s_fpin     343.25  -616.91  -468.91  -147.07     1.53     5.75     4.02
+  s_fpost      8970    -1934    -1470  -460.66     5.40    18.63    13.21
+  s_panl       1491    -2467  -780.85   319.14   -17.05    -0.42     0.04
+  mixl         1832    -1717   -98.12     0.18     0.10     0.10     0.10
+  mix_l        1203   -12534   -16200     7614  -409.36   -12.45    -1.56
+  m_c16      896.35   -12299   -15399     7663  -770.41  -150.56   -83.63
+  m_u2bo       2593   -11168   -14856     7663  -770.36  -150.52   -83.59
+  pre_l        1890   -10998   -13710     7064    -1245   -90.54     4.61
+  m_u5ap     111.49    -2856    -2877     1291   -82.18    27.75     0.12
+  post_l       6792    -8709    -7624     1940   325.57    12.95   -22.50
+  mono         3991   -12555   -15247     3880   651.00    25.79   -45.09
+  m_swml       6345    -8987    -7722     1364   198.42  -156.20  -147.13
+  crs_l        6344    -8985    -7720     1364   198.37  -156.16  -147.10
+  cro_l        2593    -2613    -1626  -531.12   309.12   -31.62    -2.83
+  pho_l        2895    -6179    -1545    -3153   328.56   -24.14    -0.62
+  ml_sp      416.76    -6057    -4712    -2185   970.82   -83.67     4.61
+  ml_sn        1214     3371   151.02     2222  -991.20    85.30    -4.64
+  Sense diff  -797.50    -9428    -4863    -4407     1962  -168.97     9.25
+cm2 v3, +V 300 ms late (RAIL_OK at 0.449 s); t =   -0.20   -0.01   +0.05   +0.30   +1.00   +2.00   +2.80 s
+  vap       -593.03    12468    16857    16857    16857    16857    16857
+  van        -16857   -16857   -16857   -16857   -16857   -16857   -16857
+  s_pre       -1355    88.25    85.71    80.37    68.61    54.94    45.99
+  s_mute      -1459    87.79    85.24    79.91    68.14    54.48    45.53
+  s_fpin    -190.51   182.28   137.48    40.22    -5.02    -6.87    -6.75
+  s_fpost     -1458   572.26   431.78   126.73   -15.14   -20.94   -20.57
+  s_panl    -677.06   476.58   131.48   -49.07     6.74     0.17     0.03
+  mixl      -697.80     0.21     0.13     0.09     0.10     0.10     0.10
+  mix_l       -1193    11372     3136    -1174   158.42     1.70    -1.64
+  m_c16       -1052    11052     2587    -1518   -68.21  -135.89   -84.62
+  m_u2bo      -1192    10468     2588    -1518   -68.17  -135.85   -84.58
+  pre_l     -936.75     9806     1608    -1871  -116.08   -49.31    12.82
+  m_u5ap    -112.14     2320  -427.08  -450.76     9.11     3.53    -2.00
+  post_l      -1257     5947    -2697  -912.88    26.13     4.72    -9.10
+  mono        -1193    11857    -5394    -1826    52.16     9.34   -18.30
+  m_swml      -1185     5859    -2803  -753.42    90.90    51.23    27.50
+  crs_l       -1185     5858    -2802  -753.23    90.88    51.22    27.50
+  cro_l       -1193     1258    -1266   195.52   -46.46    -7.76    -7.34
+  pho_l       -1897     2490    -4096     1167   -67.93    -8.03    -6.66
+  ml_sp     -712.54     5774    -4572     1049  -151.15    -2.26    -0.54
+  ml_sn     -393.50  -618.10     4670    -1067   154.10     2.29     0.58
+  Sense diff  -319.04     6392    -9242     2116  -305.26    -4.55    -1.12
+opu v3, -V 300 ms late (RAIL_OK at 0.456 s); t =   -0.20   -0.01   +0.05   +0.30   +1.00   +2.00   +2.80 s
+  vap         16857    16857    16857    16857    16857    16857    16857
+  van        593.03   -13168   -16857   -16857   -16857   -16857   -16857
+  s_pre      891.20  -581.56  -573.05  -543.95  -471.06  -383.31  -325.04
+  s_mute       1459  -582.02  -573.51  -544.40  -471.51  -383.77  -325.50
+  s_fpin     177.25  -299.23  -228.22   -73.69    -2.30    -0.27    -1.11
+  s_fpost      1458  -937.86  -715.18  -230.51    -6.61    -0.26    -2.90
+  s_panl     655.60  -497.40   -85.82    67.37   -11.32    -0.19     0.03
+  mixl       677.17    -0.02     0.08     0.12     0.10     0.10     0.10
+  mix_l        1193   -11874    -2051     1605  -272.59    -7.02    -1.63
+  m_c16        1046   -11499    -1469     1824   -79.79   123.36    76.26
+  m_u2bo       1192   -11499    -1469     1824   -79.75   123.40    76.30
+  pre_l      928.28   -10719  -433.18     1976     7.04    73.36    -1.34
+  m_u5ap      98.50    -2513   811.82   325.93     7.45   -14.18   -10.91
+  post_l       1257    -6401     3922   382.23   115.34   -21.52     4.53
+  mono         1193   -12499     7843   764.37   230.57   -43.14     8.97
+  m_swml       1183    -6293     4030   201.87    60.67   -68.58   -30.04
+  crs_l        1182    -6292     4029   201.82    60.66   -68.56   -30.04
+  cro_l        1193    -1366     1585  -403.30    61.56    -6.94    -3.48
+  pho_l        1997    -2634     4858    -1523    57.01    -3.25    -3.66
+  ml_sp      690.31    -5869     5678    -1654   206.35    -2.15     3.85
+  ml_sn      376.97   943.32    -5802     1686  -210.82     2.26    -3.94
+  Sense diff   313.34    -6813    11481    -3340   417.17    -4.41     7.78
+opu v3, +V 300 ms late (RAIL_OK at 0.449 s); t =   -0.20   -0.01   +0.05   +0.30   +1.00   +2.00   +2.80 s
+  vap       -593.03    12468    16857    16857    16857    16857    16857
+  van        -16857   -16857   -16857   -16857   -16857   -16857   -16857
+  s_pre       -1355    90.85    87.90    82.32    70.29    56.31    47.15
+  s_mute      -1459    90.38    87.44    81.85    69.82    55.84    46.68
+  s_fpin    -190.51   191.55   144.47    42.48    -4.94    -6.89    -6.77
+  s_fpost     -1458   601.33   453.71   133.82   -14.90   -21.00   -20.63
+  s_panl    -677.07   526.71   161.54   -43.05     7.21     0.18     0.03
+  mixl      -697.80     0.22     0.14     0.09     0.10     0.10     0.10
+  mix_l       -1193    11839     3853    -1030   169.63     1.87    -1.63
+  m_c16       -1052    11518     3269    -1452  -123.38  -171.66  -106.11
+  m_u2bo      -1192    11518     3269    -1452  -123.34  -171.62  -106.07
+  pre_l     -936.64    10837     2212    -1925  -203.39   -63.40    16.16
+  m_u5ap    -112.07     2627  -310.39  -511.65     9.74     7.20    -0.88
+  post_l      -1256     6871    -2444    -1122    61.49     6.88   -11.95
+  mono        -1193    11856    -4888    -2245   122.88    13.66   -23.99
+  m_swml      -1185     6781    -2564  -963.44   131.88    52.48    24.34
+  crs_l       -1185     6779    -2563  -963.19   131.85    52.46    24.33
+  cro_l       -1193     1555    -1219   163.13   -38.28    -9.68    -7.47
+  pho_l       -1897     3344    -4162     1163   -66.19    -9.54    -6.60
+  ml_sp     -712.54     5760    -4544   953.08  -134.96    -7.63    -0.49
+  ml_sn     -393.49    -2275     4641  -968.70   137.48     7.76     0.54
+  Sense diff  -319.05     8034    -9184     1922  -272.44   -15.40    -1.03
+
+=== (b) Power-up with one rail late, the upstream op-amps with their CM range. Per output: the step at the un-mute (2.80 s after RAIL_OK; differential mV at the connector, phones at the jack into 32R) | for "no output mute": the largest excursion during the power-up. N = 24 strips coherent, levels A (faders, C/R, phones at "0"). Models: cm1 = OPS no phase reversal, cm2 = OPS TI-like CM clamp, opu = round 2 (no CM limit); v3 / v0 = output stages off below 3 V / driving at any supply; offsets typ (60 nA, +0.1 mV, coherent) or zero (saturation term alone). RAIL_OK s = when RAIL_OK rises ===
+configuration                  model   offs case            RAIL_OK |    main L |      mono |     C/R L |  phones L
+no output mute                 cm1 v3  typ  together          0.151 |      3996 |     -5013 |      2081 |      2807
+no output mute                 cm1 v3  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ |       REJ
+no output mute                 cm1 v3  typ  -V 100 ms late    0.254 |     -5712 |      8177 |     -3571 |     -3366
+no output mute                 cm1 v3  typ  -V 300 ms late    0.456 |     11043 |     19022 |     -3696 |     -4841
+no output mute                 cm1 v3  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ |       REJ
+no output mute                 cm1 v3  typ  +V 100 ms late    0.247 |      5521 |      7384 |      3722 |      3892
+no output mute                 cm1 v3  typ  +V 300 ms late    0.449 |     -9720 |    -16573 |      3853 |      5844
+
+no output mute                 cm2 v3  typ  together          0.151 |       REJ |       REJ |       REJ |       REJ
+no output mute                 cm2 v3  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ |       REJ
+no output mute                 cm2 v3  typ  -V 100 ms late    0.254 |     13407 |     23084 |      4249 |      5626
+no output mute                 cm2 v3  typ  -V 300 ms late    0.456 |     21143 |     33438 |      6732 |      8660
+no output mute                 cm2 v3  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ |       REJ
+no output mute                 cm2 v3  typ  +V 100 ms late    0.247 |       REJ |       REJ |       REJ |       REJ
+no output mute                 cm2 v3  typ  +V 300 ms late    0.449 |     -9729 |    -16882 |     -3182 |      4726
+
+as built / option 4 (series)   cm1 v3  typ  together          0.151 |      1.23 |      2.47 |      2.35 |     -5.36
+as built / option 4 (series)   cm1 v3  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm1 v3  typ  -V 100 ms late    0.254 |      1.84 |      3.70 |      3.18 |     -5.28
+as built / option 4 (series)   cm1 v3  typ  -V 300 ms late    0.456 |      6.77 |     13.56 |      1.17 |     -5.27
+as built / option 4 (series)   cm1 v3  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm1 v3  typ  +V 100 ms late    0.247 |     -1.25 |     -2.49 |      1.01 |     -6.12
+as built / option 4 (series)   cm1 v3  typ  +V 300 ms late    0.449 |      2.02 |      4.06 |      2.89 |     -6.61
+
+as built / option 4 (series)   cm1 v0  typ  together          0.151 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm1 v0  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm1 v0  typ  -V 100 ms late    0.254 |      3.53 |      7.09 |      3.80 |     -5.17
+as built / option 4 (series)   cm1 v0  typ  -V 300 ms late    0.456 |      8.07 |     16.17 |      1.32 |     -5.22
+as built / option 4 (series)   cm1 v0  typ  +V 10 ms late     0.154 |     -2.18 |     -4.34 |      1.04 |     -6.23
+as built / option 4 (series)   cm1 v0  typ  +V 100 ms late    0.247 |     -2.72 |     -5.41 |      1.07 |     -6.41
+as built / option 4 (series)   cm1 v0  typ  +V 300 ms late    0.449 |     -2.68 |     -5.32 |      2.75 |     -6.87
+
+as built / option 4 (series)   cm2 v3  typ  together          0.151 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm2 v3  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm2 v3  typ  -V 100 ms late    0.254 |      2.92 |      5.86 |      6.12 |     -4.73
+as built / option 4 (series)   cm2 v3  typ  -V 300 ms late    0.456 |      9.32 |     18.66 |      7.92 |     -2.80
+as built / option 4 (series)   cm2 v3  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm2 v3  typ  +V 100 ms late    0.247 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm2 v3  typ  +V 300 ms late    0.449 |      2.12 |      4.26 |      2.96 |     -6.64
+
+as built / option 4 (series)   opu v3  typ  together          0.151 |     -0.16 |     -0.30 |      1.71 |     -5.66
+as built / option 4 (series)   opu v3  typ  -V 10 ms late     0.162 |     -0.17 |     -0.31 |      1.72 |     -5.66
+as built / option 4 (series)   opu v3  typ  -V 100 ms late    0.254 |      0.89 |      1.80 |      2.28 |     -5.53
+as built / option 4 (series)   opu v3  typ  -V 300 ms late    0.456 |      7.64 |     15.31 |      0.70 |     -5.41
+as built / option 4 (series)   opu v3  typ  +V 10 ms late     0.154 |     -0.16 |     -0.29 |      1.71 |     -5.67
+as built / option 4 (series)   opu v3  typ  +V 100 ms late    0.247 |      0.76 |      1.54 |      1.32 |     -5.77
+as built / option 4 (series)   opu v3  typ  +V 300 ms late    0.449 |      2.77 |      5.56 |      3.59 |     -6.58
+
+as built / option 4 (series)   cm1 v3  zero together          0.151 |      1.28 |      2.56 |      0.63 |      0.39
+as built / option 4 (series)   cm1 v3  zero -V 10 ms late     0.162 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm1 v3  zero -V 100 ms late    0.254 |      2.04 |      4.08 |      1.47 |      0.62
+as built / option 4 (series)   cm1 v3  zero -V 300 ms late    0.456 |      6.96 |     13.92 |     -0.70 |      1.90
+as built / option 4 (series)   cm1 v3  zero +V 10 ms late     0.154 |       REJ |       REJ |       REJ |       REJ
+as built / option 4 (series)   cm1 v3  zero +V 100 ms late    0.247 |     -1.22 |     -2.44 |     -1.36 |     -0.48
+as built / option 4 (series)   cm1 v3  zero +V 300 ms late    0.449 |      2.00 |      3.99 |      1.17 |     -0.95
+
+option 1 (shunt)               cm1 v3  typ  together          0.151 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v3  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v3  typ  -V 100 ms late    0.254 |      1.60 |      3.21 |      0.96 | -3366/-0.21
+option 1 (shunt)               cm1 v3  typ  -V 300 ms late    0.456 |      1.18 |      2.38 |      0.68 | -4838/-1.52
+option 1 (shunt)               cm1 v3  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v3  typ  +V 100 ms late    0.247 |     -1.19 |     -2.37 |      1.01 | 3892/0.14
+option 1 (shunt)               cm1 v3  typ  +V 300 ms late    0.449 |      2.04 |      4.10 |      1.34 | 5844/0.83
+
+option 1 (shunt)               cm1 v0  typ  together          0.151 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v0  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v0  typ  -V 100 ms late    0.254 |      2.52 |      5.05 |      0.98 | -3841/-0.40
+option 1 (shunt)               cm1 v0  typ  -V 300 ms late    0.456 |      1.65 |      3.31 |      0.65 | -4890/-1.68
+option 1 (shunt)               cm1 v0  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v0  typ  +V 100 ms late    0.247 |     -2.05 |     -4.09 |      1.07 | 4805/0.35
+option 1 (shunt)               cm1 v0  typ  +V 300 ms late    0.449 |      1.75 |      3.51 |      1.40 | 5844/1.05
+
+option 1 (shunt)               cm2 v3  typ  together          0.151 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm2 v3  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm2 v3  typ  -V 100 ms late    0.254 |      2.91 |      5.83 |      1.42 | 5630/0.30
+option 1 (shunt)               cm2 v3  typ  -V 300 ms late    0.456 |      6.93 |     13.87 |      1.09 | 8667/-2.16
+option 1 (shunt)               cm2 v3  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm2 v3  typ  +V 100 ms late    0.247 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm2 v3  typ  +V 300 ms late    0.449 |       REJ |       REJ |       REJ | REJ/REJ
+
+option 1 (shunt)               opu v3  typ  together          0.151 |      0.05 |      0.11 |      0.92 | -27.63/0.04
+option 1 (shunt)               opu v3  typ  -V 10 ms late     0.162 |      0.05 |      0.11 |      0.92 | 341.09/0.04
+option 1 (shunt)               opu v3  typ  -V 100 ms late    0.254 |      0.35 |      0.71 |      0.86 | -3649/-0.28
+option 1 (shunt)               opu v3  typ  -V 300 ms late    0.456 |     -1.70 |     -3.39 |      0.70 | 4795/-1.77
+option 1 (shunt)               opu v3  typ  +V 10 ms late     0.154 |      0.05 |      0.12 |      0.92 | -203.75/0.04
+option 1 (shunt)               opu v3  typ  +V 100 ms late    0.247 |      0.45 |      0.91 |      0.94 | 3376/0.11
+option 1 (shunt)               opu v3  typ  +V 300 ms late    0.449 |      2.79 |      5.59 |      1.47 | 4671/0.96
+
+option 1 (shunt)               cm1 v3  zero together          0.151 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v3  zero -V 10 ms late     0.162 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v3  zero -V 100 ms late    0.254 |      1.61 |      3.22 |      0.16 | -3366/-0.25
+option 1 (shunt)               cm1 v3  zero -V 300 ms late    0.456 |      1.21 |      2.41 |     -0.66 | -4836/-1.56
+option 1 (shunt)               cm1 v3  zero +V 10 ms late     0.154 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 (shunt)               cm1 v3  zero +V 100 ms late    0.247 |     -1.18 |     -2.37 |     -0.19 | 3892/0.10
+option 1 (shunt)               cm1 v3  zero +V 300 ms late    0.449 |      2.01 |      4.02 |      0.47 | 5844/0.79
+
+option 1 + input mute (pre, B) cm1 v3  typ  together          0.151 |     22.54 |     45.09 |      7.47 | 466.48/11.51
+option 1 + input mute (pre, B) cm1 v3  typ  -V 10 ms late     0.162 |     28.55 |     57.10 |      9.09 | 341.03/14.08
+option 1 + input mute (pre, B) cm1 v3  typ  -V 100 ms late    0.254 |     20.52 |     41.05 |      3.42 | 1424/5.10
+option 1 + input mute (pre, B) cm1 v3  typ  -V 300 ms late    0.456 |     -8.17 |    -16.34 |    -21.37 | -1704/-34.07
+option 1 + input mute (pre, B) cm1 v3  typ  +V 10 ms late     0.154 |    -31.96 |    -63.92 |     -8.15 | 446.05/-13.17
+option 1 + input mute (pre, B) cm1 v3  typ  +V 100 ms late    0.247 |    -17.70 |    -35.39 |      1.67 | -1076/1.87
+option 1 + input mute (pre, B) cm1 v3  typ  +V 300 ms late    0.449 |     34.32 |     68.64 |     30.90 | 1405/48.56
+
+option 1 + input mute (pre, B) cm1 v0  typ  together          0.151 |     24.40 |     48.80 |      7.95 | 476.46/12.28
+option 1 + input mute (pre, B) cm1 v0  typ  -V 10 ms late     0.162 |     31.21 |     62.43 |      9.86 | 374.53/15.30
+option 1 + input mute (pre, B) cm1 v0  typ  -V 100 ms late    0.254 |     32.30 |     64.60 |      6.87 | 1424/10.56
+option 1 + input mute (pre, B) cm1 v0  typ  -V 300 ms late    0.456 |     -2.08 |     -4.15 |    -19.34 | -1736/-30.86
+option 1 + input mute (pre, B) cm1 v0  typ  +V 10 ms late     0.154 |    -34.58 |    -69.16 |     -8.92 | 445.92/-14.38
+option 1 + input mute (pre, B) cm1 v0  typ  +V 100 ms late    0.247 |    -28.14 |    -56.29 |     -3.66 | -1076/-6.09
+option 1 + input mute (pre, B) cm1 v0  typ  +V 300 ms late    0.449 |     26.55 |     53.11 |     28.54 | 1432/44.84
+
+option 1 + input mute (pre, B) cm2 v3  typ  together          0.151 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 + input mute (pre, B) cm2 v3  typ  -V 10 ms late     0.162 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 + input mute (pre, B) cm2 v3  typ  -V 100 ms late    0.254 |     16.21 |     32.43 |     -5.72 | 5424/-9.35
+option 1 + input mute (pre, B) cm2 v3  typ  -V 300 ms late    0.456 |     46.56 |     93.13 |    -44.50 | 5424/-70.61
+option 1 + input mute (pre, B) cm2 v3  typ  +V 10 ms late     0.154 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 + input mute (pre, B) cm2 v3  typ  +V 100 ms late    0.247 |       REJ |       REJ |       REJ | REJ/REJ
+option 1 + input mute (pre, B) cm2 v3  typ  +V 300 ms late    0.449 |       REJ |       REJ |       REJ | REJ/REJ
+
+option 1 + input mute (pre, B) opu v3  typ  together          0.151 |     -1.25 |     -2.49 |      0.92 | -5.64/1.09
+option 1 + input mute (pre, B) opu v3  typ  -V 10 ms late     0.162 |     -0.94 |     -1.87 |      0.90 | 341.02/0.97
+option 1 + input mute (pre, B) opu v3  typ  -V 100 ms late    0.254 |     -6.42 |    -12.84 |     -4.90 | 1424/-8.05
+option 1 + input mute (pre, B) opu v3  typ  -V 300 ms late    0.456 |    -20.94 |    -41.87 |    -25.51 | -1704/-40.61
+option 1 + input mute (pre, B) opu v3  typ  +V 10 ms late     0.154 |     -1.16 |     -2.32 |      0.99 | -204.48/1.21
+option 1 + input mute (pre, B) opu v3  typ  +V 100 ms late    0.247 |     12.62 |     25.24 |      8.67 | -1076/13.41
+option 1 + input mute (pre, B) opu v3  typ  +V 300 ms late    0.449 |     48.63 |     97.25 |     35.42 | 1405/55.73
+
+With the group modules (4 sub pans + 8 stereo-return L sides routed to MIX), cm1 v3, typ:
+as built / option 4 (series)   cm1 v3  typ  -V 10 ms late     0.162 |      1.69 |      3.40 |      2.75 |     -5.21
+as built / option 4 (series)   cm1 v3  typ  -V 100 ms late    0.254 |     -2.16 |     -4.29 |      3.06 |     -5.67
+as built / option 4 (series)   cm1 v3  typ  -V 300 ms late    0.456 |     -3.03 |     -6.05 |      0.82 |     -5.76
+as built / option 4 (series)   cm1 v3  typ  +V 10 ms late     0.154 |     -2.41 |     -4.80 |      1.05 |     -6.33
+as built / option 4 (series)   cm1 v3  typ  +V 100 ms late    0.247 |      2.79 |      5.60 |      0.94 |     -5.86
+as built / option 4 (series)   cm1 v3  typ  +V 300 ms late    0.449 |      4.16 |      8.34 |      4.34 |     -5.92
+option 1 (shunt)               cm1 v3  typ  -V 10 ms late     0.162 |      1.66 |      3.33 |      0.98 |      0.15
+option 1 (shunt)               cm1 v3  typ  -V 100 ms late    0.254 |      0.54 |      1.09 |      1.12 |      0.30
+option 1 (shunt)               cm1 v3  typ  -V 300 ms late    0.456 |     -3.05 |     -6.08 |      0.82 |     -1.31
+option 1 (shunt)               cm1 v3  typ  +V 10 ms late     0.154 |     -1.98 |     -3.95 |      1.06 |      0.14
+option 1 (shunt)               cm1 v3  typ  +V 100 ms late    0.247 |     -0.39 |     -0.76 |      0.94 |     -0.34
+option 1 (shunt)               cm1 v3  typ  +V 300 ms late    0.449 |      4.17 |      8.35 |      1.37 |      0.64
+option 1 + input mute (pre, B) cm1 v3  typ  -V 10 ms late     0.162 |     32.28 |     64.56 |     10.18 |     15.80
+option 1 + input mute (pre, B) cm1 v3  typ  -V 100 ms late    0.254 |      0.87 |      1.74 |     -2.51 |     -4.26
+option 1 + input mute (pre, B) cm1 v3  typ  -V 300 ms late    0.456 |    -55.23 |   -110.45 |    -35.14 |    -55.83
+option 1 + input mute (pre, B) cm1 v3  typ  +V 10 ms late     0.154 |    -39.87 |    -79.74 |    -10.47 |    -16.84
+option 1 + input mute (pre, B) cm1 v3  typ  +V 100 ms late    0.247 |     -0.63 |     -1.26 |      4.45 |      6.74
+option 1 + input mute (pre, B) cm1 v3  typ  +V 300 ms late    0.449 |     76.71 |    153.41 |     43.27 |     68.14
+
+=== Run accounting of the invocation above (python3 om_upstream_skew.py all 2, stopped by hand during its timer part, so it printed no accounting; counted from its tables): 136 runs (6 diag + 130 skew); every REJ row in the skew table is a run rejected by the round-3 checks after the 4x-finer-step retry: 35 rows, all with the CM-limited models (cm1 / cm2), at the ngspice 'timestep too small' in the first ~20 ms of the ramp; no opu v3 run rejected. The sections below come from a second invocation of the same file version: python3 om_upstream_skew.py timer,pop 2
+
+om_upstream_skew.py timer,pop: parts timer, pop
+
+=== Timer: series contact (as built / option 4). Time after RAIL_OK from which the open Sense-node difference (phones: the amp output) stays within 1 mV / 10 mV of its final value, and that final (standing) value, mV. A contact closing later makes a step < 1 mV plus the standing DC. ">tst" = not within the run (RAIL_OK + 7.4 s). N = 24 coherent, levels A ===
+model   offs case            |      main L t1/t10 s, DC mV |        mono t1/t10 s, DC mV |       C/R L t1/t10 s, DC mV |    phones L t1/t10 s, DC mV
+cm1 v3  typ  -V 100 ms late  |  3.72 /  2.32,   -0.01 |  4.27 /  2.44,   -0.01 |  2.90 /  1.65,    0.90 |  2.27 /  1.71,   -5.60
+cm1 v3  typ  -V 300 ms late  |  3.93 /  2.54,   -0.07 |  4.93 /  2.85,   -0.13 |  2.69 /  1.67,    0.87 |  3.05 /  1.69,   -5.44
+cm1 v3  typ  +V 300 ms late  |  4.49 /  1.47,    0.10 |  5.10 /  2.52,    0.21 |  2.91 /  1.69,    0.95 |  2.73 /  1.22,   -5.81
+opu v3  typ  -V 100 ms late  |  2.48 /  2.15,    0.00 |  2.98 /  2.29,    0.02 |  2.84 /  1.66,    0.90 |  2.11 /  1.50,   -5.59
+opu v3  typ  -V 300 ms late  |  4.58 /  2.71,   -0.07 |  5.21 /  2.86,   -0.12 |  2.57 /  1.65,    0.87 |  3.01 /  1.65,   -5.43
+opu v3  typ  +V 300 ms late  |  4.73 /  2.42,    0.09 |  5.29 /  2.62,    0.19 |  2.98 /  1.64,    0.95 |  2.73 /  1.24,   -5.82
+
+Option 1 (shunt) and option 1 + input mute released at T after RAIL_OK (worst skew cases of the table above, cm1 v3 / opu v3, typ): the step at the release, mV
+configuration                  model   case             T s |    main L |      mono |     C/R L
+option 1 (shunt)               cm1 v3  -V 300 ms late   3.5 |     -1.07 |     -2.13 |      0.85
+option 1 (shunt)               cm1 v3  -V 300 ms late   4.5 |     -0.62 |     -1.22 |      0.86
+option 1 (shunt)               cm1 v3  -V 300 ms late   6.0 |     -0.16 |     -0.30 |      0.86
+option 1 (shunt)               cm1 v3  +V 300 ms late   3.5 |      1.78 |      3.58 |      0.96
+option 1 (shunt)               cm1 v3  +V 300 ms late   4.5 |      0.78 |      1.57 |      0.95
+option 1 (shunt)               cm1 v3  +V 300 ms late   6.0 |      0.18 |      0.38 |      0.96
+option 1 (shunt)               opu v3  -V 300 ms late   3.5 |     -1.65 |     -3.29 |      0.88
+option 1 (shunt)               opu v3  -V 300 ms late   4.5 |     -0.84 |     -1.66 |      0.88
+option 1 (shunt)               opu v3  -V 300 ms late   6.0 |     -0.17 |     -0.33 |      0.86
+option 1 (shunt)               opu v3  +V 300 ms late   3.5 |      2.36 |      4.74 |      0.93
+option 1 (shunt)               opu v3  +V 300 ms late   4.5 |      0.97 |      1.95 |      0.94
+option 1 (shunt)               opu v3  +V 300 ms late   6.0 |      0.19 |      0.40 |      0.96
+
+=== (c) Random-sign population (rails together, beh vmin 3, levels A): 24 strips + 4 sub pans + 8 stereo returns (all routed to MIX) + the master, every op-amp input drawn independently; the step at the un-mute (no output mute: the power-up peak), |mV|, median / 95th percentile over 2000 draws, and the signed coherent check against om_upstream (60 nA in every input, +0.1 mV, 24 strips, no groups) ===
+as built / option 4 (series)   superposition check (composed / direct, mV): main L -0.179 / -0.164; mono -0.329 / -0.300; C/R L +1.713 / +1.712; phones L -5.665 / -5.663
+as built / option 4 (series)   S0:  main L   0.149 /   0.425 | mono   0.346 /   1.039 | C/R L   1.455 /   4.171 | phones L   4.872 /  14.797 |
+as built / option 4 (series)   S1:  main L   0.404 /   0.681 | mono   0.812 /   1.511 | C/R L   1.756 /   4.350 | phones L   6.151 /  15.858 |
+
+option 1 (shunt)               superposition check (composed / direct, mV): main L +0.047 / +0.049; mono +0.110 / +0.114; C/R L +0.921 / +0.920; phones L +0.044 / +0.042
+option 1 (shunt)               S0:  main L   0.061 /   0.179 | mono   0.188 /   0.470 | C/R L   0.786 /   2.250 | phones L   0.016 /   0.046 |
+option 1 (shunt)               S1:  main L   0.146 /   0.256 | mono   0.300 /   0.609 | C/R L   0.996 /   2.398 | phones L   0.072 /   0.102 |
+
+S0: IB zero-mean (sigma 75 nA); S1: IB mean +60 nA into the pins (sigma 60 nA); IOS sigma 31 nA, VOS sigma 125 uV (OPA1656 0.63 mV), all clipped at the SBOS450C / SBOS901C maxima. Phones: series K6 only in the series configuration; shunt: unmuted; 1+im: input ladder only.
+
+=== Run accounting (round 3 checks: no abort message, raw time vector to tstop without holes, no .options interp): 126 runs, 126 good at the first attempt
+retried with a 4x finer maximum step and then good: 0; REJECTED (tables print REJ): 0

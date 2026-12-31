@@ -1,0 +1,634 @@
+# om_phones.out (2026-11-13): output of sim/review/output_mute/om_phones.py and om_phones_stab.py, run by section:
+#   python3 sim/review/output_mute/om_phones.py normal|up|down|muted|shorts|track|fet 4..6
+#   OM_TIMEOUT=1200 python3 sim/review/output_mute/om_phones.py ti 5     (TI's OPA161x macro; k6win runs with it)
+#   python3 sim/review/output_mute/om_phones_stab.py all 4; python3 sim/review/output_mute/om_phones_stab.py table
+# ('om_phones.py all' runs every om_phones.py section in this order.) The TI run of A with the -V crowbar timed out twice
+# (2 x 1200 s); the K6-window table after the TI table gives that case (the A and N circuits are the same until K6 opens).
+om_phones.py: master phones output options (see the docstring). Option names ending in * ran with looser tolerances (reltol 1e-3 or 3e-3): F1 / F1s always, the others only after the default run failed; TI-model runs use reltol 1e-3 throughout.
+
+=== Normal operation (beh, AC about the operating point, PHONES at the top, relays / switches closed) ===
+gain CRS -> jack (dB; the composite is +9.9 dB), loss into the cans re no load, Zout at the jack (ohm), LF -3 dB corner into 32R (Hz)
+option                                      open 1k    300R     32R     16R  32R 20Hz  16R 20Hz  Zout 20      1k     20k f-3dB 32R
+as built: series K6, tap PHO, 2R2              9.83   -0.00   -0.02   -0.04     -0.07     -0.09    0.075   0.087   0.874       < 5
+shunt K6, tap PHO, 2R2                         9.83   -0.00   -0.00   -0.00     -0.05     -0.05    0.002   0.043   0.866       < 5
+shunt, tap BUF, R_out 2R2                      9.83   -0.06   -0.58   -1.12     -0.63     -1.17    2.201   2.202   2.360       < 5
+shunt, tap BUF, R_out 4R7                      9.83   -0.14   -1.19   -2.24     -1.24     -2.29    4.701   4.702   4.802       < 5
+shunt, tap BUF, R_out 10R                      9.83   -0.28   -2.36   -4.22     -2.41     -4.27   10.001  10.002  10.073       < 5
+shunt, tap BUF, R_out 22R                      9.83   -0.61   -4.55   -7.51     -4.60     -7.57   22.001  22.001  22.060       < 5
+shunt, tap BUF, R_out 47R                      9.83   -1.26   -7.85  -11.90     -7.90    -11.96   47.001  47.001  47.054       < 5
+C 470u NP after PHO + 1K bleed                 9.83   -0.00   -0.01   -0.03     -1.20     -3.40   16.929   0.300   0.854      11.2
+C 1000u                                        9.83   -0.00   -0.01   -0.03     -0.34     -1.06    7.957   0.126   0.862       5.6
+C 2200u                                        9.83   -0.00   -0.01   -0.03     -0.12     -0.30    3.617   0.058   0.867       < 5
+PhotoMOS AQV252G, Ron 0.08 typ                 9.83   -0.00   -0.02   -0.04     -0.07     -0.10    0.080   0.091   0.874       < 5
+PhotoMOS, Ron 0.12 max                         9.83   -0.00   -0.03   -0.07     -0.08     -0.12    0.120   0.128   0.881       < 5
+F1 rail switch (no change in the path)         9.83   -0.00   -0.00   -0.00     -0.05     -0.05    0.002   0.043   0.866       < 5
+PhotoMOS open (muted), programme feedthrough re the playing level (dB): Coff 200 pF (AQV252G at 0 V) / 850 pF (TLP3547)
+  Coff  200 pF into   32R: 1 kHz   -87.9 dB, 20 kHz   -61.9 dB
+  Coff  200 pF into  300R: 1 kHz   -68.7 dB, 20 kHz   -42.7 dB
+  Coff  850 pF into   32R: 1 kHz   -75.3 dB, 20 kHz   -49.3 dB
+  Coff  850 pF into  300R: 1 kHz   -56.2 dB, 20 kHz   -30.1 dB
+
+=== Power-up, no programme, beh, vmin 0 V, cans 32R: muted window (0 .. un-mute) and the step at un-mute ===
+cans = peak at the jack while muted (mV); t>10mV / t>100mV = time the jack spends above (ms); LME pk = peak LME49600 current (mA); P10 = worst 10 ms mean LME dissipation (W); step = peak jack change in the 0.3 s after un-mute (mV; for a shunt contact it includes a sub-ms spike at the opening instant whose size depends on the time step: 2R2 6.5-31 mV, 10R 4.6-5.1, 22R 3.6-4.2 at 200 / 20 us); settled = the DC step 0.25-0.3 s later; for N / C there is no un-mute: the whole run counts
+case                 option                             cans  t>10mV  t>100mV  LME pk  P10 W     step  settled
+both rails together  N  no relay                        27.4    84.6      0.0     0.9   0.25        -        -
+both rails together  A  series K6 (as built)             0.0     0.0      0.0     0.0   0.25      6.0      6.0
+both rails together  B  shunt, tap PHO                  17.1    80.1      0.0   228.6   1.94    880.7      0.1
+both rails together  B2 shunt, tap BUF, 2R2              0.8     0.0      0.0    10.4   0.30     30.7      5.4
+both rails together  B2 shunt, tap BUF, 10R              0.2     0.0      0.0     2.6   0.26      7.2      4.5
+both rails together  B2 shunt, tap BUF, 22R              0.1     0.0      0.0     1.2   0.25      3.5      3.5
+both rails together  B2 shunt, tap BUF, 47R              0.0     0.0      0.0     0.6   0.25      2.4      2.4
+both rails together  C  1000u NP + 1K                   27.2    14.5      0.0     0.9   0.25        -        -
+both rails together  D  PhotoMOS series                  0.1     0.0      0.0     0.0   0.25      6.0      6.0
+both rails together  F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00    107.2      6.3
+both rails together  F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00    107.1      6.3
+-V 10 ms late        N  no relay                       355.9   238.6     22.4    11.2   0.25        -        -
+-V 10 ms late        A  series K6 (as built)             0.0     0.0      0.0     0.1   0.25      6.0      6.0
+-V 10 ms late        B  shunt, tap PHO                  16.9    80.8      0.0   225.2   1.96    863.0      0.1
+-V 10 ms late        B2 shunt, tap BUF, 2R2              3.4     0.0      0.0    45.0   0.32     24.3      5.4
+-V 10 ms late        B2 shunt, tap BUF, 10R              1.9     0.0      0.0    25.8   0.27      4.6      4.5
+-V 10 ms late        B2 shunt, tap BUF, 22R              1.2     0.0      0.0    15.6   0.26      3.5      3.5
+-V 10 ms late        B2 shunt, tap BUF, 47R              0.6     0.0      0.0     8.6   0.25      2.4      2.4
+-V 10 ms late        C  1000u NP + 1K                  287.7    99.3     45.3     9.3   0.25        -        -
+-V 10 ms late        D  PhotoMOS series                  0.0     0.0      0.0     0.1   0.25      6.0      6.0
+-V 10 ms late        F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00    108.8      6.3
+-V 10 ms late        F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00    101.3      6.3
+-V 30 ms late        N  no relay                      1056.5   344.4    108.9    33.2   0.26        -        -
+-V 30 ms late        A  series K6 (as built)             0.0     0.0      0.0     0.2   0.25      6.0      6.0
+-V 30 ms late        B  shunt, tap PHO                  16.6    90.2      0.0   221.7   2.02    915.0      0.1
+-V 30 ms late        B2 shunt, tap BUF, 2R2             10.0     0.0      0.0   133.0   0.36      9.1      5.4
+-V 30 ms late        B2 shunt, tap BUF, 10R              5.8     0.0      0.0    77.0   0.29      4.9      4.5
+-V 30 ms late        B2 shunt, tap BUF, 22R              3.5     0.0      0.0    46.5   0.27      3.5      3.5
+-V 30 ms late        B2 shunt, tap BUF, 47R              1.9     0.0      0.0    25.5   0.26      2.4      2.4
+-V 30 ms late        C  1000u NP + 1K                  724.9   241.1     92.6    23.5   0.26        -        -
+-V 30 ms late        D  PhotoMOS series                  0.0     0.0      0.0     0.2   0.25      6.0      6.0
+-V 30 ms late        F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00    108.8      6.3
+-V 30 ms late        F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00    101.3      6.3
+-V 100 ms late       N  no relay                      1231.0   510.9    275.3    38.6   0.35        -        -
+-V 100 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.2   0.25      6.0      6.0
+-V 100 ms late       B  shunt, tap PHO                  17.4   198.8      0.0   218.0   2.30    914.9      0.1
+-V 100 ms late       B2 shunt, tap BUF, 2R2             13.5    74.8      0.0   180.6   1.46     30.7      5.4
+-V 100 ms late       B2 shunt, tap BUF, 10R              7.2     0.0      0.0    95.9   0.79      4.6      4.5
+-V 100 ms late       B2 shunt, tap BUF, 22R              4.1     0.0      0.0    55.2   0.48      3.5      3.5
+-V 100 ms late       B2 shunt, tap BUF, 47R              2.2     0.0      0.0    29.3   0.29      2.4      2.4
+-V 100 ms late       C  1000u NP + 1K                 1393.5   437.8    177.6    45.1   0.29        -        -
+-V 100 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.2   0.25      6.0      6.0
+-V 100 ms late       F1 phones rails switched*           0.1     0.0      0.0     0.0   0.00    108.8      6.3
+-V 100 ms late       F1s rails: FET + Schottky*          0.2     0.0      0.0     0.0   0.00    101.3      6.3
+-V 300 ms late       N  no relay                      1476.7   772.3    536.7    46.5   0.72        -        -
+-V 300 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.4   0.25      6.0      6.0
+-V 300 ms late       B  shunt, tap PHO                  19.2   441.4      0.0   226.3   2.96    915.0      0.1
+-V 300 ms late       B2 shunt, tap BUF, 2R2             14.1   313.6      0.0   187.5   2.96     30.7      5.4
+-V 300 ms late       B2 shunt, tap BUF, 10R              8.0     0.0      0.0   107.8   1.61      4.9      4.5
+-V 300 ms late       B2 shunt, tap BUF, 22R              4.8     0.0      0.0    65.0   0.98      3.5      3.5
+-V 300 ms late       B2 shunt, tap BUF, 47R              2.6     0.0      0.0    35.7   0.57      2.4      2.4
+-V 300 ms late       C  1000u NP + 1K                 1757.1   614.0    329.8    57.1   0.35        -        -
+-V 300 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.4   0.25      6.0      6.0
+-V 300 ms late       F1 phones rails switched*           0.2     0.0      0.0     0.0   0.00    108.8      6.6
+-V 300 ms late       F1s rails: FET + Schottky*          0.3     0.0      0.0     0.0   0.00    101.3      6.6
++V 100 ms late       N  no relay                       921.6   487.8    251.6    28.9   0.29        -        -
++V 100 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.2   0.25      6.0      6.0
++V 100 ms late       B  shunt, tap PHO                  19.8   101.7      0.0   264.3   1.99    875.8      0.1
++V 100 ms late       B2 shunt, tap BUF, 2R2              5.9     0.0      0.0    78.6   0.72      6.5      5.4
++V 100 ms late       B2 shunt, tap BUF, 10R              4.1     0.0      0.0    55.4   0.51      4.6      4.5
++V 100 ms late       B2 shunt, tap BUF, 22R              2.8     0.0      0.0    38.1   0.37      3.5      3.5
++V 100 ms late       B2 shunt, tap BUF, 47R              1.7     0.0      0.0    23.1   0.28      2.4      2.4
++V 100 ms late       C  1000u NP + 1K                 1339.6   419.7    171.1    43.4   0.28        -        -
++V 100 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.2   0.25      6.0      6.0
++V 100 ms late       F1 phones rails switched*           0.1     0.0      0.0     0.0   0.00    105.8      6.3
++V 100 ms late       F1s rails: FET + Schottky*          0.2     0.0      0.0     0.0   0.00    108.8      6.3
++V 300 ms late       N  no relay                      1202.8   746.8    510.8    37.8   0.58        -        -
++V 300 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.4   0.25      6.0      6.0
++V 300 ms late       B  shunt, tap PHO                  22.8   121.9      0.0   304.2   2.14    326.7      0.1
++V 300 ms late       B2 shunt, tap BUF, 2R2              8.4     0.0      0.0   112.5   1.41     30.7      5.4
++V 300 ms late       B2 shunt, tap BUF, 10R              5.5     0.0      0.0    74.3   1.02      4.6      4.5
++V 300 ms late       B2 shunt, tap BUF, 22R              3.7     0.0      0.0    50.1   0.73      3.5      3.5
++V 300 ms late       B2 shunt, tap BUF, 47R              2.2     0.0      0.0    30.0   0.49      2.4      2.4
++V 300 ms late       C  1000u NP + 1K                 1788.7   635.4    323.8    58.1   0.33        -        -
++V 300 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.4   0.25      6.0      6.0
++V 300 ms late       F1 phones rails switched*           0.2     0.0      0.0     0.0   0.00    105.9      6.5
++V 300 ms late       F1s rails: FET + Schottky*          0.3     0.0      0.0     0.0   0.00    108.8      6.5
+
+=== Power-up, no programme, beh, vmin 4.5 V, cans 32R: muted window (0 .. un-mute) and the step at un-mute ===
+cans = peak at the jack while muted (mV); t>10mV / t>100mV = time the jack spends above (ms); LME pk = peak LME49600 current (mA); P10 = worst 10 ms mean LME dissipation (W); step = peak jack change in the 0.3 s after un-mute (mV; for a shunt contact it includes a sub-ms spike at the opening instant whose size depends on the time step: 2R2 6.5-31 mV, 10R 4.6-5.1, 22R 3.6-4.2 at 200 / 20 us); settled = the DC step 0.25-0.3 s later; for N / C there is no un-mute: the whole run counts
+case                 option                             cans  t>10mV  t>100mV  LME pk  P10 W     step  settled
+both rails together  N  no relay                        28.6    84.5      0.0     0.9   0.25        -        -
+both rails together  A  series K6 (as built)             0.0     0.0      0.0     0.0   0.25      6.0      6.0
+both rails together  B  shunt, tap PHO                  17.3    81.8      0.0   231.8   1.94    914.8      0.1
+both rails together  B2 shunt, tap BUF, 2R2              0.9     0.0      0.0    12.0   0.30     30.7      5.4
+both rails together  B2 shunt, tap BUF, 10R              0.2     0.0      0.0     2.8   0.26      4.6      4.5
+both rails together  B2 shunt, tap BUF, 22R              0.1     0.0      0.0     1.3   0.25      3.5      3.5
+both rails together  B2 shunt, tap BUF, 47R              0.0     0.0      0.0     0.6   0.25      2.4      2.4
+both rails together  C  1000u NP + 1K                   28.5    14.4      0.0     0.9   0.25        -        -
+both rails together  D  PhotoMOS series                  0.0     0.0      0.0     0.0   0.25      6.0      6.0
+both rails together  F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00     74.3      6.3
+both rails together  F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00     72.6      6.3
+-V 10 ms late        N  no relay                        28.5    84.5      0.0     0.9   0.25        -        -
+-V 10 ms late        A  series K6 (as built)             0.0     0.0      0.0     0.0   0.25      6.0      6.0
+-V 10 ms late        B  shunt, tap PHO                  17.5    83.8      0.0   234.3   1.94    799.3      0.1
+-V 10 ms late        B2 shunt, tap BUF, 2R2              0.9     0.0      0.0    12.0   0.30     30.7      5.4
+-V 10 ms late        B2 shunt, tap BUF, 10R              0.2     0.0      0.0     2.8   0.26      4.6      4.5
+-V 10 ms late        B2 shunt, tap BUF, 22R              0.1     0.0      0.0     1.3   0.25      3.5      3.5
+-V 10 ms late        B2 shunt, tap BUF, 47R              0.0     0.0      0.0     0.6   0.25      2.4      2.4
+-V 10 ms late        C  1000u NP + 1K                   28.2    14.2      0.0     0.9   0.25        -        -
+-V 10 ms late        D  PhotoMOS series                  0.0     0.0      0.0     0.0   0.25      6.0      6.0
+-V 10 ms late        F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00     73.3      6.3
+-V 10 ms late        F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00     72.1      6.3
+-V 30 ms late        N  no relay                       474.3   163.1      7.0    14.9   0.25        -        -
+-V 30 ms late        A  series K6 (as built)             0.0     0.0      0.0     0.1   0.25      6.0      6.0
+-V 30 ms late        B  shunt, tap PHO                  18.4    82.0      0.0   246.5   1.95    905.6      0.1
+-V 30 ms late        B2 shunt, tap BUF, 2R2              4.6     0.0      0.0    61.2   0.31      6.5      5.4
+-V 30 ms late        B2 shunt, tap BUF, 10R              2.6     0.0      0.0    34.6   0.26      4.6      4.5
+-V 30 ms late        B2 shunt, tap BUF, 22R              1.6     0.0      0.0    20.8   0.25      3.5      3.5
+-V 30 ms late        B2 shunt, tap BUF, 47R              0.9     0.0      0.0    11.5   0.25      2.4      2.4
+-V 30 ms late        C  1000u NP + 1K                  457.8    63.9      6.5    14.8   0.25        -        -
+-V 30 ms late        D  PhotoMOS series                  0.1     0.0      0.0     0.1   0.25      6.0      6.0
+-V 30 ms late        F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00     73.3      6.3
+-V 30 ms late        F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00     75.2      6.3
+-V 100 ms late       N  no relay                      1230.9   439.5    206.3    38.6   0.35        -        -
+-V 100 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.2   0.25      6.0      6.0
+-V 100 ms late       B  shunt, tap PHO                  18.7   159.2      0.0   250.3   2.18    609.1      0.1
+-V 100 ms late       B2 shunt, tap BUF, 2R2             13.5    51.1      0.0   180.6   1.46     30.6      5.4
+-V 100 ms late       B2 shunt, tap BUF, 10R              7.2     0.0      0.0    95.9   0.79      4.6      4.5
+-V 100 ms late       B2 shunt, tap BUF, 22R              4.1     0.0      0.0    55.2   0.48      3.5      3.5
+-V 100 ms late       B2 shunt, tap BUF, 47R              2.2     0.0      0.0    29.3   0.28      2.4      2.4
+-V 100 ms late       C  1000u NP + 1K                 1206.4   362.0    132.9    39.0   0.27        -        -
+-V 100 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.2   0.25      6.0      6.0
+-V 100 ms late       F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00     73.3      6.3
+-V 100 ms late       F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00     73.7      6.3
+-V 300 ms late       N  no relay                      1410.6   722.0    488.6    44.4   0.72        -        -
+-V 300 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.4   0.25      6.0      6.0
+-V 300 ms late       B  shunt, tap PHO                  19.1   411.1      0.0   250.3   2.96    915.0      0.1
+-V 300 ms late       B2 shunt, tap BUF, 2R2             13.5   284.7      0.0   180.6   2.96     30.7      5.4
+-V 300 ms late       B2 shunt, tap BUF, 10R              7.7     0.0      0.0   103.2   1.61      4.6      4.5
+-V 300 ms late       B2 shunt, tap BUF, 22R              4.6     0.0      0.0    62.2   0.98      3.5      3.5
+-V 300 ms late       B2 shunt, tap BUF, 47R              2.5     0.0      0.0    34.1   0.57      2.4      2.4
+-V 300 ms late       C  1000u NP + 1K                 1732.2   593.1    309.8    56.2   0.34        -        -
+-V 300 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.4   0.25      6.0      6.0
+-V 300 ms late       F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00     73.3      6.6
+-V 300 ms late       F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00     76.9      6.6
++V 100 ms late       N  no relay                       921.4   415.5    182.1    28.9   0.29        -        -
++V 100 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.2   0.25      6.0      6.0
++V 100 ms late       B  shunt, tap PHO                  19.0    95.4      0.0   254.4   1.95    914.8      0.1
++V 100 ms late       B2 shunt, tap BUF, 2R2              5.9     0.0      0.0    78.6   0.72     30.7      5.4
++V 100 ms late       B2 shunt, tap BUF, 10R              4.1     0.0      0.0    55.4   0.51      4.6      4.5
++V 100 ms late       B2 shunt, tap BUF, 22R              2.8     0.0      0.0    38.1   0.37      3.5      3.5
++V 100 ms late       B2 shunt, tap BUF, 47R              1.7     0.0      0.0    23.1   0.27      2.4      2.4
++V 100 ms late       C  1000u NP + 1K                 1110.4   339.2    126.3    35.9   0.27        -        -
++V 100 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.2   0.25      6.0      6.0
++V 100 ms late       F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00     72.5      6.3
++V 100 ms late       F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00     77.0      6.3
++V 300 ms late       N  no relay                      1142.9   696.5    463.0    36.0   0.58        -        -
++V 300 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.4   0.25      6.0      6.0
++V 300 ms late       B  shunt, tap PHO                  22.4   119.8      0.0   299.2   2.12    905.2      0.1
++V 300 ms late       B2 shunt, tap BUF, 2R2              8.0     0.0      0.0   107.2   1.41     24.3      5.4
++V 300 ms late       B2 shunt, tap BUF, 10R              5.3     0.0      0.0    70.6   1.02      4.6      4.5
++V 300 ms late       B2 shunt, tap BUF, 22R              3.5     0.0      0.0    47.6   0.73      3.5      3.5
++V 300 ms late       B2 shunt, tap BUF, 47R              2.1     0.0      0.0    28.6   0.49      2.4      2.4
++V 300 ms late       C  1000u NP + 1K                 1757.2   615.4    304.6    57.0   0.33        -        -
++V 300 ms late       D  PhotoMOS series                  0.0     0.0      0.0     0.4   0.25      6.0      6.0
++V 300 ms late       F1 phones rails switched*           0.0     0.0      0.0     0.0   0.00     72.4      6.5
++V 300 ms late       F1s rails: FET + Schottky*          0.0     0.0      0.0     0.0   0.00     76.2      6.5
+
+=== Power-up, no programme, beh, vmin 0 V, cans 300R: muted window (0 .. un-mute) and the step at un-mute ===
+cans = peak at the jack while muted (mV); t>10mV / t>100mV = time the jack spends above (ms); LME pk = peak LME49600 current (mA); P10 = worst 10 ms mean LME dissipation (W); step = peak jack change in the 0.3 s after un-mute (mV; for a shunt contact it includes a sub-ms spike at the opening instant whose size depends on the time step: 2R2 6.5-31 mV, 10R 4.6-5.1, 22R 3.6-4.2 at 200 / 20 us); settled = the DC step 0.25-0.3 s later; for N / C there is no un-mute: the whole run counts
+case                 option                             cans  t>10mV  t>100mV  LME pk  P10 W     step  settled
+both rails together  N  no relay                        28.8    84.5      0.0     0.1   0.25        -        -
+both rails together  A  series K6 (as built)             0.0     0.0      0.0     0.0   0.25      6.0      6.0
+both rails together  B2 shunt, tap BUF, 22R              0.1     0.0      0.0     1.2   0.25      5.6      5.6
+both rails together  C  1000u NP + 1K                   28.6    46.2      0.0     0.1   0.25        -        -
+both rails together  D  PhotoMOS series                  0.8     0.0      0.0     0.0   0.25      6.0      6.0
+-V 30 ms late        N  no relay                      1345.0   360.2    126.0     4.7   0.25        -        -
+-V 30 ms late        A  series K6 (as built)             0.0     0.0      0.0     0.2   0.25      6.0      6.0
+-V 30 ms late        B2 shunt, tap BUF, 22R              3.5     0.0      0.0    46.5   0.27      5.6      5.6
+-V 30 ms late        C  1000u NP + 1K                 1244.3   323.2    149.1     5.6   0.25        -        -
+-V 30 ms late        D  PhotoMOS series                  0.6     0.0      0.0     0.2   0.25      6.0      6.0
+-V 300 ms late       N  no relay                      1883.1   785.0    550.7     6.7   0.26        -        -
+-V 300 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.4   0.25      6.0      6.0
+-V 300 ms late       B2 shunt, tap BUF, 22R              4.9     0.0      0.0    65.0   0.98      5.6      5.6
+-V 300 ms late       C  1000u NP + 1K                 2757.6   765.2    578.8    12.4   0.28        -        -
+-V 300 ms late       D  PhotoMOS series                  0.2     0.0      0.0     0.4   0.25      6.0      6.0
++V 100 ms late       N  no relay                      1362.8   516.8    282.4     4.7   0.25        -        -
++V 100 ms late       A  series K6 (as built)             0.0     0.0      0.0     0.2   0.25      6.0      6.0
++V 100 ms late       B2 shunt, tap BUF, 22R              2.8     0.0      0.0    38.1   0.37      5.6      5.6
++V 100 ms late       C  1000u NP + 1K                 1277.5   484.2    306.8     5.7   0.26        -        -
++V 100 ms late       D  PhotoMOS series                  0.4     0.0      0.0     0.2   0.25      6.0      6.0
+
+=== Power-down and faults at t0, playing before (relays closed), no programme, beh, vmin 0 V, cans 32R ===
+cans = peak change at the jack after t0 (mV, re its level before: the ~6 mV offset); first = first change > 10 mV (ms after t0); t>10mV / t>100mV = time the change exceeds (ms); end = |jack| 0.50 s after t0 (mV: a standing fault level); LME end = its mean current then (mA); P_LME / P_Rout then (W); rel = relay / switch release (ms after t0)
+case                                       option                                 cans  first  t>10mV  t>100mV      end  LME end  P_LME P_Rout    rel
+mains-off, +V falls 30 ms first            N  no relay                           927.1   64.5    41.9     34.2      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            B  shunt, tap PHO                      11.9   68.4    22.9      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            B2 shunt, tap BUF, 2R2                 11.5   68.9    21.5      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            B2 shunt, tap BUF, 10R                  8.7  never     0.0      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            B2 shunt, tap BUF, 22R                  6.4  never     0.0      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            B2 shunt, tap BUF, 47R                  4.1  never     0.0      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            C  1000u NP + 1K                      781.9   64.5   189.6     90.4      0.1      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, +V falls 30 ms first            F1 phones rails switched*             347.0   20.8     4.6      1.5      0.0      0.0  -0.00  0.000   13.6
+mains-off, +V falls 30 ms first            F1s rails: FET + Schottky*            632.5   25.3     6.1      2.7      0.0      0.0  -0.00  0.000   13.6
+mains-off, +V falls 30 ms first            D  PhotoMOS, 1 ms off (TLP3547)         6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   13.5
+mains-off, -V falls 30 ms first            N  no relay                          1236.6   64.1    42.3     35.1      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            B  shunt, tap PHO                      19.5   65.8    29.5      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            B2 shunt, tap BUF, 2R2                 19.1   66.0    28.9      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            B2 shunt, tap BUF, 10R                 11.7   68.9    20.5      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            B2 shunt, tap BUF, 22R                  7.7  never     0.0      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            B2 shunt, tap BUF, 47R                  4.6  never     0.0      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            C  1000u NP + 1K                     1018.5   64.1   227.0    104.6      0.2      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, -V falls 30 ms first            F1 phones rails switched*             321.7   18.2     3.7      1.3      0.0      0.0  -0.00  0.000   10.8
+mains-off, -V falls 30 ms first            F1s rails: FET + Schottky*            593.1   23.1     4.9      2.1      0.0      0.0  -0.00  0.000   10.8
+mains-off, -V falls 30 ms first            D  PhotoMOS, 1 ms off (TLP3547)         6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   10.7
+mains-off, both, +V 0.288 / -V 0.243 V/ms  N  no relay                           759.9   56.3    21.9     14.3      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  B  shunt, tap PHO                      10.6   59.7     2.9      0.0      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  B2 shunt, tap BUF, 2R2                 10.3   60.3     1.4      0.0      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  B2 shunt, tap BUF, 10R                  7.9  never     0.0      0.0      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  B2 shunt, tap BUF, 22R                  5.9  never     0.0      0.0      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  B2 shunt, tap BUF, 47R                  3.8  never     0.0      0.0      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  C  1000u NP + 1K                      708.9   56.3   124.4     22.9      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  F1 phones rails switched*              69.5   18.4     2.7      0.0      0.0      0.0  -0.00  0.000   11.1
+mains-off, both, +V 0.288 / -V 0.243 V/ms  F1s rails: FET + Schottky*            128.3   23.0     3.7      0.3      0.0      0.0  -0.00  0.000   11.1
+mains-off, both, +V 0.288 / -V 0.243 V/ms  D  PhotoMOS, 1 ms off (TLP3547)         6.0  never     0.0      0.0      0.0      0.0  -0.00  0.000   11.0
+-V crowbar (1 ms to -0.9 V), +V stays      N  no relay                           521.7    7.8   492.2    491.7    515.7     16.1   0.39  0.001    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      A  series K6 (as built)               170.6    7.8     0.9      0.4      0.0      0.0   0.13  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B  shunt, tap PHO                     295.7    7.8   491.4      1.4      5.8     77.8   1.41  0.013    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 2R2                295.4    7.8   490.9      1.3      5.8     77.8   1.41  0.013    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 10R                247.2    7.8     1.8      1.2      3.0     40.3   0.79  0.016    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 22R                197.6    7.8     1.8      1.0      1.7     23.1   0.51  0.012    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 47R                139.3    7.9     1.8      0.6      0.9     12.2   0.33  0.007    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      C  1000u NP + 1K                      433.2    7.8   157.8     66.2      0.0      0.0   0.13  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.13  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      F1 phones rails switched*             103.8    8.1     2.6      0.1      0.2      0.0   0.00  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      F1s rails: FET + Schottky*            128.6   14.1     3.1      0.2      0.3      0.0   0.00  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      D  PhotoMOS, 1 ms off (TLP3547)         6.1  never     0.0      0.0      0.0      0.0   0.13  0.000    0.1
++V crowbar (1 ms to +0.9 V), -V stays      N  no relay                           355.2    8.2   491.8    491.1    349.2     10.9   0.31  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      A  series K6 (as built)                80.4    8.2     0.5      0.0      0.0      0.0   0.13  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B  shunt, tap PHO                     178.1    8.2     1.5      0.8      5.9     78.9   1.43  0.014    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 2R2                177.8    8.2     1.5      0.7      2.2     30.0   0.63  0.002    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 10R                153.5    8.2     1.5      0.6      1.6     21.0   0.48  0.004    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 22R                127.0    8.2     1.5      0.4      1.1     14.4   0.37  0.005    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 47R                 93.3    8.3     1.4      0.0      0.6      8.7   0.27  0.004    0.2
++V crowbar (1 ms to +0.9 V), -V stays      C  1000u NP + 1K                      300.0    8.2   178.7     63.0      0.0      0.0   0.13  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.13  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      F1 phones rails switched*             106.2    8.2     3.2      0.2      0.2      0.0   0.00  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      F1s rails: FET + Schottky*            121.5   14.2     3.7      0.3      0.3      0.0   0.00  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      D  PhotoMOS, 1 ms off (TLP3547)         6.0  never     0.0      0.0      0.0      0.0   0.13  0.000    0.2
+-V lost by its load (68 ms, to +0.45 V)    N  no relay                          1595.3   62.5   437.5    437.1   1589.3     49.7   0.87  0.005   10.5
+-V lost by its load (68 ms, to +0.45 V)    A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.12  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    B  shunt, tap PHO                      23.0   64.1   435.9      0.0     17.0    227.7   3.63  0.114   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 2R2                 22.7   64.3   435.7      0.0     17.0    227.7   3.63  0.114   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 10R                 13.8   67.0   433.0      0.0      9.2    123.3   1.99  0.152   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 22R                  8.9  never     0.0      0.0      5.3     71.1   1.19  0.111   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 47R                  5.2  never     0.0      0.0      2.8     37.7   0.68  0.067   10.5
+-V lost by its load (68 ms, to +0.45 V)    C  1000u NP + 1K                     1301.1   62.5   206.3    112.2      1.0      0.1   0.12  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    D  PhotoMOS series                      6.9  never     0.0      0.0      0.9      0.0   0.12  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    F1 phones rails switched*             317.6   17.9     3.8      1.2      1.1      0.0   0.00  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    F1s rails: FET + Schottky*            593.7   22.8     4.8      2.2      1.2      0.0  -0.00  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    D  PhotoMOS, 1 ms off (TLP3547)         6.9  never     0.0      0.0      0.9      0.0   0.12  0.000   10.5
++V lost by its load (68 ms, to -0.45 V)    N  no relay                          1214.8   62.9   437.1    436.5   1208.8     37.8   0.70  0.003   13.2
++V lost by its load (68 ms, to -0.45 V)    A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.12  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    B  shunt, tap PHO                      13.7   66.6   433.4      0.0      7.7    102.5   1.78  0.023   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 2R2                 13.3   67.1   432.9      0.0      7.7    102.5   1.78  0.023   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 10R                 10.0  never     0.0      0.0      5.4     72.5   1.27  0.052   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 22R                  7.3  never     0.0      0.0      3.7     49.8   0.90  0.054   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 47R                  4.7  never     0.0      0.0      2.3     30.1   0.58  0.043   13.2
++V lost by its load (68 ms, to -0.45 V)    C  1000u NP + 1K                     1016.6   62.9   245.7    125.9      1.2      0.1   0.12  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    D  PhotoMOS series                      6.9  never     0.0      0.0      0.9      0.0   0.12  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    F1 phones rails switched*             350.6   20.4     4.6      1.5      1.1      0.0   0.00  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    F1s rails: FET + Schottky*            612.9   24.9     6.1      2.7      1.2      0.0  -0.00  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    D  PhotoMOS, 1 ms off (TLP3547)         6.9  never     0.0      0.0      0.9      0.0   0.12  0.000   13.2
+20 ms dip to +/-12 V                       N  no relay                             0.0  never     0.0      0.0      6.0      0.2   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       B  shunt, tap PHO                       6.0  never     0.0      0.0      5.9     79.0   1.56  0.014   -0.0
+20 ms dip to +/-12 V                       B2 shunt, tap BUF, 2R2                  5.6  never     0.0      0.0      0.2      2.6   0.29  0.000   -0.0
+20 ms dip to +/-12 V                       B2 shunt, tap BUF, 10R                  4.5  never     0.0      0.0      0.0      0.6   0.26  0.000   -0.0
+20 ms dip to +/-12 V                       B2 shunt, tap BUF, 22R                  3.5  never     0.0      0.0      0.0      0.3   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       B2 shunt, tap BUF, 47R                  2.4  never     0.0      0.0      0.0      0.1   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       C  1000u NP + 1K                        0.0  never     0.0      0.0      0.0      0.0   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       D  PhotoMOS series*                     6.0  never     0.0      0.0      0.0      0.0   0.25  0.000   -0.1
+20 ms dip to +/-12 V                       F1 phones rails switched*               8.4  never     0.0      0.0      0.0      0.0   0.00  0.000   -0.0
+20 ms dip to +/-12 V                       F1s rails: FET + Schottky*              6.3  never     0.0      0.0      0.0      0.0   0.00  0.000   -0.0
+20 ms dip to +/-12 V                       D  PhotoMOS, 1 ms off (TLP3547)         6.0  never     0.0      0.0      0.0      0.0   0.25  0.000   -0.0
+
+=== Power-down and faults at t0, playing before (relays closed), no programme, beh, vmin 0 V, cans 300R ===
+cans = peak change at the jack after t0 (mV, re its level before: the ~6 mV offset); first = first change > 10 mV (ms after t0); t>10mV / t>100mV = time the change exceeds (ms); end = |jack| 0.50 s after t0 (mV: a standing fault level); LME end = its mean current then (mA); P_LME / P_Rout then (W); rel = relay / switch release (ms after t0)
+case                                       option                                 cans  first  t>10mV  t>100mV      end  LME end  P_LME P_Rout    rel
+-V crowbar (1 ms to -0.9 V), +V stays      N  no relay                           635.5    7.8   492.2    491.8    629.4      2.1   0.16  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 2R2                358.4    7.8   491.4      1.5      5.8     77.8   1.41  0.013    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 10R                349.6    7.8     1.9      1.4      3.0     40.3   0.79  0.016    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 22R                336.8    7.8     1.9      1.4      1.7     23.1   0.51  0.012    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 47R                312.9    7.8     1.9      1.3      0.9     12.2   0.33  0.007    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      C  1000u NP + 1K                      602.4    7.8   492.2    442.4     84.9      0.4   0.14  0.000    0.1
++V crowbar (1 ms to +0.9 V), -V stays      N  no relay                           522.6    8.2   491.8    491.3    516.5      1.7   0.16  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 2R2                260.8    8.2     1.5      1.0      2.2     30.0   0.63  0.002    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 10R                254.6    8.2     1.5      1.0      1.6     21.0   0.48  0.004    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 22R                245.5    8.2     1.5      1.0      1.1     14.4   0.37  0.005    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 47R                228.7    8.2     1.5      0.9      0.7      8.7   0.27  0.004    0.2
++V crowbar (1 ms to +0.9 V), -V stays      C  1000u NP + 1K                      490.5    8.2   491.8    410.7     75.3      0.3   0.14  0.000    0.2
+-V lost by its load (68 ms, to +0.45 V)    N  no relay                          1950.5   62.5   437.5    437.1   1944.4      6.5   0.22  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 2R2                 23.0   64.2   435.8      0.0     17.1    227.7   3.63  0.114   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 10R                 15.1   66.1   433.9      0.0      9.2    123.3   1.99  0.152   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 22R                 10.9   69.2   430.8      0.0      5.3     71.1   1.19  0.111   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 47R                  8.0  never     0.0      0.0      2.8     37.7   0.68  0.067   10.5
+-V lost by its load (68 ms, to +0.45 V)    C  1000u NP + 1K                     1842.3   62.5   437.5    437.1    328.7      1.5   0.14  0.000   10.5
++V lost by its load (68 ms, to -0.45 V)    N  no relay                          1794.7   62.9   437.1    436.7   1788.7      6.0   0.21  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 2R2                 13.6   66.8   433.2      0.0      7.7    102.5   1.78  0.023   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 10R                 11.2   68.7   431.3      0.0      5.4     72.5   1.27  0.052   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 22R                  9.3  never     0.0      0.0      3.7     49.8   0.90  0.054   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 47R                  7.4  never     0.0      0.0      2.3     30.1   0.58  0.043   13.2
++V lost by its load (68 ms, to -0.45 V)    C  1000u NP + 1K                     1681.2   62.9   437.1    436.7    323.3      1.4   0.14  0.000   13.2
+
+=== Power-down and faults at t0, playing before (relays closed), no programme, beh, vmin 4.5 V, cans 32R ===
+cans = peak change at the jack after t0 (mV, re its level before: the ~6 mV offset); first = first change > 10 mV (ms after t0); t>10mV / t>100mV = time the change exceeds (ms); end = |jack| 0.50 s after t0 (mV: a standing fault level); LME end = its mean current then (mA); P_LME / P_Rout then (W); rel = relay / switch release (ms after t0)
+case                                       option                                 cans  first  t>10mV  t>100mV      end  LME end  P_LME P_Rout    rel
+mains-off, +V falls 30 ms first            N  no relay                           925.1   64.5    18.6     17.1      0.0      0.0   0.00  0.000   13.5
+mains-off, +V falls 30 ms first            A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   13.5
+mains-off, +V falls 30 ms first            B2 shunt, tap BUF, 22R                  6.4  never     0.0      0.0      0.0      0.0   0.00  0.000   13.5
+mains-off, +V falls 30 ms first            C  1000u NP + 1K                      781.9   64.5    18.3     17.1      0.2      0.0   0.00  0.000   13.5
+mains-off, +V falls 30 ms first            D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   13.5
+mains-off, +V falls 30 ms first            F1 phones rails switched*               6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   13.6
+mains-off, +V falls 30 ms first            F1s rails: FET + Schottky*            282.6   25.3     0.8      0.4      0.0      0.0   0.00  0.000   13.6
+mains-off, -V falls 30 ms first            N  no relay                          1234.1   64.1    19.1     17.8      0.1      0.0   0.00  0.000   10.7
+mains-off, -V falls 30 ms first            A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   10.7
+mains-off, -V falls 30 ms first            B2 shunt, tap BUF, 22R                  7.7  never     0.0      0.0      0.0      0.0   0.00  0.000   10.7
+mains-off, -V falls 30 ms first            C  1000u NP + 1K                     1018.5   64.1    18.9     17.8      0.3      0.0   0.00  0.000   10.7
+mains-off, -V falls 30 ms first            D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   10.7
+mains-off, -V falls 30 ms first            F1 phones rails switched*               6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   10.8
+mains-off, -V falls 30 ms first            F1s rails: FET + Schottky*            196.3   23.1     0.6      0.2      0.0      0.0   0.00  0.000   10.8
+mains-off, both, +V 0.288 / -V 0.243 V/ms  N  no relay                           213.0   56.3     1.9      1.0      0.0      0.0   0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  B2 shunt, tap BUF, 22R                  4.2  never     0.0      0.0      0.0      0.0   0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  C  1000u NP + 1K                      206.4   56.3     1.8      1.0      0.0      0.0   0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   11.0
+mains-off, both, +V 0.288 / -V 0.243 V/ms  F1 phones rails switched*               6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   11.1
+mains-off, both, +V 0.288 / -V 0.243 V/ms  F1s rails: FET + Schottky*              6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   11.1
+-V crowbar (1 ms to -0.9 V), +V stays      N  no relay                           521.7    7.8   492.2    491.7    515.7     16.1   0.39  0.001    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      A  series K6 (as built)               170.6    7.8     0.9      0.4      0.0      0.0   0.13  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 22R                197.6    7.8     1.8      1.0      1.7     23.1   0.51  0.012    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      C  1000u NP + 1K                      433.2    7.8   157.8     66.2      0.0      0.0   0.13  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.13  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      F1 phones rails switched*               6.0  never     0.0      0.0      0.0      0.0   0.00  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      F1s rails: FET + Schottky*              6.0  never     0.0      0.0      0.0      0.0   0.00  0.000    0.1
++V crowbar (1 ms to +0.9 V), -V stays      N  no relay                           355.2    8.2   491.8    491.1    349.2     10.9   0.31  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      A  series K6 (as built)                80.4    8.2     0.5      0.0      0.0      0.0   0.13  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 22R                127.0    8.2     1.5      0.4      1.1     14.4   0.37  0.005    0.2
++V crowbar (1 ms to +0.9 V), -V stays      C  1000u NP + 1K                      300.0    8.2   178.7     63.0      0.0      0.0   0.13  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.13  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      F1 phones rails switched*               6.0  never     0.0      0.0      0.0      0.0   0.00  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      F1s rails: FET + Schottky*              6.0  never     0.0      0.0      0.0      0.0   0.00  0.000    0.2
+-V lost by its load (68 ms, to +0.45 V)    N  no relay                          1595.3   62.5   437.5    437.1   1589.3     49.7   0.87  0.005   10.5
+-V lost by its load (68 ms, to +0.45 V)    A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.12  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 22R                  8.9  never     0.0      0.0      5.3     71.1   1.19  0.111   10.5
+-V lost by its load (68 ms, to +0.45 V)    C  1000u NP + 1K                     1301.1   62.5   206.3    112.2      1.0      0.1   0.12  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    D  PhotoMOS series                      6.9  never     0.0      0.0      0.9      0.0   0.12  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    F1 phones rails switched*               6.9  never     0.0      0.0      0.9      0.0   0.00  0.000   10.5
+-V lost by its load (68 ms, to +0.45 V)    F1s rails: FET + Schottky*            201.5   22.8     0.6      0.3      0.9      0.0   0.00  0.000   10.5
++V lost by its load (68 ms, to -0.45 V)    N  no relay                          1214.8   62.9   437.1    436.5   1208.8     37.8   0.70  0.003   13.2
++V lost by its load (68 ms, to -0.45 V)    A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.12  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 22R                  7.3  never     0.0      0.0      3.7     49.8   0.90  0.054   13.2
++V lost by its load (68 ms, to -0.45 V)    C  1000u NP + 1K                     1016.6   62.9   245.7    125.9      1.2      0.1   0.12  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    D  PhotoMOS series                      6.9  never     0.0      0.0      0.9      0.0   0.12  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    F1 phones rails switched*               6.9  never     0.0      0.0      0.9      0.0   0.00  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    F1s rails: FET + Schottky*            259.4   24.9     0.8      0.4      0.9      0.0   0.00  0.000   13.2
+20 ms dip to +/-12 V                       N  no relay                             0.0  never     0.0      0.0      6.0      0.2   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       A  series K6 (as built)                 6.0  never     0.0      0.0      0.0      0.0   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       B2 shunt, tap BUF, 22R                  3.5  never     0.0      0.0      0.0      0.3   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       C  1000u NP + 1K                        0.0  never     0.0      0.0      0.0      0.0   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       D  PhotoMOS series                      6.0  never     0.0      0.0      0.0      0.0   0.25  0.000   -0.0
+20 ms dip to +/-12 V                       F1 phones rails switched*               6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   -0.0
+20 ms dip to +/-12 V                       F1s rails: FET + Schottky*              6.0  never     0.0      0.0      0.0      0.0   0.00  0.000   -0.0
+
+=== Programme while muted (both rails up, relay released: the 2.8 s of every power-up, a re-arm after a dip, a failed coil), beh, PHONES at the top, 32R cans, 1 kHz ===
+per side worst: LME49600 peak / rms current, its mean dissipation, R_out dissipation; residual at the jack (through the closed NC contact, 75 mR); the shunt options only (A disconnects, N / C / F1 have no mute)
+option                        CRS  I pk mA   I rms  P_LME W  P_Rout W  P_R3/R4 W  jack pk mV
+B  shunt, tap PHO, 2R2    silence     79.0    79.0     1.56     0.014      0.022        5.91
+B  shunt, tap PHO, 2R2     +0 dBu    439.7   353.4     5.39     0.353      0.458       36.60
+B  shunt, tap PHO, 2R2    +10 dBu    439.7   354.7     5.41     0.356      0.464       36.60
+B  shunt, tap PHO, 2R2    +20 dBu    439.7   355.4     5.42     0.358      0.466       36.60
+B2 2R2                    silence      2.6     2.6     0.29     0.000      0.001        0.20
+B2 2R2                     +0 dBu    439.9   335.7     5.08     0.316      0.380       36.62
+B2 2R2                    +10 dBu    439.7   350.8     5.34     0.348      0.442       36.60
+B2 2R2                    +20 dBu    439.7   354.5     5.41     0.356      0.460       36.59
+B2 4R7                    silence      1.3     1.3     0.27     0.000      0.001        0.09
+B2 4R7                     +0 dBu    436.9   304.8     4.31     0.538      0.284       36.04
+B2 4R7                    +10 dBu    436.5   339.7     4.83     0.682      0.403       35.99
+B2 4R7                    +20 dBu    436.4   349.5     4.99     0.725      0.444       35.97
+B2 10R                    silence      0.6     0.6     0.26     0.000      0.001        0.04
+B2 10R                     +0 dBu    335.4   217.0     2.99     0.526      0.121       25.06
+B2 10R                    +10 dBu    429.3   316.9     3.93     1.209      0.330       34.67
+B2 10R                    +20 dBu    429.0   337.9     4.18     1.385      0.409       34.63
+B2 22R                    silence      0.3     0.3     0.25     0.000      0.001        0.02
+B2 22R                     +0 dBu    154.8   109.2     1.63     0.261      0.032       11.55
+B2 22R                    +10 dBu    411.6   264.2     2.55     1.687      0.202       31.79
+B2 22R                    +20 dBu    411.1   313.2     2.75     2.398      0.339       31.71
+B2 47R                    silence      0.1     0.1     0.25     0.000      0.001        0.01
+B2 47R                     +0 dBu     72.9    51.4     0.90     0.122      0.010        5.42
+B2 47R                    +10 dBu    229.2   159.2     1.43     1.209      0.062       17.05
+B2 47R                    +20 dBu    281.1   226.6     1.35     2.474      0.154       20.89
+A  series (reference)     silence      0.0     0.0     0.25     0.000      0.001        0.00
+A  series (reference)      +0 dBu      0.5     0.3     0.25     0.000      0.001        0.00
+A  series (reference)     +10 dBu      1.6     1.1     0.26     0.000      0.001        0.00
+A  series (reference)     +20 dBu      2.3     2.0     0.25     0.000      0.001        0.00
+
+=== Plug shorts while playing (relays closed), beh, PHONES at the top: a TS (mono) plug grounds the ring (R side); both sides shorted; offsets vos = Vos + IB x 100K at the input ===
+worst side: LME49600 mean / peak current, mean dissipation; R_out; the +/-VP feed resistors R3 / R4 (2R2 2512, 1.5 W); the L level into 32R with a TS plug (dB re no plug)
+option                             case                                  I avg mA  I pk mA  P_LME W  P_Rout W  P_R3/R4 W   L dB
+A / B / N / D (tap at PHO, 2R2)    TS plug, silence, vos 6 mV                48.0     48.0     1.05     0.005      0.011    nan
+A / B / N / D (tap at PHO, 2R2)    TS plug, silence, vos 25 mV              200.0    200.0     3.45     0.088      0.108    nan
+A / B / N / D (tap at PHO, 2R2)    TS plug, 0 dBu at CRS                     94.1    440.6     5.50     0.355      0.164  -1.66
+A / B / N / D (tap at PHO, 2R2)    TS plug, +10 dBu at CRS                   95.6    440.2     5.47     0.358      0.261   7.09
+A / B / N / D (tap at PHO, 2R2)    both shorted, silence, vos +/-25 mV      200.0    200.0     3.36     0.088      0.391    nan
+A / B / N / D (tap at PHO, 2R2)    both shorted, 0 dBu at CRS                94.9    439.7     5.38     0.352      0.457    nan
+A / B / N / D (tap at PHO, 2R2)    both shorted, +10 dBu at CRS              95.7    439.6     5.40     0.356      0.463    nan
+B2 2R2                             TS plug, silence, vos 6 mV                 2.7      2.7     0.29     0.000      0.001    nan
+B2 2R2                             TS plug, silence, vos 25 mV               11.1     11.1     0.44     0.000      0.002    nan
+B2 2R2                             TS plug, 0 dBu at CRS                     76.2    440.8     5.19     0.319      0.139  -1.15
+B2 2R2                             TS plug, +10 dBu at CRS                   89.7    440.4     5.42     0.350      0.245   7.55
+B2 2R2                             both shorted, silence, vos +/-25 mV       11.1     11.1     0.43     0.000      0.004    nan
+B2 2R2                             both shorted, 0 dBu at CRS                77.2    439.9     5.08     0.316      0.381    nan
+B2 2R2                             both shorted, +10 dBu at CRS              89.9    439.8     5.35     0.348      0.442    nan
+B2 4R7                             TS plug, silence, vos 6 mV                 1.3      1.3     0.27     0.000      0.001    nan
+B2 4R7                             TS plug, silence, vos 25 mV                5.3      5.3     0.34     0.000      0.002    nan
+B2 4R7                             TS plug, 0 dBu at CRS                     56.3    437.7     4.39     0.542      0.107  -0.80
+B2 4R7                             TS plug, +10 dBu at CRS                   82.8    437.2     4.91     0.687      0.221   7.89
+B2 4R7                             both shorted, silence, vos +/-25 mV        5.3      5.3     0.34     0.000      0.002    nan
+B2 4R7                             both shorted, 0 dBu at CRS                57.5    436.9     4.32     0.540      0.285    nan
+B2 4R7                             both shorted, +10 dBu at CRS              83.0    436.6     4.84     0.683      0.403    nan
+B2 10R                             TS plug, silence, vos 6 mV                 0.6      0.6     0.26     0.000      0.001    nan
+B2 10R                             TS plug, silence, vos 25 mV                2.5      2.5     0.29     0.000      0.001    nan
+B2 10R                             TS plug, 0 dBu at CRS                     14.9    335.0     3.03     0.527      0.052  -0.47
+B2 10R                             TS plug, +10 dBu at CRS                   69.1    430.0     3.99     1.216      0.180   8.56
+B2 10R                             both shorted, silence, vos +/-25 mV        2.5      2.5     0.29     0.000      0.002    nan
+B2 10R                             both shorted, 0 dBu at CRS                15.9    336.2     3.00     0.527      0.121    nan
+B2 10R                             both shorted, +10 dBu at CRS              69.4    429.3     3.93     1.211      0.330    nan
+B2 22R                             TS plug, silence, vos 6 mV                 0.3      0.3     0.25     0.000      0.001    nan
+B2 22R                             TS plug, silence, vos 25 mV                1.1      1.1     0.27     0.000      0.001    nan
+B2 22R                             TS plug, 0 dBu at CRS                     -0.4    155.0     1.64     0.261      0.018  -0.25
+B2 22R                             TS plug, +10 dBu at CRS                   41.1    412.2     2.58     1.691      0.113   9.09
+B2 22R                             both shorted, silence, vos +/-25 mV        1.1      1.1     0.27     0.000      0.001    nan
+B2 22R                             both shorted, 0 dBu at CRS                -0.4    155.0     1.63     0.261      0.032    nan
+B2 22R                             both shorted, +10 dBu at CRS              41.4    411.6     2.55     1.688      0.202    nan
+B2 47R                             TS plug, silence, vos 6 mV                 0.1      0.1     0.25     0.000      0.001    nan
+B2 47R                             TS plug, silence, vos 25 mV                0.5      0.5     0.26     0.000      0.001    nan
+B2 47R                             TS plug, 0 dBu at CRS                     -0.2     72.9     0.90     0.123      0.008  -0.13
+B2 47R                             TS plug, +10 dBu at CRS                    1.8    229.3     1.44     1.211      0.042   9.57
+B2 47R                             both shorted, silence, vos +/-25 mV        0.5      0.5     0.26     0.000      0.001    nan
+B2 47R                             both shorted, 0 dBu at CRS                -0.2     72.9     0.90     0.123      0.010    nan
+B2 47R                             both shorted, +10 dBu at CRS               1.8    229.3     1.43     1.210      0.062    nan
+C 1000u                            TS plug, silence, vos 6 mV                -0.0      0.0     0.25     0.000      0.001    nan
+C 1000u                            TS plug, silence, vos 25 mV               -0.0      0.0     0.25     0.000      0.001    nan
+C 1000u                            TS plug, 0 dBu at CRS                     10.2    439.0     5.18     0.315      0.107  -1.29
+C 1000u                            TS plug, +10 dBu at CRS                   23.4    434.1     5.14     0.315      0.191   7.03
+C 1000u                            both shorted, silence, vos +/-25 mV       -0.0      0.0     0.25     0.000      0.001    nan
+C 1000u                            both shorted, 0 dBu at CRS                10.6    438.3     5.08     0.313      0.269    nan
+C 1000u                            both shorted, +10 dBu at CRS              23.5    433.6     5.09     0.315      0.298    nan
+
+=== E: no relay (N), rails tracking at the source, beh, vmin 0 V, cans 32R ===
+cans = peak at the jack (mV); t>10mV / t>100mV (ms); end = |jack| at the end (mV)
+case                                                                         cans  t>10mV  t>100mV      end
+up: common start, ramps equal                                                27.4    84.6      0.0        -
+up: common start, -V ramp 2 % slower (ADJ caps sorted)                       27.6    90.1      0.0        -
+up: common start, -V ramp 5 % slower                                         28.8   106.5      0.0        -
+up: common start, -V ramp 20 % slower (47u +/-20 %)                         105.8   143.2      1.2        -
+up: common start, -V ramp 40 % slower                                       196.3   176.6     11.4        -
+up: -V 1 ms late, ramps equal                                                34.3   127.3      0.0        -
+up: -V 3 ms late, ramps equal                                               106.4   164.9     12.6        -
+up: fast common ramp 20 ms, -V 0.5 ms late                                  127.9   103.0      1.4        -
+down: both released together, +V 0.288 / -V 0.243 V/ms                      759.9    21.9     14.3      0.0
+down: both together, equal rates 0.25 V/ms                                    6.0     0.0      0.0      0.0
+down: -V crowbar 1 ms, +V switched off 0.1 ms later, falls by its load      521.3   492.0    489.6    274.7
+down: -V crowbar 1 ms, +V crowbarred 0.2 ms later (cross-triggered)          27.5     3.6      0.0      0.0
+down: +V crowbar 1 ms, -V crowbarred 0.2 ms later (cross-triggered)          22.0     3.3      0.0      0.0
+down: -V lost by its load, +V switched off 1 ms later                       706.4    21.0     13.3      0.0
+
+=== E: no relay (N), rails tracking at the source, beh, vmin 4.5 V, cans 32R ===
+cans = peak at the jack (mV); t>10mV / t>100mV (ms); end = |jack| at the end (mV)
+case                                                                         cans  t>10mV  t>100mV      end
+up: common start, ramps equal                                                28.6    84.5      0.0        -
+up: common start, -V ramp 2 % slower (ADJ caps sorted)                       28.6    84.5      0.0        -
+up: common start, -V ramp 5 % slower                                         28.2    84.6      0.0        -
+up: common start, -V ramp 20 % slower (47u +/-20 %)                          27.9    84.5      0.0        -
+up: common start, -V ramp 40 % slower                                        27.3    84.5      0.0        -
+up: -V 1 ms late, ramps equal                                                28.7    84.5      0.0        -
+up: -V 3 ms late, ramps equal                                                28.7    84.4      0.0        -
+up: fast common ramp 20 ms, -V 0.5 ms late                                   52.8    84.5      0.0        -
+down: both released together, +V 0.288 / -V 0.243 V/ms                      213.0     1.9      1.0      0.0
+down: both together, equal rates 0.25 V/ms                                    6.0     0.0      0.0      0.0
+down: -V crowbar 1 ms, +V switched off 0.1 ms later, falls by its load      521.3    41.9     40.7      0.1
+down: -V crowbar 1 ms, +V crowbarred 0.2 ms later (cross-triggered)           6.0     0.0      0.0      0.0
+down: +V crowbar 1 ms, -V crowbarred 0.2 ms later (cross-triggered)           6.0     0.0      0.0      0.0
+down: -V lost by its load, +V switched off 1 ms later                       139.4     1.4      0.5      0.0
+
+=== F1 / F1s detail, beh, cans 32R: the click when the switches close 2.8 s after power-up, against the turn-on ramp of the switch drive and the skew between the +V and -V switches ===
+ vmin option drive                                  step at switch-on (mV)
+  0.0 F1     1 ms ramp, no skew                                      107.2
+  0.0 F1     1 ms ramp, -V switch 0.1 ms late                        374.2
+  0.0 F1     1 ms ramp, -V switch 1 ms late                         1748.6
+  0.0 F1     10 ms ramp, no skew                                     102.4
+  0.0 F1     10 ms ramp, -V switch 2 ms late                        2477.2
+  0.0 F1     30 ms ramp, no skew                                     103.7
+  0.0 F1     30 ms ramp, -V switch 5 ms late                        4288.0
+  0.0 F1s    1 ms ramp, no skew                                      107.1
+  0.0 F1s    1 ms ramp, -V switch 0.1 ms late                        435.8
+  0.0 F1s    1 ms ramp, -V switch 1 ms late                         1776.8
+  0.0 F1s    10 ms ramp, no skew                                      93.9
+  0.0 F1s    10 ms ramp, -V switch 2 ms late                        2610.3
+  0.0 F1s    30 ms ramp, no skew                                     104.7
+  0.0 F1s    30 ms ramp, -V switch 5 ms late                        5130.4
+  4.5 F1     1 ms ramp, no skew                                       74.3
+  4.5 F1     1 ms ramp, -V switch 0.1 ms late                        100.1
+  4.5 F1     1 ms ramp, -V switch 1 ms late                         1614.7
+  4.5 F1     10 ms ramp, no skew                                      72.6
+  4.5 F1     10 ms ramp, -V switch 2 ms late                        2346.0
+  4.5 F1     30 ms ramp, no skew                                      72.5
+  4.5 F1     30 ms ramp, -V switch 5 ms late                        4196.9
+  4.5 F1s    1 ms ramp, no skew                                       72.6
+  4.5 F1s    1 ms ramp, -V switch 0.1 ms late                        101.6
+  4.5 F1s    1 ms ramp, -V switch 1 ms late                         1636.9
+  4.5 F1s    10 ms ramp, no skew                                      72.7
+  4.5 F1s    10 ms ramp, -V switch 2 ms late                        2451.1
+  4.5 F1s    30 ms ramp, no skew                                      72.2
+  4.5 F1s    30 ms ramp, -V switch 5 ms late                        4977.8
+
+=== Power-down and faults at t0, playing before (relays closed), no programme, ti, vmin 0 V, cans 32R ===
+cans = peak change at the jack after t0 (mV, re its level before: the ~6 mV offset); first = first change > 10 mV (ms after t0); t>10mV / t>100mV = time the change exceeds (ms); end = |jack| 0.10 s after t0 (mV: a standing fault level); LME end = its mean current then (mA); P_LME / P_Rout then (W); rel = relay / switch release (ms after t0)
+case                                       option                                 cans  first  t>10mV  t>100mV      end  LME end  P_LME P_Rout    rel
+-V crowbar (1 ms to -0.9 V), +V stays      N  no relay*                         4322.1    6.5    93.5     93.4   1989.3     62.3   1.03  0.009    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      A  series K6 (as built)            ERROR dn_A: no output | TIMEOUT
+-V crowbar (1 ms to -0.9 V), +V stays      B2 shunt, tap BUF, 22R*              2566.1    6.5    87.2      3.1      6.7     90.3   1.44  0.179    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      C  1000u NP + 1K*                    4160.0    6.5    92.2     76.5    168.9      5.3   0.14  0.000    0.1
+-V crowbar (1 ms to -0.9 V), +V stays      D  PhotoMOS series*                     5.7  never     0.0      0.0      0.0      0.2   0.13  0.000    0.1
++V crowbar (1 ms to +0.9 V), -V stays      N  no relay*                         4277.9    6.5    93.5     93.4   1979.9     62.1   1.03  0.008    0.2
++V crowbar (1 ms to +0.9 V), -V stays      A  series K6 (as built)*             4152.0    6.5     2.2      2.1      0.0      0.2   0.13  0.000    0.1
++V crowbar (1 ms to +0.9 V), -V stays      B2 shunt, tap BUF, 22R*              2534.9    6.5     4.4      3.1      6.7     89.9   1.44  0.177    0.2
++V crowbar (1 ms to +0.9 V), -V stays      C  1000u NP + 1K*                    4107.6    6.5    92.2     76.2    166.9      5.2   0.14  0.000    0.2
++V crowbar (1 ms to +0.9 V), -V stays      D  PhotoMOS series*                     5.7  never     0.0      0.0      0.0      0.2   0.13  0.000    0.2
+-V lost by its load (68 ms, to +0.45 V)    N  no relay*                         8631.1   60.5    39.5     39.4   6433.5    201.9   1.96  0.090   10.4
+-V lost by its load (68 ms, to +0.45 V)    A  series K6 (as built)*                5.7  never     0.0      0.0      0.0      0.8   0.13  0.000   10.4
+-V lost by its load (68 ms, to +0.45 V)    B2 shunt, tap BUF, 22R*                32.6   62.5    37.5      0.0     21.8    292.5   2.80  1.875   10.4
+-V lost by its load (68 ms, to +0.45 V)    C  1000u NP + 1K*                    7494.8   60.5    39.5     39.3   2377.0     77.5   0.88  0.015   10.4
+-V lost by its load (68 ms, to +0.45 V)    D  PhotoMOS series*                     6.6  never     0.0      0.0      0.9      0.8   0.13  0.000   10.4
++V lost by its load (68 ms, to -0.45 V)    N  no relay*                         7493.8   60.6    39.4     39.2   6446.8    198.0   1.92  0.090   13.2
++V lost by its load (68 ms, to -0.45 V)    A  series K6 (as built)*                5.7  never     0.0      0.0      0.0      0.8   0.13  0.000   13.2
++V lost by its load (68 ms, to -0.45 V)    B2 shunt, tap BUF, 22R*                15.8   63.1    36.9      0.0     18.9    224.4   2.41  1.404   13.2
++V lost by its load (68 ms, to -0.45 V)    C  1000u NP + 1K*                    7110.6   60.6    39.4     39.2   2372.5     77.3   0.88  0.014   13.2
++V lost by its load (68 ms, to -0.45 V)    D  PhotoMOS series*                     5.7  never     0.0      0.0      0.9      0.8   0.13  0.000   13.2
+
+=== What the as-built K6 lets through in a one-rail crowbar: the no-relay jack waveform (32R, vmin 0) until K6's NO opens 8.5 ms after RAIL_OK falls (spec section 8 worst case) ===
+model  case                           RAIL_OK ms K6 open ms first >10mV ms  peak mV t>10mV ms t>100mV ms
+beh    -V crowbar (1 ms to -0.9 V)          0.13       8.63           7.81      163      0.80       0.30
+beh    +V crowbar (1 ms to +0.9 V)          0.18       8.68           8.20       70      0.44       0.00
+ti     -V crowbar (1 ms to -0.9 V)          0.16       8.66           6.51     4249      2.15       2.10
+ti     +V crowbar (1 ms to +0.9 V)          0.16       8.66           6.51     4151      2.11       2.04
+
+=== Phones composite stability, TI OPA161x + fitted LME49600 macro (masterdeck), placed trace models ===
+per variant, case and PHONES pot position, each side: phase margin (deg) / crossover (MHz) / closed-loop peak above 1 MHz (dB); L = U26A (its LME49600 U27 beside it), R = U26B (163 mm to U28); no gain-margin crossing found
+variant  case                                pot 0.0                   pot 0.75                    pot 1.0
+A        32R_220p         L  84.8/45.8/0.21 | R  79.0/42.9/0.31 L  83.1/38.8/0.26 | R  77.5/36.8/0.35 L  81.8/41.9/0.36 | R  76.1/39.7/0.51
+A        32R_1n           L  85.4/45.8/0.21 | R  79.7/42.8/0.30 L  83.6/38.6/0.26 | R  78.1/36.7/0.34 L  82.3/41.8/0.35 | R  76.7/39.6/0.49
+A        300R_220p        L  84.6/45.7/0.22 | R  78.9/42.8/0.32 L  82.9/38.7/0.27 | R  77.3/36.8/0.36 L  81.6/41.8/0.37 | R  75.9/39.6/0.52
+A        16R_1n           L  85.3/45.8/0.21 | R  79.7/42.9/0.30 L  83.6/38.7/0.25 | R  78.1/36.8/0.34 L  82.3/41.8/0.34 | R  76.7/39.6/0.49
+A        none             L  84.5/46.0/0.22 | R  78.7/43.1/0.32 L  82.9/39.0/0.27 | R  77.3/37.0/0.36 L  81.6/42.1/0.37 | R  75.8/39.9/0.52
+A        muted            L  84.5/46.0/0.22 | R  78.7/43.1/0.32 L  82.9/39.0/0.27 | R  77.3/37.0/0.36 L  81.6/42.1/0.37 | R  75.8/39.9/0.52
+B2_2R2   32R_220p         L  84.7/45.8/0.22 | R  78.9/42.9/0.31 L  83.0/38.8/0.27 | R  77.4/36.9/0.35 L  81.7/41.9/0.36 | R  76.0/39.7/0.51
+B2_2R2   32R_1n           L  85.1/45.8/0.21 | R  79.4/42.9/0.31 L  83.4/38.7/0.26 | R  77.8/36.8/0.35 L  82.1/41.9/0.35 | R  76.4/39.6/0.50
+B2_2R2   300R_220p        L  84.6/45.8/0.22 | R  78.8/42.9/0.32 L  82.9/38.8/0.27 | R  77.3/36.8/0.36 L  81.6/41.9/0.37 | R  75.9/39.7/0.52
+B2_2R2   16R_1n           L  85.1/45.8/0.21 | R  79.4/42.9/0.30 L  83.4/38.7/0.26 | R  77.8/36.8/0.34 L  82.1/41.9/0.35 | R  76.4/39.6/0.50
+B2_2R2   none             L  84.5/46.0/0.22 | R  78.7/43.1/0.32 L  82.9/39.0/0.27 | R  77.3/37.0/0.36 L  81.6/42.1/0.37 | R  75.8/39.9/0.52
+B2_2R2   muted            L  85.3/46.0/0.19 | R  79.6/43.1/0.28 L  83.7/38.9/0.23 | R  78.1/37.0/0.31 L  82.3/42.0/0.33 | R  76.7/39.8/0.47
+B2_4R7   32R_220p         L  84.7/45.9/0.22 | R  78.9/42.9/0.31 L  83.0/38.8/0.27 | R  77.4/36.9/0.35 L  81.7/42.0/0.36 | R  76.0/39.7/0.51
+B2_4R7   32R_1n           L  85.0/45.9/0.21 | R  79.3/42.9/0.31 L  83.3/38.8/0.26 | R  77.8/36.9/0.35 L  82.0/41.9/0.35 | R  76.3/39.7/0.50
+B2_4R7   300R_220p        L  84.6/45.8/0.22 | R  78.8/42.9/0.32 L  82.9/38.8/0.27 | R  77.3/36.9/0.36 L  81.6/41.9/0.37 | R  75.9/39.7/0.52
+B2_4R7   16R_1n           L  85.0/45.9/0.21 | R  79.3/43.0/0.30 L  83.3/38.8/0.26 | R  77.7/36.9/0.34 L  82.0/42.0/0.35 | R  76.3/39.7/0.50
+B2_4R7   none             L  84.5/46.0/0.22 | R  78.7/43.1/0.32 L  82.9/39.0/0.27 | R  77.3/37.0/0.36 L  81.6/42.1/0.37 | R  75.8/39.9/0.52
+B2_4R7   muted            L  85.1/46.0/0.20 | R  79.4/43.1/0.29 L  83.5/38.9/0.24 | R  77.9/37.0/0.32 L  82.2/42.0/0.34 | R  76.5/39.8/0.48
+B2_10R   32R_220p         L  84.7/45.9/0.22 | R  78.9/43.0/0.31 L  83.0/38.9/0.27 | R  77.4/36.9/0.35 L  81.7/42.0/0.36 | R  76.0/39.8/0.51
+B2_10R   32R_1n           L  84.8/46.0/0.21 | R  79.1/43.0/0.31 L  83.2/38.9/0.26 | R  77.6/36.9/0.35 L  81.9/42.0/0.35 | R  76.2/39.8/0.50
+B2_10R   300R_220p        L  84.6/45.9/0.22 | R  78.9/42.9/0.32 L  83.0/38.8/0.27 | R  77.4/36.9/0.36 L  81.7/42.0/0.37 | R  75.9/39.7/0.52
+B2_10R   16R_1n           L  84.8/46.0/0.21 | R  79.1/43.0/0.31 L  83.2/38.9/0.26 | R  77.6/36.9/0.34 L  81.9/42.0/0.35 | R  76.2/39.8/0.50
+B2_10R   none             L  84.5/46.0/0.22 | R  78.7/43.1/0.32 L  82.9/39.0/0.27 | R  77.3/37.0/0.36 L  81.6/42.1/0.37 | R  75.8/39.9/0.52
+B2_10R   muted            L  84.9/46.0/0.21 | R  79.2/43.1/0.30 L  83.3/38.9/0.25 | R  77.7/37.0/0.34 L  82.0/42.1/0.35 | R  76.2/39.8/0.49
+B2_22R   32R_220p         L  84.6/46.0/0.22 | R  78.9/43.0/0.31 L  83.0/38.9/0.27 | R  77.4/37.0/0.35 L  81.7/42.0/0.36 | R  76.0/39.8/0.51
+B2_22R   32R_1n           L  84.7/46.0/0.22 | R  79.0/43.0/0.31 L  83.1/38.9/0.27 | R  77.5/37.0/0.35 L  81.8/42.1/0.36 | R  76.0/39.8/0.51
+B2_22R   300R_220p        L  84.6/46.0/0.22 | R  78.9/43.0/0.32 L  83.0/38.9/0.27 | R  77.4/36.9/0.36 L  81.7/42.0/0.36 | R  75.9/39.8/0.52
+B2_22R   16R_1n           L  84.7/46.0/0.22 | R  79.0/43.0/0.31 L  83.1/38.9/0.27 | R  77.5/37.0/0.35 L  81.8/42.1/0.36 | R  76.0/39.8/0.51
+B2_22R   none             L  84.5/46.0/0.22 | R  78.7/43.1/0.32 L  82.9/39.0/0.27 | R  77.3/37.0/0.36 L  81.6/42.1/0.37 | R  75.8/39.9/0.52
+B2_22R   muted            L  84.7/46.0/0.21 | R  79.0/43.1/0.31 L  83.1/38.9/0.26 | R  77.5/37.0/0.34 L  81.8/42.1/0.35 | R  76.1/39.8/0.50
+B2_47R   32R_220p         L  84.6/46.0/0.22 | R  78.8/43.1/0.32 L  83.0/38.9/0.27 | R  77.4/37.0/0.35 L  81.7/42.1/0.36 | R  75.9/39.8/0.51
+B2_47R   32R_1n           L  84.6/46.0/0.22 | R  78.8/43.1/0.31 L  83.0/38.9/0.27 | R  77.4/37.0/0.35 L  81.7/42.1/0.36 | R  75.9/39.8/0.51
+B2_47R   300R_220p        L  84.6/46.0/0.22 | R  78.8/43.0/0.32 L  83.0/38.9/0.27 | R  77.4/37.0/0.35 L  81.7/42.1/0.36 | R  75.9/39.8/0.52
+B2_47R   16R_1n           L  84.6/46.0/0.22 | R  78.8/43.1/0.31 L  83.0/38.9/0.27 | R  77.4/37.0/0.35 L  81.7/42.1/0.36 | R  75.9/39.8/0.51
+B2_47R   none             L  84.5/46.0/0.22 | R  78.7/43.1/0.32 L  82.9/39.0/0.27 | R  77.3/37.0/0.36 L  81.6/42.1/0.37 | R  75.8/39.9/0.52
+B2_47R   muted            L  84.6/46.0/0.22 | R  78.9/43.1/0.31 L  83.0/39.0/0.27 | R  77.4/37.0/0.35 L  81.7/42.1/0.36 | R  75.9/39.9/0.51
+
+worst per variant: pm deg, case, pot, unit, fc MHz, clpk dB, gm dB
+  A         75.8  none       pot 1.0  U26B  fc 39.86  clpk 0.52  gm None
+  B2_2R2    75.8  none       pot 1.0  U26B  fc 39.86  clpk 0.52  gm None
+  B2_4R7    75.8  none       pot 1.0  U26B  fc 39.86  clpk 0.52  gm None
+  B2_10R    75.8  none       pot 1.0  U26B  fc 39.86  clpk 0.52  gm None
+  B2_22R    75.8  none       pot 1.0  U26B  fc 39.86  clpk 0.52  gm None
+  B2_47R    75.8  none       pot 1.0  U26B  fc 39.86  clpk 0.52  gm None
