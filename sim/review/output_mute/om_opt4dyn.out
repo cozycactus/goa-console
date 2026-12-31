@@ -1,0 +1,1486 @@
+om_opt4dyn.py (round 3, item opt4dyn), ** ngspice-46 : Circuit level simulation, 2026-11-13. Every run checked in code: no abort / "Timestep too
+small" / singular-matrix / doAnalyses message, a time vector strictly increasing from 0 to tstop, no interp /
+linearize. Each run is tried with gmin 1e-10, then gmin 1e-9 + trap, then gmin 1e-9 + reltol 3e-4; every failed
+attempt is counted at the end of its section ("rejected runs"), a job that passed on a later attempt is listed as
+"passed after a retry"; a job that failed all three prints "run failed" and is left out of its table.
+Sections, one per process, in the order run (python3 om_opt4dyn.py SECTION): bbm (a; re-run last with the final K1
+contact model: the first run had four c2 rows stall), timing (b / c stage A), fixii_timing (stage A re-run for the
+final fix (ii) circuit with the 1N4148 and 47R), fixii_short, fixboth, dips (b / c stage B), crowbar (e), crowbar2,
+slow, powerup, unmute (d), mute (f). Section "tip" (the TI macro on the crowbar and a dip) was not run: time.
+
+=== (a) THE BREAK-BEFORE-MAKE NETWORKS AT TRANSISTOR LEVEL (om_ctrl.control() + the strings + Q2 BSS138 VDMOS; beh0 DUT;
+    -VBUS -17 V, +VBUS as given; muted start, MUTE_T 6.10 V: Q1 turns on ~30-40 ms in; -VBUS to -12 V at 150 ms mutes).
+    Times in ms after Q1 turns on (RLY_DRV < half of +VBUS): A LED > 0.9 mA (typ operate) / > 3 mA (max operate),
+    10 % / 90 % of its final current (the slow linear turn-on of Q2), VGS at the 10 % point; A closed (the element,
+    typ 25 C) and from the LED current (pm_track: typ / max); B open (TLP4176A typ / max, AQY412S typ / max) or c2's
+    NC open (K1 1 H typ). Steady play: LED currents (mA), Q1 / Q2 currents, Q1 VCE, Q2 VDS / VGS. Mute: A LED < 0.4 mA,
+    B LED < 0.1 mA after RAIL_OK falls (ms); VGS 0.1 / 0.3 / 1 / 3 / 10 ms after it (V).
+  c3         +VBUS 13.7 Vth 0.8: A>0.9  16.27 >3  20.73 10%  15.02 90%  24.08 (VGS 0.82) | A closed  19.99 [ 19.99/ 23.99] | B open   0.90 | TLP   0.89/  3.79 AQY   1.35/  4.45; I_B delay  3.98 play  6.50
+             play: I_A  4.90, X_1 in delay  5.89 V, Q1  40.8 mA VCE  162 mV, Q2  24.5 mA VDS  107 mV VGS 1.61; dark A   0.00 B   0.00; VGS after 1.65/1.64/1.63/1.60/1.49
+  c3         +VBUS 13.7 Vth 1.3: A>0.9  26.80 >3  32.00 10%  25.38 90%  36.20 (VGS 1.31) | A closed  30.77 [ 30.78/ 35.44] | B open   0.90 | TLP   0.89/  3.79 AQY   1.35/  4.45; I_B delay  3.98 play  6.47
+             play: I_A  4.85, X_1 in delay  5.89 V, Q1  40.6 mA VCE  161 mV, Q2  24.3 mA VDS  151 mV VGS 1.87; dark A   0.00 B   0.00; VGS after 1.89/1.89/1.87/1.84/1.72
+  c3         +VBUS 13.7 Vth 1.5: A>0.9  31.35 >3  36.92 10%  29.83 90%  41.57 (VGS 1.51) | A closed  35.43 [ 35.43/ 40.43] | B open   0.90 | TLP   0.89/  3.79 AQY   1.35/  4.45; I_B delay  3.98 play  6.45
+             play: I_A  4.81, X_1 in delay  5.89 V, Q1  40.5 mA VCE  161 mV, Q2  24.1 mA VDS  177 mV VGS 1.99; dark A   0.00 B   0.00; VGS after 2.01/2.00/1.99/1.95/1.82
+  c3         +VBUS 17.0 Vth 0.8: A>0.9  12.34 >3  15.31 10%  11.99 90%  20.64 (VGS 0.85) | A closed  15.41 [ 15.41/ 18.10] | B open   0.69 | TLP   0.69/  2.92 AQY   0.86/  2.88; I_B delay  5.13 play  8.85
+             play: I_A  7.21, X_1 in delay  7.59 V, Q1  54.9 mA VCE  181 mV, Q2  36.1 mA VDS  128 mV VGS 1.84; dark A   0.00 B   0.00; VGS after 1.87/1.87/1.85/1.82/1.70
+  c3         +VBUS 17.0 Vth 1.3: A>0.9  20.08 >3  23.37 10%  19.69 90%  29.74 (VGS 1.35) | A closed  23.31 [ 23.31/ 26.28] | B open   0.69 | TLP   0.69/  2.94 AQY   0.88/  2.88; I_B delay  5.13 play  8.82
+             play: I_A  7.16, X_1 in delay  7.59 V, Q1  54.7 mA VCE  181 mV, Q2  35.8 mA VDS  169 mV VGS 2.07; dark A   0.00 B   0.00; VGS after 2.09/2.09/2.07/2.03/1.90
+  c3         +VBUS 17.0 Vth 1.5: A>0.9  23.36 >3  26.78 10%  22.93 90%  33.69 (VGS 1.55) | A closed  26.65 [ 26.66/ 29.74] | B open   0.69 | TLP   0.69/  2.94 AQY   0.86/  2.88; I_B delay  5.13 play  8.80
+             play: I_A  7.13, X_1 in delay  7.59 V, Q1  54.6 mA VCE  181 mV, Q2  35.6 mA VDS  193 mV VGS 2.18; dark A   0.00 B   0.00; VGS after 2.19/2.19/2.17/2.13/1.99
+  c3         +VBUS 19.0 Vth 0.8: A>0.9  10.76 >3  13.23 10%  10.70 90%  19.12 (VGS 0.87) | A closed  13.55 [ 13.55/ 15.81] | B open   0.61 | TLP   0.61/  2.59 AQY   0.71/  2.33; I_B delay  5.83 play 10.27
+             play: I_A  8.62, X_1 in delay  8.62 V, Q1  63.5 mA VCE  193 mV, Q2  43.1 mA VDS  143 mV VGS 1.93; dark A   0.00 B   0.00; VGS after 1.96/1.95/1.94/1.90/1.77
+  c3         +VBUS 19.0 Vth 1.3: A>0.9  17.44 >3  20.12 10%  17.36 90%  27.01 (VGS 1.37) | A closed  20.35 [ 20.35/ 22.79] | B open   0.61 | TLP   0.60/  2.58 AQY   0.70/  2.32; I_B delay  5.83 play 10.24
+             play: I_A  8.56, X_1 in delay  8.62 V, Q1  63.3 mA VCE  192 mV, Q2  42.8 mA VDS  186 mV VGS 2.15; dark A   0.00 B   0.00; VGS after 2.17/2.17/2.15/2.11/1.97
+  c3         +VBUS 19.0 Vth 1.5: A>0.9  20.23 >3  23.01 10%  20.15 90%  30.41 (VGS 1.57) | A closed  23.20 [ 23.20/ 25.73] | B open   0.61 | TLP   0.61/  2.57 AQY   0.70/  2.31; I_B delay  5.83 play 10.23
+             play: I_A  8.53, X_1 in delay  8.62 V, Q1  63.2 mA VCE  192 mV, Q2  42.6 mA VDS  211 mV VGS 2.25; dark A   0.00 B   0.00; VGS after 2.27/2.26/2.25/2.20/2.06
+  c3 fixi    +VBUS 13.7 Vth 0.8: A>0.9  15.98 >3  20.36 10%  14.73 90%  23.56 (VGS 0.81) | A closed  19.68 [ 19.68/ 23.58] | B open   0.90 | TLP   0.89/  3.82 AQY   1.36/  4.50; I_B delay  3.96 play  6.51
+             play: I_A  4.92, X_1 in delay  5.93 V, Q1  40.8 mA VCE  162 mV, Q2  24.6 mA VDS  100 mV VGS 1.68; dark A   0.00 B   0.00; VGS after 0.58/0.18/0.08/0.04/0.02
+  c3 fixi    +VBUS 13.7 Vth 1.3: A>0.9  26.33 >3  31.38 10%  24.90 90%  35.30 (VGS 1.31) | A closed  30.26 [ 30.27/ 34.77] | B open   0.90 | TLP   0.89/  3.82 AQY   1.36/  4.50; I_B delay  3.96 play  6.48
+             play: I_A  4.87, X_1 in delay  5.93 V, Q1  40.6 mA VCE  161 mV, Q2  24.4 mA VDS  137 mV VGS 1.93; dark A   0.00 B   0.00; VGS after 0.64/0.19/0.08/0.04/0.02
+  c3 fixi    +VBUS 13.7 Vth 1.5: A>0.9  30.77 >3  36.16 10%  29.27 90%  40.46 (VGS 1.51) | A closed  34.81 [ 34.82/ 39.62] | B open   0.90 | TLP   0.89/  3.82 AQY   1.36/  4.50; I_B delay  3.96 play  6.47
+             play: I_A  4.84, X_1 in delay  5.93 V, Q1  40.6 mA VCE  161 mV, Q2  24.2 mA VDS  158 mV VGS 2.04; dark A   0.00 B   0.00; VGS after 0.67/0.19/0.08/0.04/0.02
+  c3 fixi    +VBUS 17.0 Vth 0.8: A>0.9  12.21 >3  15.20 10%  11.85 90%  20.37 (VGS 0.85) | A closed  15.30 [ 15.30/ 17.98] | B open   0.70 | TLP   0.69/  2.95 AQY   0.89/  2.93; I_B delay  5.10 play  8.85
+             play: I_A  7.23, X_1 in delay  7.64 V, Q1  54.9 mA VCE  181 mV, Q2  36.1 mA VDS  119 mV VGS 1.93; dark A   0.00 B   0.00; VGS after 0.64/0.19/0.08/0.04/0.02
+  c3 fixi    +VBUS 17.0 Vth 1.3: A>0.9  19.91 >3  23.19 10%  19.51 90%  29.30 (VGS 1.35) | A closed  23.14 [ 23.14/ 26.08] | B open   0.70 | TLP   0.69/  2.95 AQY   0.89/  2.93; I_B delay  5.10 play  8.83
+             play: I_A  7.18, X_1 in delay  7.64 V, Q1  54.8 mA VCE  181 mV, Q2  35.9 mA VDS  153 mV VGS 2.16; dark A   0.00 B   0.00; VGS after 0.69/0.20/0.08/0.04/0.02
+  c3 fixi    +VBUS 17.0 Vth 1.5: A>0.9  23.15 >3  26.58 10%  22.73 90%  33.15 (VGS 1.55) | A closed  26.45 [ 26.46/ 29.52] | B open   0.70 | TLP   0.69/  2.95 AQY   0.89/  2.93; I_B delay  5.10 play  8.82
+             play: I_A  7.16, X_1 in delay  7.64 V, Q1  54.7 mA VCE  181 mV, Q2  35.8 mA VDS  172 mV VGS 2.26; dark A   0.00 B   0.00; VGS after 0.71/0.20/0.08/0.04/0.02
+  c3 fixi    +VBUS 19.0 Vth 0.8: A>0.9  10.68 >3  13.18 10%  10.62 90%  18.95 (VGS 0.86) | A closed  13.50 [ 13.50/ 15.77] | B open   0.62 | TLP   0.61/  2.60 AQY   0.70/  2.34; I_B delay  5.79 play 10.28
+             play: I_A  8.64, X_1 in delay  8.68 V, Q1  63.5 mA VCE  193 mV, Q2  43.2 mA VDS  133 mV VGS 2.03; dark A   0.00 B   0.00; VGS after 0.66/0.19/0.08/0.04/0.02
+  c3 fixi    +VBUS 19.0 Vth 1.3: A>0.9  17.34 >3  20.05 10%  17.27 90%  26.73 (VGS 1.36) | A closed  20.28 [ 20.28/ 22.70] | B open   0.62 | TLP   0.61/  2.60 AQY   0.70/  2.34; I_B delay  5.79 play 10.26
+             play: I_A  8.59, X_1 in delay  8.68 V, Q1  63.4 mA VCE  193 mV, Q2  42.9 mA VDS  169 mV VGS 2.24; dark A   0.00 B   0.00; VGS after 0.71/0.20/0.08/0.04/0.02
+  c3 fixi    +VBUS 19.0 Vth 1.5: A>0.9  20.13 >3  22.93 10%  20.05 90%  30.06 (VGS 1.56) | A closed  23.12 [ 23.12/ 25.64] | B open   0.62 | TLP   0.61/  2.60 AQY   0.72/  2.36; I_B delay  5.79 play 10.24
+             play: I_A  8.56, X_1 in delay  8.68 V, Q1  63.3 mA VCE  192 mV, Q2  42.8 mA VDS  189 mV VGS 2.34; dark A   0.00 B   0.00; VGS after 0.73/0.20/0.08/0.04/0.02
+  c2         +VBUS 13.7 Vth 0.8: A>0.9  13.92 >3  14.93 10%  13.71 90%  15.64 (VGS 0.99) | A closed  15.64 [ 15.64/ 17.51] | NC open   1.34
+             play: I_A  4.84, X_1 in delay  7.69 V, Q1  67.9 mA VCE  218 mV, Q2  20.8 mA VDS   46 mV VGS 2.61; dark A   0.00; VGS after 2.70/2.70/2.68/2.62/2.44
+  c2         +VBUS 13.7 Vth 1.3: A>0.9  21.68 >3  22.79 10%  21.45 90%  23.58 (VGS 1.48) | A closed  23.48 [ 23.49/ 25.38] | NC open   1.33
+             play: I_A  4.83, X_1 in delay  7.69 V, Q1  67.9 mA VCE  217 mV, Q2  20.8 mA VDS   54 mV VGS 2.76; dark A   0.00; VGS after 2.84/2.84/2.81/2.76/2.57
+  c2         +VBUS 13.7 Vth 1.5: A>0.9  24.96 >3  26.11 10%  24.72 90%  26.95 (VGS 1.68) | A closed  26.80 [ 26.81/ 28.72] | NC open   1.33
+             play: I_A  4.82, X_1 in delay  7.69 V, Q1  67.9 mA VCE  217 mV, Q2  20.8 mA VDS   59 mV VGS 2.82; dark A   0.00; VGS after 2.90/2.90/2.88/2.82/2.63
+  c2         +VBUS 17.0 Vth 0.8: A>0.9  11.32 >3  12.00 10%  11.27 90%  13.46 (VGS 1.02) | A closed  12.71 [ 12.71/ 13.71] | NC open   0.97
+             play: I_A  7.62, X_1 in delay  9.56 V, Q1  87.0 mA VCE  243 mV, Q2  28.9 mA VDS   53 mV VGS 3.06; dark A   0.00; VGS after 3.14/3.13/3.11/3.04/2.84
+  c2         +VBUS 17.0 Vth 1.3: A>0.9  17.34 >3  18.09 10%  17.29 90%  19.69 (VGS 1.52) | A closed  18.79 [ 18.79/ 19.86] | NC open   0.97
+             play: I_A  7.61, X_1 in delay  9.56 V, Q1  87.0 mA VCE  242 mV, Q2  28.8 mA VDS   61 mV VGS 3.21; dark A   0.00; VGS after 3.28/3.27/3.25/3.18/2.96
+  c2         +VBUS 17.0 Vth 1.5: A>0.9  19.86 >3  20.62 10%  19.81 90%  22.30 (VGS 1.72) | A closed  21.34 [ 21.34/ 22.42] | NC open   0.97
+             play: I_A  7.60, X_1 in delay  9.56 V, Q1  87.0 mA VCE  242 mV, Q2  28.8 mA VDS   64 mV VGS 3.27; dark A   0.00; VGS after 3.34/3.33/3.31/3.24/3.02
+  c2         +VBUS 19.0 Vth 0.8: A>0.9  10.19 >3  10.76 10%  10.20 90%  12.49 (VGS 1.04) | A closed  11.44 [ 11.44/ 12.32] | NC open   0.86
+             play: I_A  9.32, X_1 in delay 10.70 V, Q1  98.7 mA VCE  258 mV, Q2  33.8 mA VDS   59 mV VGS 3.22; dark A   0.00; VGS after 3.29/3.28/3.26/3.19/2.98
+  c2         +VBUS 19.0 Vth 1.3: A>0.9  15.50 >3  16.11 10%  15.51 90%  18.00 (VGS 1.54) | A closed  16.80 [ 16.80/ 17.72] | NC open   0.86
+             play: I_A  9.31, X_1 in delay 10.70 V, Q1  98.7 mA VCE  258 mV, Q2  33.7 mA VDS   67 mV VGS 3.37; dark A   0.00; VGS after 3.43/3.42/3.40/3.33/3.10
+  c2         +VBUS 19.0 Vth 1.5: A>0.9  17.71 >3  18.33 10%  17.72 90%  20.30 (VGS 1.74) | A closed  19.02 [ 19.02/ 19.97] | NC open   0.86
+             play: I_A  9.30, X_1 in delay 10.70 V, Q1  98.6 mA VCE  258 mV, Q2  33.7 mA VDS   70 mV VGS 3.43; dark A   0.00; VGS after 3.49/3.48/3.46/3.39/3.16
+  c2 fixi    +VBUS 13.7 Vth 0.8: A>0.9  28.67 >3  30.72 10%  28.22 90%  32.11 (VGS 0.98) | A closed  31.15 [ 31.16/ 33.51] | NC open   1.33
+             play: I_A  4.81, X_1 in delay  7.74 V, Q1  67.8 mA VCE  217 mV, Q2  20.8 mA VDS   78 mV VGS 1.75; dark A   0.00; VGS after -0.07/-0.24/-0.28/-0.28/-0.26
+  c2 fixi    +VBUS 13.7 Vth 1.3: A>0.9  44.52 >3  46.77 10%  44.03 90%  48.27 (VGS 1.48) | A closed  47.12 [ 47.12/ 49.61] | NC open   1.33
+             play: I_A  4.76, X_1 in delay  7.74 V, Q1  67.7 mA VCE  217 mV, Q2  20.7 mA VDS  111 mV VGS 1.95; dark A   0.00; VGS after -0.06/-0.24/-0.28/-0.28/-0.25
+  c2 fixi    +VBUS 13.7 Vth 1.5: A>0.9  51.21 >3  53.54 10%  50.70 90%  55.08 (VGS 1.68) | A closed  53.86 [ 53.86/ 56.42] | NC open   1.33
+             play: I_A  4.73, X_1 in delay  7.74 V, Q1  67.7 mA VCE  217 mV, Q2  20.6 mA VDS  134 mV VGS 2.03; dark A   0.00; VGS after -0.06/-0.24/-0.28/-0.28/-0.25
+  c2 fixi    +VBUS 17.0 Vth 0.8: A>0.9  23.56 >3  25.00 10%  23.46 90%  27.94 (VGS 1.02) | A closed  25.63 [ 25.63/ 27.27] | NC open   0.97
+             play: I_A  7.59, X_1 in delay  9.62 V, Q1  87.0 mA VCE  242 mV, Q2  28.8 mA VDS   81 mV VGS 2.15; dark A   0.00; VGS after -0.06/-0.24/-0.28/-0.28/-0.26
+  c2 fixi    +VBUS 17.0 Vth 1.3: A>0.9  36.10 >3  37.63 10%  35.98 90%  40.84 (VGS 1.52) | A closed  38.24 [ 38.24/ 39.96] | NC open   0.97
+             play: I_A  7.56, X_1 in delay  9.62 V, Q1  86.9 mA VCE  242 mV, Q2  28.7 mA VDS   99 mV VGS 2.37; dark A   0.00; VGS after -0.05/-0.24/-0.28/-0.28/-0.26
+  c2 fixi    +VBUS 17.0 Vth 1.5: A>0.9  41.32 >3  42.90 10%  41.20 90%  46.22 (VGS 1.72) | A closed  43.49 [ 43.49/ 45.26] | NC open   0.97
+             play: I_A  7.55, X_1 in delay  9.62 V, Q1  86.9 mA VCE  242 mV, Q2  28.7 mA VDS  108 mV VGS 2.46; dark A   0.00; VGS after -0.04/-0.24/-0.28/-0.28/-0.26
+  c2 fixi    +VBUS 19.0 Vth 0.8: A>0.9  21.32 >3  22.53 10%  21.34 90%  26.06 (VGS 1.03) | A closed  23.20 [ 23.21/ 24.63] | NC open   0.86
+             play: I_A  9.29, X_1 in delay 10.76 V, Q1  98.6 mA VCE  258 mV, Q2  33.7 mA VDS   86 mV VGS 2.30; dark A   0.00; VGS after -0.06/-0.24/-0.29/-0.29/-0.26
+  c2 fixi    +VBUS 19.0 Vth 1.3: A>0.9  32.44 >3  33.71 10%  32.45 90%  37.54 (VGS 1.53) | A closed  34.38 [ 34.38/ 35.88] | NC open   0.86
+             play: I_A  9.26, X_1 in delay 10.76 V, Q1  98.6 mA VCE  257 mV, Q2  33.6 mA VDS  102 mV VGS 2.53; dark A   0.00; VGS after -0.04/-0.24/-0.29/-0.29/-0.26
+  c2 fixi    +VBUS 19.0 Vth 1.5: A>0.9  37.04 >3  38.35 10%  37.06 90%  42.31 (VGS 1.73) | A closed  39.01 [ 39.01/ 40.53] | NC open   0.86
+             play: I_A  9.25, X_1 in delay 10.76 V, Q1  98.5 mA VCE  257 mV, Q2  33.6 mA VDS  111 mV VGS 2.63; dark A   0.00; VGS after -0.04/-0.24/-0.29/-0.29/-0.26
+  c3         +VBUS 13.7 Vth 1.5 (LED VF 1.35 V): A>0.9  32.83 >3  38.91 10%  30.82 90%  40.98 (VGS 1.50) | A closed  37.06 [ 37.07/ 42.57] | B open   0.93 | TLP   0.92/  3.93 AQY   1.43/  4.75; I_B delay  3.83 play  5.88
+             play: I_A  4.00, X_1 in delay  5.67 V, Q1  37.4 mA VCE  154 mV, Q2  20.0 mA VDS  124 mV VGS 2.06; dark A   0.00 B   0.00; VGS after 2.09/2.09/2.07/2.03/1.90
+  c3 fixi    +VBUS 13.7 Vth 1.5 (LED VF 1.35 V): A>0.9  32.17 >3  38.01 10%  30.17 90%  39.97 (VGS 1.49) | A closed  36.35 [ 36.35/ 41.63] | B open   0.94 | TLP   0.93/  3.98 AQY   1.46/  4.80; I_B delay  3.81 play  5.89
+             play: I_A  4.02, X_1 in delay  5.70 V, Q1  37.4 mA VCE  154 mV, Q2  20.1 mA VDS  113 mV VGS 2.11; dark A   0.00 B   0.00; VGS after 0.69/0.20/0.08/0.04/0.02
+  c2         +VBUS 13.7 Vth 1.5 (LED VF 1.35 V): A>0.9  25.06 >3  26.19 10%  24.75 90%  26.54 (VGS 1.69) | A closed  27.03 [ 27.04/ 30.17] | NC open   1.33
+             play: I_A  3.58, X_1 in delay  7.69 V, Q1  65.8 mA VCE  213 mV, Q2  18.5 mA VDS   44 mV VGS 3.11; dark A   0.00; VGS after 3.22/3.21/3.19/3.12/2.91
+  c2 fixi    +VBUS 13.7 Vth 1.5 (LED VF 1.35 V): A>0.9  51.42 >3  53.71 10%  50.78 90%  53.89 (VGS 1.69) | A closed  54.04 [ 54.05/ 57.74] | NC open   1.33
+             play: I_A  3.51, X_1 in delay  7.74 V, Q1  65.7 mA VCE  213 mV, Q2  18.4 mA VDS  106 mV VGS 2.09; dark A   0.00; VGS after -0.05/-0.24/-0.28/-0.28/-0.25
+
+[bbm] rejected runs: 0 []; passed after a retry: 0 []; wall 56 s
+
+=== (b) / (c) STAGE A: THE SWITCH TIMING IN SHORT RAIL_OK DIPS (no programme; control as built at component level,
+    one rail dipping to 12 V for the given time with 20 us edges, the other at 17 V; start (b) 60 s / (a) 0.1 s after
+    un-mute). PhotoMOS states: om_ctrl.pm_track on the simulated LED currents, 25 C, typ / max (datasheet times and
+    operate / turn-off currents). G6K: six (built) / five (c2) coils on RLY_DRV, each one (L, mechanics) corner, 25 C
+    mean thresholds, commit 1, no bounce (ESTIMATES). Times in ms from the dip start. "RA x s" = the timer re-armed
+    (analytic, om_ctrl). OVERLAP = A conducting while the line is shunted (B closed / NC closed): total ms, worst
+    corner pair; "-" = none in any corner pair. c2 / c3 rows: BSS138 Vth 0.8 V (the shortest bbm delay).
+
+  built, 0.1 s after un-mute, -VBUS dip
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; NC closed: K04typ - K04max - K10typ - K10max - K30typ - K30max -
+      0.3 ms: Q1 off 0.01-end; RA 0.198 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+      0.5 ms: Q1 off 0.01-end; RA 0.394 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+      1.0 ms: Q1 off 0.01-end; RA 0.809 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.03-end K30typ 4.34-end K30max 6.04-end
+      2.0 ms: Q1 off 0.01-end; RA 1.461 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+      3.0 ms: Q1 off 0.01-end; RA 1.974 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.33-end K30max 6.04-end
+      4.0 ms: Q1 off 0.01-end; RA 2.393 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+      5.0 ms: Q1 off 0.01-end; RA 2.738 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+
+  built, 60 s after un-mute, -VBUS dip
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; NC closed: K04typ - K04max - K10typ - K10max - K30typ - K30max -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; NC closed: K04typ - K04max - K10typ - K10max - K30typ - K30max -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; NC closed: K04typ 1.72-2.59 K04max 3.42-5.64 K10typ - K10max - K30typ - K30max -
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; NC closed: K04typ 1.72-2.59 K04max 3.42-5.63 K10typ - K10max - K30typ - K30max -
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; NC closed: K04typ 1.72-3.12 K04max 3.42-5.64 K10typ 2.32-2.97 K10max 4.02-5.51 K30typ - K30max -
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; NC closed: K04typ 1.72-4.12 K04max 3.42-5.64 K10typ 2.32-3.99 K10max 4.02-5.50 K30typ - K30max -
+      4.0 ms: Q1 off 0.01-4.01; drive back at once; NC closed: K04typ 1.72-5.12 K04max 3.42-6.46 K10typ 2.32-5.00 K10max 4.02-6.09 K30typ 4.34-5.77 K30max 6.04-6.24
+      5.0 ms: Q1 off 0.01-end; RA 0.291 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+      7.0 ms: Q1 off 0.01-end; RA 1.642 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; NC closed: K04typ 1.72-end K04max 3.42-end K10typ 2.32-end K10max 4.02-end K30typ 4.34-end K30max 6.04-end
+
+  c1, 0.1 s after un-mute, -VBUS dip
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.29 max -; ; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.198 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.394 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.809 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.461 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 1.974 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.393 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.738 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; ; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; ; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; ; overlap -
+
+  c1, 60 s after un-mute, -VBUS dip
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.29 max -; ; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.09-0.49 max 0.22-0.85; ; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.09-0.69 max 0.22-1.05; ; overlap -
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.09-1.19 max 0.22-1.55; ; overlap -
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.09-2.19 max 0.22-2.55; ; overlap -
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.09-3.19 max 0.22-3.55; ; overlap -
+      4.0 ms: Q1 off 0.01-4.01; drive back at once; A open typ 0.09-4.19 max 0.22-4.55; ; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 0.291 s; A open typ 0.09-end max 0.22-end; ; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 1.642 s; A open typ 0.09-end max 0.22-end; ; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; ; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; ; overlap -
+
+  c2, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.43 max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.198 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 198.9 ms): overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.394 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 394.7 ms): overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.809 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 810.3 ms): overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.461 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 1.974 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.393 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.738 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2, 0.1 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.43 max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.211 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 212.1 ms): overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.434 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 434.8 ms): overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.930 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 930.7 ms): overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.726 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.345 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.43 max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.09-0.63 max 0.21-1.29; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.09-0.83 max 0.21-1.48; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.63 K10max - K30max -; OVERLAP 2.22 ms (typ/NC/K04max: 3.42-5.63); 4 corner pairs
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.09-1.32 max 0.21-1.98; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; OVERLAP 2.22 ms (typ/NC/K04max: 3.42-5.64); 4 corner pairs
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.09-2.32 max 0.21-2.97; NC closed K10typ 2.32-2.97 K04typ 1.72-3.13 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; OVERLAP 2.22 ms (typ/NC/K04max: 3.42-5.64); 7 corner pairs
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.09-3.33 max 0.21-3.98; NC closed K10typ 2.32-3.99 K04typ 1.72-4.12 K04max 3.42-5.63 K10max 4.02-5.50 K30max -; OVERLAP 2.21 ms (typ/NC/K04max: 3.42-5.63); 8 corner pairs
+      4.0 ms: Q1 off 0.01-4.01; drive back at once; A open typ 0.09-4.33 max 0.21-4.98; NC closed K10typ 2.32-4.99 K04typ 1.72-5.13 K04max 3.42-6.47 K10max 4.02-6.10 K30max 6.03-6.24; OVERLAP 2.14 ms (typ/NC/K04max: 4.33-6.47); 10 corner pairs
+      5.0 ms: Q1 off 0.01-end; RA 0.291 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 296.2 ms): overlap -
+      7.0 ms: Q1 off 0.01-end; RA 1.642 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2, 60 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-0.43 max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.10-0.62 max 0.22-1.28; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.10-0.83 max 0.22-1.48; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; OVERLAP 2.22 ms (typ/NC/K04max: 3.42-5.64); 4 corner pairs
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.10-1.33 max 0.22-1.98; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; OVERLAP 2.22 ms (typ/NC/K04max: 3.42-5.64); 4 corner pairs
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.10-2.32 max 0.22-2.98; NC closed K10typ 2.32-2.97 K04typ 1.72-3.12 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; OVERLAP 2.22 ms (typ/NC/K04max: 3.42-5.64); 7 corner pairs
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.10-3.33 max 0.22-3.98; NC closed K10typ 2.32-3.99 K04typ 1.72-4.12 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; OVERLAP 2.22 ms (typ/NC/K04max: 3.42-5.64); 8 corner pairs
+      4.0 ms: Q1 off 0.01-end; RA 0.126 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 130.5 ms): OVERLAP 2.06 ms (typ/NC/K04max)
+      5.0 ms: Q1 off 0.01-end; RA 1.130 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.466 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixi, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-24.16 max 0.22-25.79; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.198 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.394 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.809 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.461 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 1.974 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.393 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.738 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixi, 0.1 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-23.12 max 0.22-24.75; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.211 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.434 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.930 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.726 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.345 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixi, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-24.17 max 0.21-25.80; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.09-30.98 max 0.22-32.62; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.09-31.70 max 0.22-33.34; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; overlap -
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.09-32.50 max 0.22-34.13; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; overlap -
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.09-33.51 max 0.22-35.14; NC closed K10typ 2.32-2.97 K04typ 1.72-3.12 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; overlap -
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.09-34.46 max 0.22-36.09; NC closed K10typ 2.32-3.99 K04typ 1.72-4.12 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; overlap -
+      4.0 ms: Q1 off 0.01-4.01; drive back at once; A open typ 0.09-35.40 max 0.22-37.04; NC closed K10typ 2.32-4.98 K04typ 1.72-5.13 K04max 3.42-6.47 K10max 4.02-6.10 K30max 6.03-6.24; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 0.291 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 1.642 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixi, 60 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-23.12 max 0.22-24.75; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.10-30.95 max 0.22-32.58; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.10-31.69 max 0.22-33.32; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; overlap -
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.10-32.50 max 0.22-34.13; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; overlap -
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.10-33.51 max 0.22-35.14; NC closed K10typ 2.32-2.96 K04typ 1.72-3.12 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; overlap -
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.10-34.45 max 0.22-36.08; NC closed K10typ 2.32-3.98 K04typ 1.72-4.12 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 0.126 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 1.130 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.466 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixii, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 2.648 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixii, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 1.733 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c3, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.46 max -; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.198 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -; after the re-arm (drive back 198.9 ms): overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.394 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -; after the re-arm (drive back 394.7 ms): overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.809 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -; after the re-arm (drive back 810.4 ms): overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.461 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 1.974 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.393 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.738 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3, 0.1 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.46 max -; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.212 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -; after the re-arm (drive back 212.1 ms): overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.434 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -; after the re-arm (drive back 434.8 ms): overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.930 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -; after the re-arm (drive back 930.6 ms): overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.726 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.345 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+
+  c3, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-0.46 max -; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.09-0.66 max 0.21-1.38; B(TLP) closed typ - max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.09-0.86 max 0.21-1.57; B(TLP) closed typ 0.31-0.90 max -; OVERLAP 0.04 ms (typ/B/TLP4176A/typ: 0.86-0.90); 1 corner pairs
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.09-1.36 max 0.21-2.07; B(TLP) closed typ 0.31-1.40 max -; OVERLAP 0.04 ms (typ/B/TLP4176A/typ: 1.36-1.40); 1 corner pairs
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.09-2.35 max 0.21-3.07; B(TLP) closed typ 0.31-2.41 max 1.02-3.71; OVERLAP 1.35 ms (typ/B/TLP4176A/max: 2.35-3.71); 5 corner pairs
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.09-3.36 max 0.21-4.08; B(TLP) closed typ 0.31-3.41 max 1.02-4.71; OVERLAP 1.35 ms (typ/B/TLP4176A/max: 3.36-4.71); 5 corner pairs
+      4.0 ms: Q1 off 0.01-4.01; drive back at once; A open typ 0.09-4.35 max 0.21-5.07; B(TLP) closed typ 0.31-4.40 max 1.02-5.70; OVERLAP 1.35 ms (typ/B/TLP4176A/max: 4.35-5.70); 5 corner pairs
+      5.0 ms: Q1 off 0.01-end; RA 0.291 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -; after the re-arm (drive back 296.3 ms): overlap -
+      7.0 ms: Q1 off 0.01-end; RA 1.642 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3, 60 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-0.46 max -; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.10-0.66 max 0.22-1.37; B(TLP) closed typ - max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.10-0.85 max 0.22-1.58; B(TLP) closed typ 0.32-0.91 max -; OVERLAP 0.05 ms (typ/B/TLP4176A/typ: 0.85-0.91); 1 corner pairs
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.10-1.35 max 0.22-2.07; B(TLP) closed typ 0.32-1.41 max -; OVERLAP 0.05 ms (typ/B/TLP4176A/typ: 1.35-1.41); 1 corner pairs
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.10-2.36 max 0.22-3.08; B(TLP) closed typ 0.32-2.41 max 1.02-3.71; OVERLAP 1.34 ms (typ/B/TLP4176A/max: 2.36-3.71); 5 corner pairs
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.10-3.35 max 0.22-4.08; B(TLP) closed typ 0.32-3.41 max 1.02-4.71; OVERLAP 1.35 ms (typ/B/TLP4176A/max: 3.35-4.71); 5 corner pairs
+      4.0 ms: Q1 off 0.01-end; RA 0.126 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -; after the re-arm (drive back 130.4 ms): overlap -
+      5.0 ms: Q1 off 0.01-end; RA 1.130 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.466 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+
+  c3 fixi, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-4.98 max 0.22-7.66; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.198 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.394 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.809 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.461 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 1.974 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.393 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.738 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixi, 0.1 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-4.28 max 0.22-6.95; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 0.211 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 0.434 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 0.930 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 1.726 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.345 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+
+  c3 fixi, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-4.98 max 0.22-7.66; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.09-12.93 max 0.22-15.61; B(TLP) closed typ - max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.09-14.10 max 0.22-16.78; B(TLP) closed typ 0.31-1.20 max -; overlap -
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.09-15.20 max 0.22-17.88; B(TLP) closed typ 0.31-1.70 max -; overlap -
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.09-16.56 max 0.22-19.24; B(TLP) closed typ 0.31-2.70 max 1.02-4.95; overlap -
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.09-17.73 max 0.22-20.41; B(TLP) closed typ 0.31-3.70 max 1.02-5.96; overlap -
+      4.0 ms: Q1 off 0.01-4.01; drive back at once; A open typ 0.09-18.84 max 0.22-21.51; B(TLP) closed typ 0.31-4.70 max 1.02-6.96; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 0.291 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 1.642 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixi, 60 s after un-mute, +VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-4.27 max 0.22-6.95; B(TLP) closed typ - max -; overlap -
+      0.3 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.10-12.87 max 0.22-15.55; B(TLP) closed typ - max -; overlap -
+      0.5 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.10-14.09 max 0.22-16.77; B(TLP) closed typ 0.32-1.20 max -; overlap -
+      1.0 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.10-15.20 max 0.22-17.87; B(TLP) closed typ 0.32-1.70 max -; overlap -
+      2.0 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.10-16.56 max 0.22-19.24; B(TLP) closed typ 0.32-2.70 max 1.02-4.95; overlap -
+      3.0 ms: Q1 off 0.01-3.01; drive back at once; A open typ 0.10-17.72 max 0.22-20.41; B(TLP) closed typ 0.32-3.70 max 1.02-5.95; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 0.126 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 1.130 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.466 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.757 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+
+  c3 fixii, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 2.648 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixii, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 1.739 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.649 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+[timing] rejected runs: 0 []; passed after a retry: 0 []; wall 601 s
+
+=== (b) / (c) STAGE A: THE SWITCH TIMING IN SHORT RAIL_OK DIPS (no programme; control as built at component level,
+    one rail dipping to 12 V for the given time with 20 us edges, the other at 17 V; start (b) 60 s / (a) 0.1 s after
+    un-mute). PhotoMOS states: om_ctrl.pm_track on the simulated LED currents, 25 C, typ / max (datasheet times and
+    operate / turn-off currents). G6K: six (built) / five (c2) coils on RLY_DRV, each one (L, mechanics) corner, 25 C
+    mean thresholds, commit 1, no bounce (ESTIMATES). Times in ms from the dip start. "RA x s" = the timer re-armed
+    (analytic, om_ctrl). OVERLAP = A conducting while the line is shunted (B closed / NC closed): total ms, worst
+    corner pair; "-" = none in any corner pair. c2 / c3 rows: BSS138 Vth 0.8 V (the shortest bbm delay).
+
+  c2 fixii, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 1.817 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.581 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.684 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.701 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixii, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 0.071 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.403 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.655 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.700 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c3 fixii, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 1.818 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.581 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.684 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.701 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixii, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.1 ms: Q1 off 0.01-end; RA 0.071 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      0.3 ms: Q1 off 0.01-end; RA 2.403 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.5 ms: Q1 off 0.01-end; RA 2.655 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      1.0 ms: Q1 off 0.01-end; RA 2.700 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+      2.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+      3.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+      4.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+      5.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+      7.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+     10.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+     20.0 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+
+[fixii_timing] rejected runs: 0 []; passed after a retry: 0 []; wall 107 s
+
+=== (c) fix (ii): the shortest dips (a partial discharge of C57 re-arms the timer for less than 2.65 s), and the
+    un-mute after that short re-arm with the bbm network as om_ssr drew it (C_g 1 uF / R_g 100K still partly charged).
+=== (b) / (c) STAGE A: THE SWITCH TIMING IN SHORT RAIL_OK DIPS (no programme; control as built at component level,
+    one rail dipping to 12 V for the given time with 20 us edges, the other at 17 V; start (b) 60 s / (a) 0.1 s after
+    un-mute). PhotoMOS states: om_ctrl.pm_track on the simulated LED currents, 25 C, typ / max (datasheet times and
+    operate / turn-off currents). G6K: six (built) / five (c2) coils on RLY_DRV, each one (L, mechanics) corner, 25 C
+    mean thresholds, commit 1, no bounce (ESTIMATES). Times in ms from the dip start. "RA x s" = the timer re-armed
+    (analytic, om_ctrl). OVERLAP = A conducting while the line is shunted (B closed / NC closed): total ms, worst
+    corner pair; "-" = none in any corner pair. c2 / c3 rows: BSS138 Vth 0.8 V (the shortest bbm delay).
+
+  c2 fixii, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-end; RA 0.739 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 741.4 ms): overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.158 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.473 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.818 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 2.178 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 2.384 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixii, 0.1 s after un-mute, +VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-end; RA 0.595 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 594.7 ms): overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.049 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.391 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.762 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 2.149 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 2.371 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixii, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.1 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.1 ms: Q1 off 0.01-0.08; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 0.071 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 71.2 ms): OVERLAP 2.08 ms (typ/NC/K04max)
+      0.1 ms: Q1 off 0.01-end; RA 1.274 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 1.877 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixii, 60 s after un-mute, +VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.1 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.1 ms: Q1 off 0.01-0.08; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-0.43 max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.179 s; A open typ 0.10-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 1.831 s; A open typ 0.10-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c3 fixii, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-end; RA 0.741 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -; after the re-arm (drive back 740.2 ms): overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.158 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.473 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.818 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 2.178 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 2.384 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixii, 0.1 s after un-mute, +VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-end; RA 0.594 s; A open typ 0.10-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -; after the re-arm (drive back 593.7 ms): overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.049 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.391 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.762 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 2.149 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 2.371 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+
+  c3 fixii, 60 s after un-mute, -VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+      0.1 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+      0.1 ms: Q1 off 0.01-0.08; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 0.071 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -; after the re-arm (drive back 71.8 ms): OVERLAP 1.36 ms (typ/B/TLP4176A/max)
+      0.1 ms: Q1 off 0.01-end; RA 1.274 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 1.877 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixii, 60 s after un-mute, +VBUS dip, Vth 0.8
+      0.0 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+      0.1 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+      0.1 ms: Q1 off 0.01-0.08; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+      0.1 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.10-0.46 max -; B(TLP) closed typ - max -; overlap -
+      0.1 ms: Q1 off 0.01-end; RA 1.180 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+      0.2 ms: Q1 off 0.01-end; RA 1.831 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.32-end max 1.02-end; overlap -
+
+[fixii_short] rejected runs: 0 []; passed after a retry: 0 []; wall 103 s
+
+=== (c) fix (i) with a silicon reset diode ("fixisi") and fixes (i) + (ii) together ("fixboth"): stage A timing at
+    the shortest dips (as the stage A table above; Vth 0.8 V).
+=== (b) / (c) STAGE A: THE SWITCH TIMING IN SHORT RAIL_OK DIPS (no programme; control as built at component level,
+    one rail dipping to 12 V for the given time with 20 us edges, the other at 17 V; start (b) 60 s / (a) 0.1 s after
+    un-mute). PhotoMOS states: om_ctrl.pm_track on the simulated LED currents, 25 C, typ / max (datasheet times and
+    operate / turn-off currents). G6K: six (built) / five (c2) coils on RLY_DRV, each one (L, mechanics) corner, 25 C
+    mean thresholds, commit 1, no bounce (ESTIMATES). Times in ms from the dip start. "RA x s" = the timer re-armed
+    (analytic, om_ctrl). OVERLAP = A conducting while the line is shunted (B closed / NC closed): total ms, worst
+    corner pair; "-" = none in any corner pair. c2 / c3 rows: BSS138 Vth 0.8 V (the shortest bbm delay).
+
+  c2 fixisi, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.05 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.10 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-17.64 max 0.22-19.35; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.20 ms: Q1 off 0.01-end; RA 0.091 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.30 ms: Q1 off 0.01-end; RA 0.198 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.50 ms: Q1 off 0.01-end; RA 0.394 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     1.00 ms: Q1 off 0.01-end; RA 0.809 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     2.00 ms: Q1 off 0.01-end; RA 1.461 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     4.00 ms: Q1 off 0.01-end; RA 2.393 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixisi, 60 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.05 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.10 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-17.64 max 0.21-19.35; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.20 ms: Q1 off 0.01-0.21; drive back at once; A open typ 0.09-24.55 max 0.21-26.26; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.30 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.09-26.05 max 0.22-27.77; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.50 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.09-27.24 max 0.22-28.96; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; overlap -
+     1.00 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.09-28.49 max 0.22-30.20; NC closed K10typ - K04typ 1.72-2.59 K04max 3.42-5.64 K10max - K30max -; overlap -
+     2.00 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.09-29.77 max 0.22-31.49; NC closed K10typ 2.32-2.96 K04typ 1.72-3.13 K04max 3.42-5.64 K10max 4.02-5.51 K30max -; overlap -
+     4.00 ms: Q1 off 0.01-4.01; drive back at once; A open typ 0.09-31.84 max 0.22-33.56; NC closed K10typ 2.32-4.99 K04typ 1.72-5.13 K04max 3.42-6.47 K10max 4.02-6.10 K30max 6.03-6.24; overlap -
+
+  c2 fixboth, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-end; RA 0.741 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 739.0 ms): overlap -
+     0.05 ms: Q1 off 0.01-end; RA 1.158 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.10 ms: Q1 off 0.01-end; RA 1.817 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.20 ms: Q1 off 0.01-end; RA 2.384 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.30 ms: Q1 off 0.01-end; RA 2.581 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.50 ms: Q1 off 0.01-end; RA 2.684 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     1.00 ms: Q1 off 0.01-end; RA 2.701 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     2.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     4.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c2 fixboth, 60 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.05 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; NC closed K10typ - K04typ - K04max - K10max - K30max -; overlap -
+     0.10 ms: Q1 off 0.01-end; RA 0.070 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -; after the re-arm (drive back 70.6 ms): overlap -
+     0.20 ms: Q1 off 0.01-end; RA 1.877 s; A open typ 0.09-end max 0.21-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.30 ms: Q1 off 0.01-end; RA 2.403 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     0.50 ms: Q1 off 0.01-end; RA 2.655 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     1.00 ms: Q1 off 0.01-end; RA 2.700 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     2.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+     4.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; NC closed K10typ 2.32-end K04typ 1.72-end K04max 3.42-end K10max 4.02-end K30max 6.03-end; overlap -
+
+  c3 fixisi, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+     0.05 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+     0.10 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-1.41 max 0.21-3.17; B(TLP) closed typ - max -; overlap -
+     0.20 ms: Q1 off 0.01-end; RA 0.091 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.30 ms: Q1 off 0.01-end; RA 0.198 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.50 ms: Q1 off 0.01-end; RA 0.394 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     1.00 ms: Q1 off 0.01-end; RA 0.809 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+     2.00 ms: Q1 off 0.01-end; RA 1.461 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     4.00 ms: Q1 off 0.01-end; RA 2.393 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixisi, 60 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+     0.05 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+     0.10 ms: Q1 off 0.01-0.11; drive back at once; A open typ 0.09-1.40 max 0.21-3.16; B(TLP) closed typ - max -; overlap -
+     0.20 ms: Q1 off 0.01-0.21; drive back at once; A open typ 0.09-7.14 max 0.21-9.92; B(TLP) closed typ - max -; overlap -
+     0.30 ms: Q1 off 0.01-0.31; drive back at once; A open typ 0.09-9.15 max 0.22-11.94; B(TLP) closed typ - max -; overlap -
+     0.50 ms: Q1 off 0.01-0.51; drive back at once; A open typ 0.09-10.66 max 0.22-13.44; B(TLP) closed typ 0.31-1.20 max -; overlap -
+     1.00 ms: Q1 off 0.01-1.01; drive back at once; A open typ 0.09-12.13 max 0.22-14.91; B(TLP) closed typ 0.31-1.70 max -; overlap -
+     2.00 ms: Q1 off 0.01-2.01; drive back at once; A open typ 0.09-13.80 max 0.22-16.58; B(TLP) closed typ 0.31-2.70 max 1.02-4.96; overlap -
+     4.00 ms: Q1 off 0.01-4.01; drive back at once; A open typ 0.09-16.37 max 0.22-19.15; B(TLP) closed typ 0.31-4.70 max 1.02-6.96; overlap -
+
+  c3 fixboth, 0.1 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-end; RA 0.741 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -; after the re-arm (drive back 741.3 ms): overlap -
+     0.05 ms: Q1 off 0.01-end; RA 1.158 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.10 ms: Q1 off 0.01-end; RA 1.818 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.20 ms: Q1 off 0.01-end; RA 2.385 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.30 ms: Q1 off 0.01-end; RA 2.581 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.50 ms: Q1 off 0.01-end; RA 2.684 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+     1.00 ms: Q1 off 0.01-end; RA 2.701 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.01-end; overlap -
+     2.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     4.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+
+  c3 fixboth, 60 s after un-mute, -VBUS dip, Vth 0.8
+     0.03 ms: Q1 off 0.01-0.04; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+     0.05 ms: Q1 off 0.01-0.06; drive back at once; A open typ - max -; B(TLP) closed typ - max -; overlap -
+     0.10 ms: Q1 off 0.01-end; RA 0.071 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -; after the re-arm (drive back 72.8 ms): overlap -
+     0.20 ms: Q1 off 0.01-end; RA 1.877 s; A open typ 0.09-end max 0.21-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.30 ms: Q1 off 0.01-end; RA 2.402 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.31-end max 1.02-end; overlap -
+     0.50 ms: Q1 off 0.01-end; RA 2.655 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+     1.00 ms: Q1 off 0.01-end; RA 2.700 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+     2.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+     4.00 ms: Q1 off 0.01-end; RA 2.698 s; A open typ 0.09-end max 0.22-end; B(TLP) closed typ 0.32-end max 1.01-end; overlap -
+
+=== (c) fixes (i) + (ii) together with programme (stage B as above; 3 phases).
+
+  c2 fixboth, beh0, 1 kHz +20 dBu (phases run: 3)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      240   75.01     75.10      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21599     417  (re-armed)
+       2.0      240   76.91     77.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21599     417  (re-armed)
+
+  c2 fixboth, beh0, 50 Hz +20 dBu (phases run: 3)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1       60   75.01     75.10      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       2.0       60   76.91     77.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c3 fixboth, beh0, 1 kHz +20 dBu (phases run: 3)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      240   75.01     75.10      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21593     430  (re-armed)
+       2.0      240   76.91     77.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21600     430  (re-armed)
+
+  c3 fixboth, beh0, 50 Hz +20 dBu (phases run: 3)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1       60   75.01     75.10      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       2.0       60   76.91     77.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+=== (e) fixes (i) + (ii) together: the crowbar rows (as (e)).
+
+  crow_n (-V crowbar (SCR Q4 fires)), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c3 fixboth max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.21-end; B closed 0.99-end
+    c3 fixboth cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.28-end; B closed 1.49-end
+    c2 fixboth max, K1 0.4 H max      diff     1.02 CM     1.57 leg     2.08 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.21-end; NO open 3.11-end; NC closed 3.41-end
+    c2 fixboth cold, K1 3.0 H max     diff     1.01 CM     1.56 leg     2.07 end    0.00 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.28-end; NO open 5.70-end; NC closed 5.99-end
+
+  crow_n (-V crowbar (SCR Q4 fires)), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c3 fixboth max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.21-end; B closed 0.99-end
+    c3 fixboth cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.28-end; B closed 1.49-end
+    c2 fixboth max, K1 0.4 H max      diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.21-end; NO open 3.11-end; NC closed 3.41-end
+    c2 fixboth cold, K1 3.0 H max     diff     0.36 CM     0.54 leg     0.71 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.28-end; NO open 5.70-end; NC closed 5.99-end
+
+  crow_p (+V crowbar (SCR Q2 fires)), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c3 fixboth max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.36 | A open 0.22-end; B closed 0.99-end
+    c3 fixboth cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.36 | A open 0.28-end; B closed 1.50-end
+    c2 fixboth max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.26 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2 fixboth cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | A open 0.28-end; NO open 5.69-end; NC closed 6.00-end
+
+  crow_p (+V crowbar (SCR Q2 fires)), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c3 fixboth max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.36 | A open 0.22-end; B closed 0.99-end
+    c3 fixboth cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.36 | A open 0.28-end; B closed 1.50-end
+    c2 fixboth max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.26 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2 fixboth cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | A open 0.28-end; NO open 5.69-end; NC closed 6.00-end
+
+[fixboth] rejected runs: 0 []; passed after a retry: 0 []; wall 169 s
+
+=== (b) / (c) STAGE B: SHORT -VBUS DIPS (to -12 V) WITH PROGRAMME, 60 s after un-mute (MUTE_T 16.11 V):
+    main L, the deck of stage A plus the DRV135 and programme; "after" = the jack minus the no-dip reference
+    after the line is connected again for good (A closed and the shunt open / the NO closed), peak and 5 ms
+    moving average (thump), mV; "whole" = the same from the dip start (includes the gap itself); gap = time the
+    line was not connected; overlap = A conducting while the shunt conducts; pin = DRV135 output-pin peak over
+    the event (the reference plays 1-2 mA). PhotoMOS: A typ (fast close); c3 B TLP4176A max (slow open); c2 K1
+    0.4 H max (longest NC closure, om_ctrl (3)); BSS138 Vth 0.8 V (shortest delay); 25 C. Phases: the original
+    networks 6 at the dips 0.3-4 ms (+20 dBu), the fixed ones 3, as built / c1 and the other dips 1; bds0 (c2 /
+    c3) and +10 dBu (the original networks) at the worst +20 dBu phase.
+    run failed: dip_c3_None_beh0_1k20_2_0: ['aborted', 'timestep too small', 'doanalyses']                           0.0363584
+vl
+    run failed: dip_c3_None_beh0_50_20_3_0: ['aborted', 'timestep too small', 'doanalyses']       0.00887651
+    run failed: dip_c3_None_beh0_50_20_3_240: ['aborted', 'timestep too small', 'doanalyses']       0.00887651
+    run failed: dip_c3_None_beh0_50_20_4_60: ['aborted', 'timestep too small', 'doanalyses']       0.00887651
+    run failed: dip_c2_None_beh0_1k20_0.5_0: ['aborted', 'timestep too small', 'doanalyses'] vlan#branch                         0.00765642
+    run failed: dip_c2_None_beh0_1k20_0.5_60: ['aborted', 'timestep too small', 'doanalyses'] 4
+    run failed: dip_c2_None_beh0_1k20_0.5_120: ['aborted', 'timestep too small', 'doanalyses'] vlan#branch                         0.0076564
+    run failed: dip_c2_None_beh0_1k20_0.5_180: ['aborted', 'timestep too small', 'doanalyses'] vlan#branch                         0.0076564
+    run failed: dip_c2_None_beh0_1k20_0.5_240: ['aborted', 'timestep too small', 'doanalyses'] vlan#branch                         0.0076564
+    run failed: dip_c2_None_beh0_50_20_0.5_60: ['aborted', 'timestep too small', 'doanalyses'] 2.41928e-02
+    run failed: dip_c2_None_beh0_1k20_1_0: ['aborted', 'timestep too small', 'doanalyses']       0.00765642
+    run failed: dip_c2_None_beh0_1k20_1_240: ['aborted', 'timestep too small', 'doanalyses']                      0.00765642
+vbn#
+    run failed: dip_c2_None_beh0_1k20_1_300: ['aborted', 'timestep too small', 'doanalyses'] vlan#branch                         0.00765642
+    run failed: dip_c2_None_beh0_50_20_1_0: ['aborted', 'timestep too small', 'doanalyses'] 2.06728e-02
+    run failed: dip_c2_None_beh0_1k20_2_0: ['aborted', 'timestep too small', 'doanalyses']     0.00765642
+    run failed: dip_c2_None_beh0_1k20_2_60: ['aborted', 'timestep too small', 'doanalyses']     0.00765642
+    run failed: dip_c2_None_beh0_1k20_2_180: ['aborted', 'timestep too small', 'doanalyses']                       0.00765642
+vbn
+    run failed: dip_c2_None_beh0_1k20_2_240: ['aborted', 'timestep too small', 'doanalyses']     0.00765642
+    run failed: dip_c2_None_beh0_1k20_2_300: ['aborted', 'timestep too small', 'doanalyses']     0.00765642
+    run failed: dip_c2_None_beh0_50_20_2_180: ['aborted', 'timestep too small', 'doanalyses'] 2.12328e-02
+    run failed: dip_c2_None_beh0_50_20_2_240: ['aborted', 'timestep too small', 'doanalyses'] 2.52728e-02
+    run failed: dip_c2_None_beh0_1k20_3_60: ['aborted', 'timestep too small', 'doanalyses'] vlan#branch                         0.00765642
+    run failed: dip_c2_None_beh0_1k20_3_120: ['aborted', 'timestep too small', 'doanalyses']     0.00765642
+    run failed: dip_c2_None_beh0_1k20_3_180: ['aborted', 'timestep too small', 'doanalyses']     0.00765642
+    run failed: dip_c2_None_beh0_1k20_3_240: ['aborted', 'timestep too small', 'doanalyses']     0.00765642
+    run failed: dip_c2_None_beh0_1k20_3_300: ['aborted', 'timestep too small', 'doanalyses'] vlan#branch                         0.00765642
+    run failed: dip_c2_None_beh0_50_20_3_60: ['aborted', 'timestep too small', 'doanalyses'] 1.50628e-02
+    run failed: dip_c2_None_beh0_50_20_3_180: ['aborted', 'timestep too small', 'doanalyses'] .52328e-02
+    run failed: dip_c2_None_beh0_50_20_3_240: ['aborted', 'timestep too small', 'doanalyses'] 2.49628e-02
+    run failed: dip_c2_None_beh0_1k20_4_0: ['aborted', 'timestep too small', 'doanalyses'] vq1#branch                           0.0870892
+    run failed: dip_c2_None_beh0_1k20_4_300: ['aborted', 'timestep too small', 'doanalyses']                      0.00765642
+vbn#
+    run failed: dip_c2_None_beh0_50_20_4_60: ['aborted', 'timestep too small', 'doanalyses'] :  3.33728e-02
+    run failed: dip_c2_None_beh0_50_20_4_240: ['aborted', 'timestep too small', 'doanalyses']   2.52328e-02
+    run failed: dip_c2_None_bds0_1k20_0.5_300: ['aborted', 'timestep too small', 'doanalyses']                      0.00765642
+vb
+    run failed: dip_c2_None_bds0_1k20_3_0: ['aborted', 'timestep too small', 'doanalyses']       0.00765642
+  built, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0    0.00      0.00      0.000     2.5 |            9.3     0.0      0.0     0.0 |         9       0
+       0.3        0    0.00      0.00      0.000     2.5 |            9.9     0.0      0.0     0.0 |        10       0
+       0.5        0    0.00      0.00      0.000     2.5 |            9.5     0.0      0.1     0.0 |        10       0
+       1.0        0    0.00      0.00      0.000     2.7 |            6.5   598.7      0.1     8.5 |         6       0
+       2.0        0    1.24      3.26      0.000     6.0 |           19.4    29.1     17.7     4.2 |     21597     757
+       3.0        0    2.26      4.28      0.000     6.0 |           26.5    27.9     20.1     4.1 |     21597     759
+       4.0        0    3.26      5.28      0.000     5.9 |           25.9    28.3     21.0     4.1 |     21599     763
+       5.0        0   77.98     80.00      0.000     2.8 |            0.0     0.0      0.0     0.0 |     21599    1348  (re-armed)
+       7.0        0   79.98     82.00      0.000     2.8 |            0.0     0.0      0.0     0.0 |     21599    1348  (re-armed)
+      10.0        0   82.98     85.00      0.000     2.8 |            0.0     0.0      0.0     0.0 |     21599    1348  (re-armed)
+      20.0        0   92.98     95.00      0.000     2.8 |            0.0     0.0      0.0     0.0 |     21599    1370  (re-armed)
+
+  built, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180    0.00      0.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |         0       0
+       0.3      180    0.00      0.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |         0       0
+       0.5      180    0.00      0.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |         0       0
+       1.0      180    0.00      0.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |         0       0
+       2.0      180    1.24      3.26      0.000     5.3 |           96.3    23.5     93.7     2.9 |     18836    3945
+       3.0      180    2.26      4.28      0.000     6.0 |          195.3    32.1    190.1     3.8 |     21183    7986
+       4.0      180    3.26      5.28      0.000     6.0 |          298.8    65.4    290.8     8.1 |     21575   12309
+       5.0      180   77.98     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21603   19451  (re-armed)
+       7.0      180   79.98     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21603   19451  (re-armed)
+      10.0      180   82.98     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21603   19451  (re-armed)
+      20.0      180   92.98     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21603   19451  (re-armed)
+
+  c1, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0    0.17      0.26      0.000     2.5 |           21.4     6.1     13.6     0.8 |     21514     559
+       0.3        0    0.37      0.46      0.000     2.5 |           33.5    11.0     29.1     1.4 |     21596    1208
+       0.5        0    0.57      0.66      0.000     2.5 |           25.0     5.1     22.2     0.6 |     21596     929
+       1.0        0    1.07      1.16      0.000     2.5 |           14.8    14.5      4.5     2.1 |     21596    1067
+       2.0        0    2.07      2.16      0.000     2.5 |           15.8    77.6      5.1    10.9 |     21596    1067
+       3.0        0    3.07      3.16      0.000     2.6 |           14.6   115.7      6.1    16.4 |     21596    1068
+       4.0        0    4.07      4.16      0.000     2.6 |           15.5   134.4      7.1    18.9 |     21596    1069
+       5.0        0   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     113  (re-armed)
+       7.0        0   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     113  (re-armed)
+      10.0        0   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     113  (re-armed)
+      20.0        0   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596    1369  (re-armed)
+
+  c1, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180    0.17      0.26      0.000     2.5 |            1.5     0.6      1.5     0.1 |      2405      59
+       0.3      180    0.37      0.46      0.000     2.5 |            4.7     1.8      4.6     0.2 |      3787     188
+       0.5      180    0.57      0.66      0.000     2.5 |            9.1     3.3      8.9     0.4 |      5111     365
+       1.0      180    1.07      1.16      0.000     2.5 |           25.7     7.5     25.0     1.0 |      8324    1033
+       2.0      180    2.07      2.16      0.000     2.6 |           80.9    17.1     78.7     2.1 |     14065    3278
+       3.0      180    3.07      3.16      0.000     2.6 |          160.5    25.6    156.2     2.9 |     18430    6552
+       4.0      180    4.07      4.16      0.000     2.6 |          256.9   159.9    249.7    21.5 |     20992   10547
+       5.0      180   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       7.0      180   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      10.0      180   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      20.0      180   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c2, bds0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      120    0.51      0.60      0.000     2.5 |           39.3    11.5     29.5     1.5 |     21587    1281
+       1.0      120    3.42      5.63      2.213    84.9 |         1771.5   869.7   1714.0   117.6 |     21591    2927
+       2.0      120    4.42      5.63      2.214    84.9 |         1771.6   870.3   1714.2   117.5 |     21592    2928
+       4.0      180    6.37      6.46      2.161    84.9 |         1523.7   794.5   1472.7   106.0 |     21597    2708
+
+  c2, bds0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3       60    0.51      0.60      0.000     2.5 |           49.1    17.1     47.8     2.2 |     20593    1973
+       0.5        0    2.92      5.63      2.214    84.7 |        17798.9  8113.7  13587.3  3322.7 |     21569   17550
+       1.0        0    3.42      5.63      2.215    84.7 |        17792.6  8114.3  13581.5  3317.1 |     21569   17546
+       2.0      180    4.42      5.63      2.214    84.7 |        17767.3  9087.5  13630.7  3875.5 |     21569   17558
+       3.0      180    5.42      5.63      2.213    84.7 |        17705.9  8818.8  13571.7  3694.9 |     21569   17986
+       4.0      300    6.37      6.46      2.161    84.8 |        18209.9  7126.8  15871.4  2722.9 |     18384   16709
+
+  c2, beh0, 1 kHz +10 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      120    0.51      0.60      0.000     0.8 |            9.8     3.6      9.3     0.5 |      6827     405
+       0.5      300    2.92      5.63      2.214    84.9 |         1348.4   658.8   1308.4    88.4 |      6828    1624
+       1.0      120    3.42      5.63      2.214    84.9 |         1347.8   655.3   1308.8    88.3 |      6828    1624
+       2.0      120    4.42      5.63      2.213    84.9 |         1347.7   655.2   1308.7    88.3 |      6828    1624
+       3.0        0    5.42      5.63      2.213    84.9 |          397.7   213.0    385.7    29.0 |      6830     678
+       4.0      180    6.37      6.46      2.160    84.9 |         1303.4   710.6   1265.3    93.9 |      6830    1585
+
+  c2, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0    0.31      0.40      0.000     2.5 |           28.7    10.6     26.1     1.4 |     21535    1077
+       0.3      120    0.51      0.60      0.000     2.5 |           39.3    11.5     29.5     1.5 |     21598    1281
+       0.5      300    2.92      5.63      2.213    84.9 |         1759.1   873.2   1702.0   117.6 |     21591    2917
+       1.0      120    3.42      5.63      2.214    84.9 |         1771.8   865.7   1714.3   117.0 |     21598    2928
+       2.0      120    4.42      5.63      2.214    84.9 |         1772.4   857.6   1714.9   115.8 |     21591    2928
+       3.0        0    5.42      5.63      2.213    84.9 |          213.0   122.9    198.1    18.4 |     21598     944
+       4.0      180    6.37      6.46      2.161    84.9 |         1524.4   707.1   1473.6    93.4 |     21600    2710
+       5.0        0   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21598     114  (re-armed)
+       7.0        0   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21598     114  (re-armed)
+      10.0        0   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21598     114  (re-armed)
+      20.0        0   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21598    1369  (re-armed)
+
+  c2, beh0, 50 Hz +10 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3       60    0.51      0.60      0.000     0.8 |           15.5     5.4     15.1     0.7 |      6512     623
+       0.5        0    2.92      5.63      2.214    82.5 |         6324.9   488.4   6157.3    43.3 |      6821    6421
+       1.0        0    3.42      5.63      2.214    82.6 |         6324.6   489.0   6157.0    43.4 |      6821    6421
+       2.0      180    4.42      5.63      2.213    82.8 |         6323.8   490.7   6156.1    43.5 |      6821    6420
+       3.0      180    5.42      5.63      2.213    83.2 |         6322.4   492.3   6154.8    43.8 |      6821    6420
+       4.0      300    6.37      6.46      2.160    30.1 |         4663.9   626.4   4539.2    69.0 |      5811    4697
+
+  c2, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180    0.31      0.40      0.000     2.5 |            3.5     1.4      3.4     0.2 |      3341     139
+       0.3       60    0.51      0.60      0.000     2.5 |           49.1    17.1     47.8     2.2 |     20593    1973
+       0.5        0    2.92      5.63      2.214    84.7 |        18026.8  1541.0  13283.3   290.2 |     21569   17478
+       1.0        0    3.42      5.63      2.214    84.7 |        18023.4  1554.4  13276.6   276.0 |     21569   17474
+       2.0      180    4.42      5.63      2.214    84.7 |        17981.2  1519.2  13259.4   266.9 |     21582   17461
+       3.0      180    5.42      5.63      2.213    84.7 |        17917.8   619.7  13206.3   172.8 |     21569   18045
+       4.0      300    6.37      6.46      2.160    84.8 |        18534.8  2126.3  16011.3   630.5 |     21565   18991
+       5.0      180   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       7.0      180   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      10.0      180   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      20.0      180   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c2 fixi, bds0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      240   30.91     31.01      0.000     2.5 |           18.7     2.3      9.1     0.3 |     21597    1017
+       0.5      120   31.66     31.75      0.000     2.5 |           31.1     6.0     26.8     0.7 |     21591    1285
+       1.0      120   32.49     32.58      0.000     2.5 |           37.0     7.3     26.0     0.9 |     21591    1254
+       2.0      120   33.54     33.63      0.000     2.5 |           28.6     7.9     27.8     1.0 |     21593    1353
+       3.0        0   34.48     34.57      0.000     2.5 |           29.7     6.4     26.4     0.8 |     21598    1314
+       4.0        0   35.40     35.50      0.000     2.5 |           33.3     7.7     27.7     1.0 |     21598    1371
+
+  c2 fixi, bds0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      180   30.91     31.01      0.000     2.6 |          590.6     6.5    575.0     3.4 |     21601   19449
+       0.5      180   31.66     31.75      0.000     2.6 |          552.8    14.5    538.3     4.4 |     21601   19449
+       1.0      180   32.49     32.58      0.000     2.6 |          493.0    22.7    480.0     5.2 |     21601   19449
+       2.0      300   33.54     33.63      0.000     2.6 |          488.7     2.3    475.8     2.3 |     21595   19443
+       3.0      300   34.47     34.57      0.000     2.6 |          459.3     8.6    447.2     3.1 |     21595   19443
+       4.0      300   35.40     35.50      0.000     2.6 |          404.5    18.3    393.9     4.3 |     21595   19443
+
+  c2 fixi, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0   24.08     24.18      0.000     2.5 |           14.2     2.3      3.9     0.3 |     21598    1022
+       0.3      240   30.91     31.01      0.000     2.5 |           18.7     2.3      9.1     1.1 |     21598    1371
+       0.5      120   31.66     31.75      0.000     2.5 |           31.1     6.0     26.8     1.0 |     21599    1285
+       1.0      120   32.49     32.58      0.000     2.5 |           36.6     7.3     25.7     0.9 |     21599    1303
+       2.0      120   33.54     33.63      0.000     2.5 |           33.9     7.8     26.8     1.0 |     21599    1353
+       3.0        0   34.48     34.57      0.000     2.5 |           38.8     6.4     27.7     0.9 |     21599    1315
+       4.0        0   35.40     35.50      0.000     2.5 |           35.3     7.7     29.7     1.0 |     21600    1370
+       5.0        0   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21599     114  (re-armed)
+       7.0        0   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21599     114  (re-armed)
+      10.0        0   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21599     114  (re-armed)
+      20.0        0   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21599    1369  (re-armed)
+
+  c2 fixi, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180   24.06     24.16      0.000     2.6 |          219.0    31.7    213.1     3.6 |     21601   19449
+       0.3      180   30.91     31.01      0.000     2.6 |          590.6     6.5    575.0     5.5 |     21601   19449
+       0.5      180   31.66     31.75      0.000     2.6 |          552.8    14.5    538.3     5.5 |     21601   19449
+       1.0      180   32.49     32.58      0.000     2.6 |          493.0    22.7    480.0     5.2 |     21601   19449
+       2.0      300   33.54     33.63      0.000     2.6 |          488.7     2.3    475.8     6.0 |     21601   19449
+       3.0      300   34.47     34.57      0.000     2.6 |          459.3     8.6    447.2     6.2 |     21601   19449
+       4.0      300   35.40     35.50      0.000     2.6 |          404.5    18.3    393.9     6.1 |     21601   19449
+       5.0      180   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       7.0      180   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      10.0      180   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      20.0      180   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c2 fixii, bds0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3        0   75.21     75.30      0.000     1.4 |            0.0     0.0      0.0     0.0 |     21591     114  (re-armed)
+       0.5        0   75.41     75.50      0.000     1.4 |            0.0     0.0      0.0     0.0 |     21592     115  (re-armed)
+       1.0        0   75.91     76.00      0.000     1.4 |            0.0     0.0      0.0     0.0 |     21592     114  (re-armed)
+       2.0        0   76.91     77.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21593     115  (re-armed)
+       3.0        0   77.91     78.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21598     114  (re-armed)
+       4.0        0   78.91     79.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21598     115  (re-armed)
+
+  c2 fixii, bds0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      180   75.21     75.30      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       0.5      180   75.41     75.50      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       1.0      180   75.91     76.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       2.0      180   76.91     77.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       3.0      180   77.91     78.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       4.0      180   78.91     79.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c2 fixii, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0   75.01     75.10      0.000     1.4 |            0.0     0.0      0.0     0.0 |     21595     114  (re-armed)
+       0.3      240   75.21     75.30      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21599     420  (re-armed)
+       0.5      240   75.41     75.50      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21597     421  (re-armed)
+       1.0      240   75.91     76.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21599     420  (re-armed)
+       2.0      240   76.91     77.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21599     420  (re-armed)
+       3.0      240   77.91     78.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21599     420  (re-armed)
+       4.0      240   78.91     79.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21599     421  (re-armed)
+       5.0        0   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595     115  (re-armed)
+       7.0        0   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595     115  (re-armed)
+      10.0        0   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     115  (re-armed)
+      20.0        0   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596    1370  (re-armed)
+
+  c2 fixii, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180   74.75     74.84      2.129    84.8 |        18784.2    72.4      0.0     0.0 |     21601   19449  (re-armed)
+       0.3       60   75.21     75.30      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       0.5       60   75.41     75.50      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       1.0       60   75.91     76.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       2.0       60   76.91     77.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       3.0       60   77.91     78.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       4.0       60   78.91     79.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       5.0      180   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       7.0      180   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      10.0      180   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      20.0      180   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c3, bds0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      300    0.54      0.63      0.000     2.5 |           41.7    11.5     30.6     1.5 |     21590    1329
+       0.5      300    0.74      0.83      0.000     2.5 |           34.4     5.4     23.3     0.7 |     21590    1025
+       1.0       60    2.61      2.70      1.365    84.8 |         2233.7   846.9   2169.1   112.8 |     21599    2844
+       2.0      240    3.61      3.70      1.367    84.9 |         2374.3   974.3   2303.0   127.0 |     21601    3243
+       3.0       60    4.61      4.70      1.368    84.9 |         2371.5   970.3   2304.1   126.0 |     21596    3244
+       4.0       60    5.61      5.70      1.367    84.9 |         2370.8   970.8   2305.2   125.7 |     21601    3245
+
+  c3, bds0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3       60    0.54      0.63      0.000     2.5 |           52.1    17.8     50.7     2.3 |     20654    2104
+       0.5      240    0.74      0.83      0.000     2.5 |           72.4    22.1     70.5     2.9 |     21006    2924
+       1.0      180    2.61      2.70      1.364    73.9 |         9463.9  2254.3   8778.4   547.7 |     13272    9236
+       2.0        0    3.61      3.70      1.368    84.8 |        12676.2  2967.2  11004.4   831.6 |     19770   13598
+       3.0        0    4.61      4.70      1.367    84.7 |        12678.1  2885.3  10446.4   800.6 |     21247   15389
+       4.0      300    5.61      5.70      1.367    84.8 |        11939.9  1247.5  10615.1   260.9 |     17841   11145
+
+  c3, beh0, 1 kHz +10 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      300    0.54      0.63      0.000     0.8 |           13.1     3.6      9.7     0.5 |      6828     420
+       0.5      300    0.74      0.83      0.000     0.8 |            7.8     1.7      7.4     0.2 |      6827     324
+       1.0       60    2.61      2.70      1.364    55.0 |          860.1   279.4    836.0    36.5 |      6830     982
+       2.0      240    3.61      3.70      1.367    84.9 |         1312.4   460.3   1275.4    59.5 |      6831    1525
+       3.0       60    4.61      4.70      1.367    84.9 |         1313.1   460.2   1276.1    59.5 |      6829    1526
+       4.0       60    5.61      5.70      1.367    84.9 |         1313.6   460.2   1276.8    59.6 |      6831    1527
+
+  c3, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0    0.34      0.43      0.000     2.5 |           38.5    10.9     27.7     1.4 |     21546    1158
+       0.3      300    0.54      0.63      0.000     2.5 |           41.7    11.5     30.6     1.5 |     21597    1329
+       0.5      300    0.74      0.83      0.000     2.5 |           34.4     5.4     23.3     1.2 |     21596    1359
+       1.0       60    2.61      2.70      1.365    84.8 |         2224.5   835.9   2160.9   112.8 |     21599    2820
+       2.0      240    3.61      3.70      1.368    84.9 |         2373.0  1020.7   2303.6   134.1 |     21601    3243
+       3.0       60    4.61      4.70      1.367    84.9 |         2372.3   905.1   2305.3   137.6 |     21600    3245
+       4.0       60    5.61      5.70      1.368    84.9 |         2376.1   892.7   2307.0   139.3 |     21599    3247
+       5.0        0   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595     114  (re-armed)
+       7.0        0   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595     114  (re-armed)
+      10.0        0   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595     114  (re-armed)
+      20.0        0   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595    1369  (re-armed)
+
+  c3, beh0, 50 Hz +10 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3       60    0.54      0.63      0.000     0.8 |           16.5     5.6     16.0     0.7 |      6531     665
+       0.5      240    0.74      0.83      0.000     0.8 |           22.9     7.0     22.3     0.9 |      6643     925
+       1.0      180    2.61      2.70      1.365    23.3 |         2774.4   587.1   2700.1    73.1 |      4151    2844
+       2.0        0    3.61      3.70      1.368    58.6 |         4728.9   878.9   4601.5   103.4 |      6238    4868
+       3.0        0    4.61      4.70      1.367    74.0 |         5345.0   942.4   5201.4   110.4 |      6714    5605
+       4.0      300    5.61      5.70      1.368    29.2 |         3211.2   650.6   3124.7    78.2 |      5642    3288
+
+  c3, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180    0.34      0.43      0.000     2.5 |            4.0     1.6      3.9     0.2 |      3541     164
+       0.3       60    0.54      0.63      0.000     2.5 |           52.1    17.8     50.7     2.3 |     20654    2104
+       0.5      240    0.74      0.83      0.000     2.6 |           72.4    22.1     70.5     2.9 |     21006    2924
+       1.0      180    2.61      2.70      1.365    84.7 |        10376.6  1438.8   9149.0  1152.1 |     21525   14235
+       2.0        0    3.61      3.70      1.368    84.8 |        13305.1  3433.3  11274.8  1037.1 |     21582   17252
+       3.0        0    4.61      4.70      1.368    84.7 |        13308.6  3509.3  10553.8   972.8 |     21582   18177
+       4.0      300    5.61      5.70      1.368    84.8 |        12833.8  1556.4  11165.7  1006.6 |     21582   18323
+       5.0      180   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       7.0      180   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      10.0      180   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      20.0      180   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c3 fixi, bds0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      120   12.84     12.93      0.000     2.5 |           22.8     2.2     12.8     0.4 |     21588     754
+       0.5      120   14.01     14.11      0.000     2.5 |           10.9     7.8      1.2     1.1 |     21590    1319
+       1.0      240   15.10     15.20      0.000     2.5 |           17.1     6.1      8.9     0.8 |     21594    1114
+       2.0        0   16.47     16.56      0.000     2.5 |           37.7     6.7     27.7     0.8 |     21598    1338
+       3.0      120   17.63     17.72      0.000     2.5 |           39.4     6.7     28.5     0.8 |     21594    1334
+       4.0      120   18.74     18.83      0.000     2.5 |           32.7     2.7     21.5     0.3 |     21595    1046
+
+  c3 fixi, bds0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      300   12.84     12.93      0.000     2.6 |          512.1     9.5    498.6     2.4 |     21579   19427
+       0.5      300   14.01     14.10      0.000     2.6 |          497.2     3.5    484.1     2.6 |     21580   19428
+       1.0      300   15.10     15.20      0.000     2.6 |          444.5    15.4    432.8     4.0 |     21579   19428
+       2.0      300   16.46     16.56      0.000     2.6 |          335.9    27.5    327.2     5.4 |     21580   19428
+       3.0      300   17.63     17.72      0.000     2.6 |          218.7    34.1    213.0     5.7 |     21579   19428
+       4.0       60   18.74     18.83      0.000     2.6 |          119.2    17.4    116.1     3.0 |     21593   19441
+
+  c3 fixi, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0    4.87      4.96      0.000     2.5 |           10.6     7.9      2.8     1.1 |     21596    1348
+       0.3      120   12.84     12.93      0.000     2.5 |           22.8     2.2     15.0     1.1 |     21594    1305
+       0.5      120   14.01     14.11      0.000     2.5 |           10.9     7.8      1.2     1.1 |     21598    1319
+       1.0      240   15.10     15.20      0.000     2.5 |           12.3     6.1      8.9     1.0 |     21596    1367
+       2.0        0   16.47     16.56      0.000     2.5 |           36.8     6.7     28.3     0.9 |     21598    1338
+       3.0      120   17.63     17.73      0.000     2.5 |           35.5     6.7     26.5     0.9 |     21598    1331
+       4.0      120   18.74     18.83      0.000     2.5 |           28.3     2.8     20.5     1.0 |     21599    1373
+       5.0        0   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     116  (re-armed)
+       7.0        0   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     116  (re-armed)
+      10.0        0   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     116  (re-armed)
+      20.0        0   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596    1369  (re-armed)
+
+  c3 fixi, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180    4.88      4.98      0.000     2.6 |          339.8    34.2    330.8     3.5 |     21573   14067
+       0.3      300   12.84     12.93      0.000     2.6 |          512.1     9.5    498.6     5.7 |     21593   19427
+       0.5      300   14.01     14.10      0.000     2.6 |          497.2     3.5    484.1     6.3 |     21593   19441
+       1.0      300   15.10     15.20      0.000     2.6 |          444.5    15.4    432.8     6.4 |     21601   19441
+       2.0      300   16.46     16.56      0.000     2.6 |          335.9    27.5    327.2     5.6 |     21601   19441
+       3.0      300   17.63     17.72      0.000     2.6 |          218.7    34.1    213.0     5.7 |     21601   19449
+       4.0       60   18.74     18.83      0.000     2.6 |          106.4    17.5    103.7     5.6 |     21601   19449
+       5.0      180   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       7.0      180   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      10.0      180   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      20.0      180   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c3 fixii, bds0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3        0   75.21     75.30      0.000     1.4 |            0.0     0.0      0.0     0.0 |     21592     115  (re-armed)
+       0.5        0   75.41     75.50      0.000     1.4 |            0.0     0.0      0.0     0.0 |     21590     116  (re-armed)
+       1.0        0   75.91     76.00      0.000     1.4 |            0.0     0.0      0.0     0.0 |     21592     115  (re-armed)
+       2.0        0   76.91     77.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21592     115  (re-armed)
+       3.0        0   77.91     78.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21592     115  (re-armed)
+       4.0        0   78.91     79.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21592     115  (re-armed)
+
+  c3 fixii, bds0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.3      180   75.21     75.30      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       0.5      180   75.41     75.50      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       1.0      180   75.91     76.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       2.0      180   76.91     77.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       3.0      180   77.91     78.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       4.0      180   78.91     79.00      0.000     1.5 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+  c3 fixii, beh0, 1 kHz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1        0   73.37     73.46      1.340    84.9 |         2442.2  1064.8      0.0     0.0 |     21596    2072  (re-armed)
+       0.3      240   75.21     75.30      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21600     431  (re-armed)
+       0.5      240   75.41     75.50      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21594     431  (re-armed)
+       1.0      240   75.91     76.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21600     431  (re-armed)
+       2.0      240   76.91     77.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21600     431  (re-armed)
+       3.0      240   77.91     78.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21600     431  (re-armed)
+       4.0      240   78.91     79.00      0.000     2.5 |            0.0     0.0      0.0     0.0 |     21600     431  (re-armed)
+       5.0        0   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595     116  (re-armed)
+       7.0        0   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21595     116  (re-armed)
+      10.0        0   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596     116  (re-armed)
+      20.0        0   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21596    1370  (re-armed)
+
+  c3 fixii, beh0, 50 Hz +20 dBu (phases run: 1)
+    dip ms worst ph  gap ms reconn ms overlap ms  pin mA | after: pk diff   pk CM  LF diff   LF CM | whole: pk      LF  (mV)
+       0.1      180   73.58     73.67      1.338    84.8 |        13731.5    45.0      0.0     0.0 |     21601   19449  (re-armed)
+       0.3       60   75.21     75.30      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       0.5       60   75.41     75.50      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       1.0       60   75.91     76.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       2.0       60   76.91     77.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       3.0       60   77.91     78.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       4.0       60   78.91     79.00      0.000     2.3 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       5.0      180   79.91     80.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+       7.0      180   81.91     82.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      10.0      180   84.91     85.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+      20.0      180   94.91     95.00      0.000     1.6 |            0.0     0.0      0.0     0.0 |     21601   19449  (re-armed)
+
+[dips] rejected runs: 122 (attempts; listed in the run log); passed after a retry: 17; wall 2014 s
+
+=== (e) THE ONE-RAIL CROWBAR ON THE REAL BUS (om_ctrl.bus_pwl: the full PSU + cable + console model, as
+    om_ctrl (5)), every map, no programme, 60 s after un-mute; component-level control; G6K corners for K1
+    (L / mechanics; ESTIMATES), PhotoMOS typ / max (25 C) / cold (max times at the 0 C ESTIMATE). Jack = change
+    from the playing value over 60 ms (10K + 100 pF per leg); "end" = standing |leg| at 60 ms.
+
+  crow_n (-V crowbar (SCR Q4 fires)), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built      K1 0.4 H typ           diff  1547.17 CM  2585.26 leg  3358.85 end    0.00 | Sense   1.98 | ov  0.00 pin   0.8 mA | Q1 off 0.01-0.68,8.89-end | NO open 1.41-2.88,10.29-end; NC closed 1.71-2.58,10.59-end
+    built      K1 0.4 H max           diff  1790.64 CM  2999.26 leg  3894.57 end    0.00 | Sense   1.98 | ov  0.00 pin   1.6 mA | Q1 off 0.01-0.68,8.89-end | NO open 3.11-5.93,11.99-end; NC closed 3.41-5.63,12.30-end
+    built      K1 1.0 H typ           diff  1604.70 CM  2696.89 leg  3499.24 end    0.00 | Sense   1.98 | ov  0.00 pin   0.8 mA | Q1 off 0.01-0.69,8.89-end | NO open 10.89-end; NC closed 11.19-end
+    built      K1 1.0 H max           diff  1797.80 CM  3057.65 leg  3956.55 end    0.00 | Sense   1.98 | ov  0.00 pin   0.9 mA | Q1 off 0.01-0.69,8.89-end | NO open 12.59-end; NC closed 12.89-end
+    built      K1 3.0 H typ           diff  1814.63 CM  3095.14 leg  4002.43 end    0.00 | Sense   1.98 | ov  0.00 pin   0.9 mA | Q1 off 0.01-0.70,8.89-end | NO open 12.88-end; NC closed 13.18-end
+    built      K1 3.0 H max           diff  1828.75 CM  3158.35 leg  4069.11 end    0.00 | Sense   1.98 | ov  0.00 pin   0.9 mA | Q1 off 0.01-0.70,8.89-end | NO open 14.58-end; NC closed 14.88-end
+    opt1       K1 0.4 H typ           diff  1433.57 CM  2403.87 leg  3120.66 end    0.00 | Sense   2.59 | ov  0.00 pin  21.9 mA | Q1 off 0.01-0.68,8.89-end | NO open 1.41-2.88,10.30-end; NC closed 1.71-2.58,10.59-end
+    opt1       K1 0.4 H max           diff   926.16 CM  1453.40 leg  1895.47 end    0.00 | Sense   1.98 | ov  0.00 pin  13.3 mA | Q1 off 0.01-0.68,8.89-end | NO open 3.11-5.93,12.00-end; NC closed 3.41-5.63,12.30-end
+    opt1       K1 1.0 H typ           diff  1639.43 CM  2760.57 leg  3580.28 end    0.00 | Sense   1.98 | ov  0.00 pin  25.2 mA | Q1 off 0.01-0.69,8.89-end | NO open 10.89-end; NC closed 11.19-end
+    opt1       K1 1.0 H max           diff  1815.17 CM  3096.32 leg  4003.90 end    0.00 | Sense   1.98 | ov  0.00 pin  28.4 mA | Q1 off 0.01-0.69,8.89-end | NO open 12.60-end; NC closed 12.89-end
+    opt1       K1 3.0 H typ           diff  1824.61 CM  3122.67 leg  4034.98 end    0.00 | Sense   1.98 | ov  0.00 pin  28.7 mA | Q1 off 0.01-0.70,8.89-end | NO open 12.88-end; NC closed 13.18-end
+    opt1       K1 3.0 H max           diff  1828.76 CM  3158.36 leg  4069.13 end    0.00 | Sense   1.98 | ov  0.00 pin  29.2 mA | Q1 off 0.01-0.70,8.89-end | NO open 14.59-end; NC closed 14.88-end
+    c1         typ                    diff  1508.54 CM  2478.03 leg  3230.89 end    0.04 | Sense   1.97 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.65,8.89-end | A open 0.09-0.87,8.97-end
+    c1         max                    diff  1508.32 CM  2479.80 leg  3231.88 end    0.04 | Sense   1.97 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.66,8.89-end | A open 0.21-1.24,9.09-end
+    c1         cold                   diff  1508.32 CM  2480.82 leg  3232.48 end    0.04 | Sense   1.97 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.65,8.89-end | A open 0.28-1.15,9.16-end
+    c2         typ, K1 1.0 H typ      diff  1508.54 CM  2478.03 leg  3230.89 end    0.00 | Sense   1.97 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.75,8.89-end | A open 0.09-1.25,8.97-end; NO open 10.89-end; NC closed 11.19-end
+    c2         max, K1 0.4 H max      diff   925.56 CM  1423.06 leg  1885.84 end    0.00 | Sense   1.98 | ov  2.21 pin  13.2 mA | Q1 off 0.01-0.74,8.89-end | A open 0.21-1.94,9.09-end; NO open 3.11-5.93,12.00-end; NC closed 3.41-5.63,12.29-end
+    c2         cold, K1 3.0 H max     diff  1508.32 CM  2480.81 leg  3232.48 end    0.00 | Sense   1.97 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.77,8.89-end | A open 0.28-1.80,9.16-end; NO open 14.58-end; NC closed 14.87-end
+    c2 fixi    typ, K1 1.0 H typ      diff     1.01 CM     1.56 leg     2.07 end    0.00 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-0.72,8.89-end | A open 0.09-end; NO open 10.89-end; NC closed 11.19-end
+    c2 fixi    max, K1 0.4 H max      diff     1.01 CM     1.56 leg     2.07 end    0.00 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-0.70,8.89-end | A open 0.21-end; NO open 3.11-5.93,12.00-end; NC closed 3.41-5.63,12.30-end
+    c2 fixi    cold, K1 3.0 H max     diff     1.01 CM     1.56 leg     2.07 end    0.00 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-0.72,8.89-end | A open 0.28-end; NO open 14.58-end; NC closed 14.87-end
+    c2 fixii   typ, K1 1.0 H typ      diff     1.01 CM     1.56 leg     2.07 end    0.00 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.09-end; NO open 2.01-end; NC closed 2.30-end
+    c2 fixii   max, K1 0.4 H max      diff     1.01 CM     1.56 leg     2.07 end    0.00 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.21-end; NO open 3.11-end; NC closed 3.41-end
+    c2 fixii   cold, K1 3.0 H max     diff     1.01 CM     1.56 leg     2.07 end    0.00 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.28-end; NO open 5.70-end; NC closed 5.99-end
+    c3         typ                    diff  1508.51 CM  2478.01 leg  3230.85 end    0.00 | Sense   1.98 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.69,8.89-end | A open 0.09-1.16,8.97-end; B closed 0.29-1.15,9.18-end
+    c3         max                    diff  1508.29 CM  2479.78 leg  3231.85 end    0.00 | Sense   1.98 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.69,8.89-end | A open 0.21-1.90,9.09-end; B closed 9.87-end
+    c3         cold                   diff  1508.29 CM  2480.79 leg  3232.44 end    0.00 | Sense   1.98 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.69,8.89-end | A open 0.28-1.73,9.16-end; B closed 10.37-end
+    c3 fixi    typ                    diff     1.00 CM     1.55 leg     2.05 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-0.67,8.89-end | A open 0.09-end; B closed 0.29-1.39,9.18-end
+    c3 fixi    max                    diff     1.00 CM     1.55 leg     2.05 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-0.67,8.89-end | A open 0.21-end; B closed 9.87-end
+    c3 fixi    cold                   diff     1.00 CM     1.55 leg     2.05 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-0.68,8.89-end | A open 0.28-end; B closed 10.37-end
+    c3 fixii   typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.09-end; B closed 0.29-end
+    c3 fixii   max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.21-end; B closed 0.99-end
+    c3 fixii   cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.28-end; B closed 1.49-end
+    c3w        typ                    diff  1508.41 CM  2477.88 leg  3230.67 end    0.00 | Sense   1.98 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.69,8.89-end | A open 0.09-1.16,8.97-end; B closed 0.19-1.15,9.07-end
+    c3w        max                    diff  1508.21 CM  2512.31 leg  3266.35 end    0.00 | Sense   1.98 | ov  0.03 pin  20.3 mA | Q1 off 0.01-0.69,8.89-end | A open 9.89-end; B closed 9.86-end
+    c3w        cold                   diff  1533.46 CM  2563.67 leg  3330.40 end    0.00 | Sense   1.98 | ov  0.00 pin   0.7 mA | Q1 off 0.01-0.69,8.89-end | A open 10.22-end; B closed 10.36-end
+
+  crow_n (-V crowbar (SCR Q4 fires)), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built      K1 0.4 H typ           diff   854.47 CM  1389.23 leg  1816.47 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.68,8.89-end | NO open 1.41-2.88,10.29-end; NC closed 1.71-2.58,10.59-end
+    built      K1 0.4 H max           diff  1117.69 CM  1821.51 leg  2380.36 end    0.00 | Sense   3.46 | ov  0.00 pin   0.6 mA | Q1 off 0.01-0.68,8.89-end | NO open 3.11-5.93,11.99-end; NC closed 3.41-5.63,12.30-end
+    built      K1 1.0 H typ           diff   936.23 CM  1525.77 leg  1993.89 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.69,8.89-end | NO open 10.89-end; NC closed 11.19-end
+    built      K1 1.0 H max           diff  1181.00 CM  1939.50 leg  2530.00 end    0.00 | Sense   3.45 | ov  0.00 pin   0.5 mA | Q1 off 0.01-0.69,8.89-end | NO open 12.59-end; NC closed 12.89-end
+    built      K1 3.0 H typ           diff  1206.13 CM  1985.50 leg  2588.56 end    0.00 | Sense   3.45 | ov  0.00 pin   0.6 mA | Q1 off 0.01-0.70,8.89-end | NO open 12.88-end; NC closed 13.18-end
+    built      K1 3.0 H max           diff  1248.54 CM  2095.59 leg  2718.93 end    0.00 | Sense   3.45 | ov  0.00 pin   0.6 mA | Q1 off 0.01-0.70,8.89-end | NO open 14.58-end; NC closed 14.88-end
+    opt1       K1 0.4 H typ           diff   892.46 CM  1452.76 leg  1899.00 end    0.00 | Sense   3.45 | ov  0.00 pin  13.1 mA | Q1 off 0.01-0.68,8.89-end | NO open 1.41-2.88,10.30-end; NC closed 1.71-2.58,10.59-end
+    opt1       K1 0.4 H max           diff   853.15 CM  1380.51 leg  1807.09 end    0.00 | Sense   5.64 | ov  0.00 pin  12.4 mA | Q1 off 0.01-0.68,8.89-end | NO open 3.11-5.93,12.00-end; NC closed 3.41-5.63,12.30-end
+    opt1       K1 1.0 H typ           diff   979.73 CM  1598.25 leg  2088.11 end    0.00 | Sense   3.45 | ov  0.00 pin  14.4 mA | Q1 off 0.01-0.69,8.89-end | NO open 10.89-end; NC closed 11.19-end
+    opt1       K1 1.0 H max           diff  1206.73 CM  1986.57 leg  2589.94 end    0.00 | Sense   3.45 | ov  0.00 pin  18.0 mA | Q1 off 0.01-0.69,8.89-end | NO open 12.60-end; NC closed 12.89-end
+    opt1       K1 3.0 H typ           diff  1224.45 CM  2021.45 leg  2633.67 end    0.00 | Sense   3.45 | ov  0.00 pin  18.3 mA | Q1 off 0.01-0.70,8.89-end | NO open 12.88-end; NC closed 13.18-end
+    opt1       K1 3.0 H max           diff  1248.54 CM  2098.27 leg  2719.97 end    0.00 | Sense   3.45 | ov  0.00 pin  19.2 mA | Q1 off 0.01-0.70,8.89-end | NO open 14.59-end; NC closed 14.88-end
+    c1         typ                    diff   774.78 CM  1243.45 leg  1630.84 end    0.04 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.65,8.89-end | A open 0.09-0.87,8.97-end
+    c1         max                    diff   777.33 CM  1249.45 leg  1638.11 end    0.04 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.66,8.89-end | A open 0.21-1.24,9.09-end
+    c1         cold                   diff   778.66 CM  1252.65 leg  1641.98 end    0.04 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.65,8.89-end | A open 0.28-1.15,9.16-end
+    c2         typ, K1 1.0 H typ      diff   774.79 CM  1243.46 leg  1630.85 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.75,8.89-end | A open 0.09-1.25,8.97-end; NO open 10.89-end; NC closed 11.19-end
+    c2         max, K1 0.4 H max      diff   440.22 CM   710.57 leg   930.68 end    0.00 | Sense   5.64 | ov  2.21 pin   2.4 mA | Q1 off 0.01-0.74,8.89-end | A open 0.21-1.94,9.09-end; NO open 3.11-5.93,12.00-end; NC closed 3.41-5.63,12.29-end
+    c2         cold, K1 3.0 H max     diff   778.65 CM  1252.64 leg  1641.97 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.77,8.89-end | A open 0.28-1.80,9.16-end; NO open 14.58-end; NC closed 14.87-end
+    c2 fixi    typ, K1 1.0 H typ      diff     0.36 CM     0.54 leg     0.71 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.72,8.89-end | A open 0.09-end; NO open 10.89-end; NC closed 11.19-end
+    c2 fixi    max, K1 0.4 H max      diff     0.16 CM     0.28 leg     0.36 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.70,8.89-end | A open 0.21-end; NO open 3.11-5.93,12.00-end; NC closed 3.41-5.63,12.30-end
+    c2 fixi    cold, K1 3.0 H max     diff     0.36 CM     0.54 leg     0.71 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.72,8.89-end | A open 0.28-end; NO open 14.58-end; NC closed 14.87-end
+    c2 fixii   typ, K1 1.0 H typ      diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.09-end; NO open 2.00-end; NC closed 2.30-end
+    c2 fixii   max, K1 0.4 H max      diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.21-end; NO open 3.11-end; NC closed 3.41-end
+    c2 fixii   cold, K1 3.0 H max     diff     0.36 CM     0.54 leg     0.71 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.28-end; NO open 5.70-end; NC closed 5.99-end
+    c3         typ                    diff   774.79 CM  1243.47 leg  1630.87 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.69,8.89-end | A open 0.09-1.16,8.97-end; B closed 0.29-1.15,9.18-end
+    c3         max                    diff   777.34 CM  1249.48 leg  1638.14 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.69,8.89-end | A open 0.21-1.90,9.09-end; B closed 9.87-end
+    c3         cold                   diff   778.65 CM  1252.65 leg  1641.98 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.69,8.89-end | A open 0.28-1.73,9.16-end; B closed 10.37-end
+    c3 fixi    typ                    diff     0.34 CM     0.54 leg     0.70 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.67,8.89-end | A open 0.09-end; B closed 0.29-1.39,9.18-end
+    c3 fixi    max                    diff     0.34 CM     0.54 leg     0.70 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.67,8.89-end | A open 0.21-end; B closed 9.87-end
+    c3 fixi    cold                   diff     0.34 CM     0.54 leg     0.70 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.68,8.89-end | A open 0.28-end; B closed 10.37-end
+    c3 fixii   typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.09-end; B closed 0.29-end
+    c3 fixii   max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.21-end; B closed 0.99-end
+    c3 fixii   cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.28-end; B closed 1.49-end
+    c3w        typ                    diff   774.73 CM  1243.40 leg  1630.76 end    0.00 | Sense   3.46 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.69,8.89-end | A open 0.09-1.16,8.97-end; B closed 0.19-1.15,9.07-end
+    c3w        max                    diff   806.27 CM  1307.42 leg  1710.54 end    0.00 | Sense   3.46 | ov  0.03 pin  10.8 mA | Q1 off 0.01-0.69,8.89-end | A open 9.89-end; B closed 9.86-end
+    c3w        cold                   diff   843.43 CM  1370.69 leg  1792.40 end    0.00 | Sense   3.46 | ov  0.00 pin   0.4 mA | Q1 off 0.01-0.69,8.89-end | A open 10.22-end; B closed 10.36-end
+
+  crow_p (+V crowbar (SCR Q2 fires)), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built      K1 0.4 H typ           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 1.41-end; NC closed 1.71-end
+    built      K1 0.4 H max           diff   824.62 CM  1267.99 leg  1680.30 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 3.11-end; NC closed 3.41-end
+    built      K1 1.0 H typ           diff    62.59 CM    97.12 leg   128.41 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 2.01-end; NC closed 2.31-end
+    built      K1 1.0 H max           diff  1039.08 CM  1606.67 leg  2126.21 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 3.71-end; NC closed 4.01-end
+    built      K1 3.0 H typ           diff  1119.30 CM  1735.66 leg  2295.31 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    built      K1 3.0 H max           diff  1407.48 CM  2223.50 leg  2927.24 end    0.00 | Sense   1.99 | ov  0.00 pin   0.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    opt1       K1 0.4 H typ           diff     0.01 CM     0.38 leg     0.39 end    0.00 | Sense    -   | ov  0.00 pin   5.5 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 1.41-end; NC closed 1.71-end
+    opt1       K1 0.4 H max           diff   937.51 CM  1445.29 leg  1914.04 end    0.00 | Sense   1.99 | ov  0.00 pin  13.4 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 3.12-end; NC closed 3.41-end
+    opt1       K1 1.0 H typ           diff   330.16 CM   505.19 leg   670.28 end    0.00 | Sense   1.99 | ov  0.00 pin   6.0 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 2.01-end; NC closed 2.31-end
+    opt1       K1 1.0 H max           diff  1119.21 CM  1735.48 leg  2295.09 end    0.00 | Sense   1.99 | ov  0.00 pin  16.0 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 3.71-end; NC closed 4.01-end
+    opt1       K1 3.0 H typ           diff  1188.03 CM  1847.66 leg  2441.68 end    0.00 | Sense   1.99 | ov  0.00 pin  17.0 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    opt1       K1 3.0 H max           diff  1434.90 CM  2274.57 leg  2992.02 end    0.00 | Sense   1.99 | ov  0.00 pin  20.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    c1         typ                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end
+    c1         max                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.22-end
+    c1         cold                   diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.28-end
+    c2         typ, K1 1.0 H typ      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.45-11.23 | A open 0.09-end; NO open 2.01-end; NC closed 2.31-end
+    c2         max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.23 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2         cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.28-end; NO open 5.69-end; NC closed 5.99-end
+    c2 fixi    typ, K1 1.0 H typ      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.45-11.26 | A open 0.09-end; NO open 2.01-end; NC closed 2.31-end
+    c2 fixi    max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.26 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2 fixi    cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | A open 0.28-end; NO open 5.69-end; NC closed 5.99-end
+    c2 fixii   typ, K1 1.0 H typ      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.09-end; NO open 2.01-end; NC closed 2.31-end
+    c2 fixii   max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2 fixii   cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.28-end; NO open 5.69-end; NC closed 6.00-end
+    c3         typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end; B closed 0.30-end
+    c3         max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.22-end; B closed 0.99-end
+    c3         cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.28-end; B closed 1.50-end
+    c3 fixi    typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end; B closed 0.30-end
+    c3 fixi    max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.21-end; B closed 0.99-end
+    c3 fixi    cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.28-end; B closed 1.50-end
+    c3 fixii   typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.32 | A open 0.09-end; B closed 0.30-end
+    c3 fixii   max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.32 | A open 0.22-end; B closed 0.99-end
+    c3 fixii   cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.32 | A open 0.28-end; B closed 1.50-end
+    c3w        typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end; B closed 0.19-end
+    c3w        max                    diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.98 | ov  0.03 pin   0.5 mA | Q1 off 0.01-2.35 | A open 1.02-end; B closed 0.98-end
+    c3w        cold                   diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 1.35-end; B closed 1.49-end
+
+  crow_p (+V crowbar (SCR Q2 fires)), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built      K1 0.4 H typ           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 1.41-end; NC closed 1.71-end
+    built      K1 0.4 H max           diff   824.62 CM  1267.99 leg  1680.30 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 3.11-end; NC closed 3.41-end
+    built      K1 1.0 H typ           diff    62.59 CM    97.12 leg   128.41 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 2.01-end; NC closed 2.31-end
+    built      K1 1.0 H max           diff  1039.08 CM  1606.67 leg  2126.21 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 3.71-end; NC closed 4.01-end
+    built      K1 3.0 H typ           diff  1119.30 CM  1735.66 leg  2295.31 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    built      K1 3.0 H max           diff  1407.48 CM  2223.50 leg  2927.24 end    0.00 | Sense   1.99 | ov  0.00 pin   0.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    opt1       K1 0.4 H typ           diff     0.01 CM     0.38 leg     0.39 end    0.00 | Sense    -   | ov  0.00 pin   5.5 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 1.41-end; NC closed 1.71-end
+    opt1       K1 0.4 H max           diff   937.51 CM  1445.29 leg  1914.04 end    0.00 | Sense   1.99 | ov  0.00 pin  13.4 mA | Q1 off 0.01-2.35,2.44-11.27 | NO open 3.12-end; NC closed 3.41-end
+    opt1       K1 1.0 H typ           diff   330.16 CM   505.19 leg   670.28 end    0.00 | Sense   1.99 | ov  0.00 pin   6.0 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 2.01-end; NC closed 2.31-end
+    opt1       K1 1.0 H max           diff  1119.21 CM  1735.48 leg  2295.09 end    0.00 | Sense   1.99 | ov  0.00 pin  16.0 mA | Q1 off 0.01-2.35,2.46-11.26 | NO open 3.71-end; NC closed 4.01-end
+    opt1       K1 3.0 H typ           diff  1188.03 CM  1847.66 leg  2441.68 end    0.00 | Sense   1.99 | ov  0.00 pin  17.0 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    opt1       K1 3.0 H max           diff  1434.90 CM  2274.57 leg  2992.02 end    0.00 | Sense   1.99 | ov  0.00 pin  20.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    c1         typ                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end
+    c1         max                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.22-end
+    c1         cold                   diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.28-end
+    c2         typ, K1 1.0 H typ      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.45-11.23 | A open 0.09-end; NO open 2.01-end; NC closed 2.31-end
+    c2         max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.23 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2         cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.28-end; NO open 5.69-end; NC closed 5.99-end
+    c2 fixi    typ, K1 1.0 H typ      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.45-11.26 | A open 0.09-end; NO open 2.01-end; NC closed 2.31-end
+    c2 fixi    max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35,2.44-11.26 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2 fixi    cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | A open 0.28-end; NO open 5.69-end; NC closed 5.99-end
+    c2 fixii   typ, K1 1.0 H typ      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.09-end; NO open 2.01-end; NC closed 2.31-end
+    c2 fixii   max, K1 0.4 H max      diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.22-end; NO open 3.12-end; NC closed 3.41-end
+    c2 fixii   cold, K1 3.0 H max     diff     1.04 CM     1.60 leg     2.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.23 | A open 0.28-end; NO open 5.69-end; NC closed 6.00-end
+    c3         typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end; B closed 0.30-end
+    c3         max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.22-end; B closed 0.99-end
+    c3         cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.28-end; B closed 1.50-end
+    c3 fixi    typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end; B closed 0.30-end
+    c3 fixi    max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.21-end; B closed 0.99-end
+    c3 fixi    cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.28-end; B closed 1.50-end
+    c3 fixii   typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.32 | A open 0.09-end; B closed 0.30-end
+    c3 fixii   max                    diff     0.00 CM     0.13 leg     0.13 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.32 | A open 0.22-end; B closed 0.99-end
+    c3 fixii   cold                   diff     0.00 CM     0.12 leg     0.12 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-20.32 | A open 0.28-end; B closed 1.50-end
+    c3w        typ                    diff     0.00 CM     0.14 leg     0.14 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 0.09-end; B closed 0.19-end
+    c3w        max                    diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.98 | ov  0.03 pin   0.5 mA | Q1 off 0.01-2.35 | A open 1.02-end; B closed 0.98-end
+    c3w        cold                   diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-2.35 | A open 1.35-end; B closed 1.49-end
+
+[crowbar] rejected runs: 1 [('ev_crow_n_opt1_None_typ_bds0', 'aborted,timestep too small,doanalyses')]; passed after a retry: 1 [('ev_crow_n_opt1_None_typ_bds0', 'gmin=1e-9 method=trap')]; wall 340 s
+
+=== (e) continued: fix (ii) alone (Q3 empties C57 on any RAIL_OK low, so Q1 is not re-driven) on the
+    maps without a bbm network: as built, option 1, c1. As (e) above.
+
+  crow_n (-V crowbar (SCR Q4 fires)), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built fixii K1 0.4 H typ           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | NO open 1.41-end; NC closed 1.71-end
+    built fixii K1 0.4 H max           diff   816.02 CM  1250.95 leg  1658.96 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | NO open 3.11-end; NC closed 3.41-end
+    built fixii K1 1.0 H typ           diff    73.19 CM   109.46 leg   146.06 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | NO open 2.01-end; NC closed 2.31-end
+    built fixii K1 1.0 H max           diff  1025.52 CM  1581.92 leg  2094.68 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | NO open 3.71-end; NC closed 4.01-end
+    built fixii K1 3.0 H typ           diff  1103.50 CM  1707.36 leg  2259.11 end    0.00 | Sense   1.98 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | NO open 4.00-end; NC closed 4.30-end
+    built fixii K1 3.0 H max           diff  1389.70 CM  2191.51 leg  2886.36 end    0.00 | Sense   1.98 | ov  0.00 pin   0.6 mA | Q1 off 0.01-end | NO open 5.70-end; NC closed 6.00-end
+    opt1 fixii K1 0.4 H typ           diff     0.01 CM     0.37 leg     0.38 end    0.00 | Sense    -   | ov  0.00 pin   5.4 mA | Q1 off 0.01-end | NO open 1.41-end; NC closed 1.71-end
+    opt1 fixii K1 0.4 H max           diff   926.17 CM  1424.01 leg  1887.10 end    0.00 | Sense   1.98 | ov  0.00 pin  13.3 mA | Q1 off 0.01-end | NO open 3.11-end; NC closed 3.41-end
+    opt1 fixii K1 1.0 H typ           diff   334.72 CM   508.19 leg   675.56 end    0.00 | Sense   1.98 | ov  0.00 pin   5.9 mA | Q1 off 0.01-end | NO open 2.01-end; NC closed 2.31-end
+    opt1 fixii K1 1.0 H max           diff  1104.06 CM  1708.23 leg  2260.25 end    0.00 | Sense   1.98 | ov  0.00 pin  15.8 mA | Q1 off 0.01-end | NO open 3.71-end; NC closed 4.01-end
+    opt1 fixii K1 3.0 H typ           diff  1171.20 CM  1817.69 leg  2403.29 end    0.00 | Sense   1.98 | ov  0.00 pin  16.8 mA | Q1 off 0.01-end | NO open 4.00-end; NC closed 4.30-end
+    opt1 fixii K1 3.0 H max           diff  1417.46 CM  2242.99 leg  2951.72 end    0.00 | Sense   1.98 | ov  0.00 pin  20.3 mA | Q1 off 0.01-end | NO open 5.71-end; NC closed 6.00-end
+    c1 fixii   typ                    diff     1.01 CM     1.56 leg     2.07 end    0.04 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.09-end
+    c1 fixii   max                    diff     1.01 CM     1.56 leg     2.07 end    0.04 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.21-end
+    c1 fixii   cold                   diff     1.01 CM     1.56 leg     2.07 end    0.04 | Sense   1.97 | ov  0.00 pin   0.5 mA | Q1 off 0.01-end | A open 0.28-end
+
+  crow_n (-V crowbar (SCR Q4 fires)), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built fixii K1 0.4 H typ           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | NO open 1.41-end; NC closed 1.71-end
+    built fixii K1 0.4 H max           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | NO open 3.11-end; NC closed 3.41-end
+    built fixii K1 1.0 H typ           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | NO open 2.01-end; NC closed 2.31-end
+    built fixii K1 1.0 H max           diff   108.38 CM   163.16 leg   217.35 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | NO open 3.71-end; NC closed 4.01-end
+    built fixii K1 3.0 H typ           diff   196.71 CM   298.40 leg   396.76 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | NO open 4.00-end; NC closed 4.30-end
+    built fixii K1 3.0 H max           diff   545.63 CM   843.87 leg  1116.69 end    0.00 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | NO open 5.70-end; NC closed 6.00-end
+    opt1 fixii K1 0.4 H typ           diff     0.01 CM     0.17 leg     0.17 end    0.00 | Sense    -   | ov  0.00 pin   2.4 mA | Q1 off 0.01-end | NO open 1.41-end; NC closed 1.71-end
+    opt1 fixii K1 0.4 H max           diff     0.01 CM     0.17 leg     0.17 end    0.00 | Sense    -   | ov  0.00 pin   2.4 mA | Q1 off 0.01-end | NO open 3.11-end; NC closed 3.41-end
+    opt1 fixii K1 1.0 H typ           diff     0.01 CM     0.17 leg     0.17 end    0.00 | Sense    -   | ov  0.00 pin   2.4 mA | Q1 off 0.01-end | NO open 2.01-end; NC closed 2.31-end
+    opt1 fixii K1 1.0 H max           diff   195.58 CM   296.65 leg   394.43 end    0.00 | Sense   3.45 | ov  0.00 pin   2.9 mA | Q1 off 0.01-end | NO open 3.71-end; NC closed 4.01-end
+    opt1 fixii K1 3.0 H typ           diff   273.73 CM   416.96 leg   553.83 end    0.00 | Sense   3.45 | ov  0.00 pin   3.9 mA | Q1 off 0.01-end | NO open 4.00-end; NC closed 4.30-end
+    opt1 fixii K1 3.0 H max           diff   583.60 CM   905.27 leg  1197.07 end    0.00 | Sense   3.45 | ov  0.00 pin   8.4 mA | Q1 off 0.01-end | NO open 5.71-end; NC closed 6.00-end
+    c1 fixii   typ                    diff     0.36 CM     0.54 leg     0.71 end    0.04 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.09-end
+    c1 fixii   max                    diff     0.36 CM     0.54 leg     0.71 end    0.04 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.21-end
+    c1 fixii   cold                   diff     0.36 CM     0.54 leg     0.71 end    0.04 | Sense   3.45 | ov  0.00 pin   0.4 mA | Q1 off 0.01-end | A open 0.28-end
+
+  crow_p (+V crowbar (SCR Q2 fires)), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built fixii K1 0.4 H typ           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | NO open 1.41-end; NC closed 1.71-end
+    built fixii K1 0.4 H max           diff   824.62 CM  1268.00 leg  1680.31 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | NO open 3.11-end; NC closed 3.41-end
+    built fixii K1 1.0 H typ           diff    62.60 CM    97.14 leg   128.44 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.26 | NO open 2.01-end; NC closed 2.31-end
+    built fixii K1 1.0 H max           diff  1039.06 CM  1606.64 leg  2126.17 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.26 | NO open 3.71-end; NC closed 4.01-end
+    built fixii K1 3.0 H typ           diff  1118.43 CM  1734.27 leg  2293.48 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    built fixii K1 3.0 H max           diff  1407.16 CM  2222.91 leg  2926.49 end    0.00 | Sense   1.99 | ov  0.00 pin   0.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    opt1 fixii K1 0.4 H typ           diff     0.01 CM     0.38 leg     0.39 end    0.00 | Sense    -   | ov  0.00 pin   5.5 mA | Q1 off 0.01-11.27 | NO open 1.41-end; NC closed 1.71-end
+    opt1 fixii K1 0.4 H max           diff   937.51 CM  1445.29 leg  1914.05 end    0.00 | Sense   1.99 | ov  0.00 pin  13.4 mA | Q1 off 0.01-11.27 | NO open 3.12-end; NC closed 3.41-end
+    opt1 fixii K1 1.0 H typ           diff   330.17 CM   505.20 leg   670.29 end    0.00 | Sense   1.99 | ov  0.00 pin   6.0 mA | Q1 off 0.01-11.26 | NO open 2.01-end; NC closed 2.31-end
+    opt1 fixii K1 1.0 H max           diff  1119.21 CM  1735.48 leg  2295.09 end    0.00 | Sense   1.99 | ov  0.00 pin  16.0 mA | Q1 off 0.01-11.26 | NO open 3.71-end; NC closed 4.01-end
+    opt1 fixii K1 3.0 H typ           diff  1187.29 CM  1846.45 leg  2440.09 end    0.00 | Sense   1.99 | ov  0.00 pin  17.0 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    opt1 fixii K1 3.0 H max           diff  1434.61 CM  2274.03 leg  2991.33 end    0.00 | Sense   1.99 | ov  0.00 pin  20.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    c1 fixii   typ                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-33.20 | A open 0.09-end
+    c1 fixii   max                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-33.20 | A open 0.22-end
+    c1 fixii   cold                   diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-33.20 | A open 0.28-end
+
+  crow_p (+V crowbar (SCR Q2 fires)), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    built fixii K1 0.4 H typ           diff     0.00 CM     0.07 leg     0.07 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | NO open 1.41-end; NC closed 1.71-end
+    built fixii K1 0.4 H max           diff   824.62 CM  1268.00 leg  1680.31 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.26 | NO open 3.11-end; NC closed 3.41-end
+    built fixii K1 1.0 H typ           diff    62.60 CM    97.14 leg   128.44 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.26 | NO open 2.01-end; NC closed 2.31-end
+    built fixii K1 1.0 H max           diff  1039.06 CM  1606.62 leg  2126.14 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.26 | NO open 3.71-end; NC closed 4.01-end
+    built fixii K1 3.0 H typ           diff  1118.43 CM  1734.27 leg  2293.48 end    0.00 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    built fixii K1 3.0 H max           diff  1407.16 CM  2222.91 leg  2926.49 end    0.00 | Sense   1.99 | ov  0.00 pin   0.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    opt1 fixii K1 0.4 H typ           diff     0.01 CM     0.38 leg     0.39 end    0.00 | Sense    -   | ov  0.00 pin   5.5 mA | Q1 off 0.01-11.27 | NO open 1.41-end; NC closed 1.71-end
+    opt1 fixii K1 0.4 H max           diff   937.51 CM  1445.29 leg  1914.05 end    0.00 | Sense   1.99 | ov  0.00 pin  13.4 mA | Q1 off 0.01-11.27 | NO open 3.12-end; NC closed 3.41-end
+    opt1 fixii K1 1.0 H typ           diff   330.17 CM   505.20 leg   670.29 end    0.00 | Sense   1.99 | ov  0.00 pin   6.0 mA | Q1 off 0.01-11.26 | NO open 2.01-end; NC closed 2.31-end
+    opt1 fixii K1 1.0 H max           diff  1119.21 CM  1735.48 leg  2295.09 end    0.00 | Sense   1.99 | ov  0.00 pin  16.0 mA | Q1 off 0.01-11.26 | NO open 3.71-end; NC closed 4.01-end
+    opt1 fixii K1 3.0 H typ           diff  1187.29 CM  1846.45 leg  2440.09 end    0.00 | Sense   1.99 | ov  0.00 pin  17.0 mA | Q1 off 0.01-11.27 | NO open 4.00-end; NC closed 4.30-end
+    opt1 fixii K1 3.0 H max           diff  1434.61 CM  2274.03 leg  2991.33 end    0.00 | Sense   1.99 | ov  0.00 pin  20.6 mA | Q1 off 0.01-11.27 | NO open 5.70-end; NC closed 6.00-end
+    c1 fixii   typ                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-33.20 | A open 0.09-end
+    c1 fixii   max                    diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-33.20 | A open 0.22-end
+    c1 fixii   cold                   diff     1.04 CM     1.60 leg     2.12 end    0.04 | Sense   1.99 | ov  0.00 pin   0.5 mA | Q1 off 0.01-33.20 | A open 0.28-end
+
+[crowbar2] rejected runs: 0 []; passed after a retry: 0 []; wall 154 s
+
+=== (d) c2 (and c3 fixi, as built for reference): MAINS-OFF BOTH ORDERS AND ONE LRS STOPPING on the real
+    bus (om_ctrl (5)), no programme, 60 s after un-mute; jack change over 300 ms (mV).
+
+  off_pfirst (mains-off, +V unit stops 16 ms first), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-67.61 | A open 13.27-end; NO open 15.05-end; NC closed 15.33-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-67.61 | A open 13.39-end; NO open 18.50-end; NC closed 18.78-end
+    c3 fixi    max                    diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-75.96 | A open 13.39-end; B closed 14.17-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-67.61 | NO open 18.49-end; NC closed 18.78-end
+
+  off_pfirst (mains-off, +V unit stops 16 ms first), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-67.61 | A open 13.27-end; NO open 15.05-end; NC closed 15.33-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-67.61 | A open 13.39-end; NO open 18.50-end; NC closed 18.78-end
+    c3 fixi    max                    diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-75.96 | A open 13.39-end; B closed 14.17-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.4 mA | Q1 off 13.19-67.61 | NO open 18.49-end; NC closed 18.78-end
+
+  off_nfirst (mains-off, -V unit stops 16 ms first), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  63.07 | ov  0.00 pin   0.2 mA | Q1 off 12.50-end | A open 12.58-end; NO open 14.49-end; NC closed 14.77-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  63.07 | ov  0.00 pin   0.2 mA | Q1 off 12.50-end | A open 12.71-end; NO open 18.19-end; NC closed 18.48-end
+    c3 fixi    max                    diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  63.07 | ov  0.00 pin   0.2 mA | Q1 off 12.50-128.28 | A open 12.71-end; B closed 13.49-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  63.07 | ov  0.00 pin   0.2 mA | Q1 off 12.50-end | NO open 18.20-end; NC closed 18.49-end
+
+  off_nfirst (mains-off, -V unit stops 16 ms first), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  67.42 | ov  0.00 pin   0.1 mA | Q1 off 12.50-end | A open 12.58-end; NO open 14.49-end; NC closed 14.77-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  67.42 | ov  0.00 pin   0.1 mA | Q1 off 12.50-end | A open 12.71-end; NO open 18.19-end; NC closed 18.48-end
+    c3 fixi    max                    diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  67.42 | ov  0.00 pin   0.1 mA | Q1 off 12.50-128.28 | A open 12.71-end; B closed 13.49-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  67.42 | ov  0.00 pin   0.1 mA | Q1 off 12.50-end | NO open 18.20-end; NC closed 18.49-end
+
+  lrs_a (one LRS stops: A (+V); B stays), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.63 | ov  0.00 pin   0.6 mA | Q1 off 13.19-67.61 | A open 13.27-end; NO open 15.05-end; NC closed 15.33-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.63 | ov  0.00 pin   0.6 mA | Q1 off 13.19-67.61 | A open 13.39-end; NO open 18.48-end; NC closed 18.79-end
+    c3 fixi    max                    diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.63 | ov  0.00 pin   0.6 mA | Q1 off 13.19-74.43 | A open 13.39-end; B closed 14.17-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.6 mA | Q1 off 13.19-67.60 | NO open 18.49-end; NC closed 18.79-end
+
+  lrs_a (one LRS stops: A (+V); B stays), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.63 | ov  0.00 pin   0.6 mA | Q1 off 13.19-67.61 | A open 13.27-end; NO open 15.05-end; NC closed 15.33-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.63 | ov  0.00 pin   0.6 mA | Q1 off 13.19-67.61 | A open 13.39-end; NO open 18.48-end; NC closed 18.79-end
+    c3 fixi    max                    diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.63 | ov  0.00 pin   0.6 mA | Q1 off 13.19-74.43 | A open 13.39-end; B closed 14.17-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  57.64 | ov  0.00 pin   0.6 mA | Q1 off 13.19-67.60 | NO open 18.49-end; NC closed 18.79-end
+
+  lrs_b (one LRS stops: B (-V); A stays), beh0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  63.08 | ov  0.00 pin   0.6 mA | Q1 off 12.50-end | A open 12.58-end; NO open 14.49-end; NC closed 14.77-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  63.08 | ov  0.00 pin   0.6 mA | Q1 off 12.50-end | A open 12.71-end; NO open 18.19-end; NC closed 18.47-end
+    c3 fixi    max                    diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  63.08 | ov  0.00 pin   0.6 mA | Q1 off 12.50-end | A open 12.71-end; B closed 13.48-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  63.08 | ov  0.00 pin   0.6 mA | Q1 off 12.50-end | NO open 18.19-end; NC closed 18.48-end
+
+  lrs_b (one LRS stops: B (-V); A stays), bds0: jack change from the playing value (mV), Sense first move > 10 mV (ms), switch intervals (ms after the event)
+    c2 fixi    typ, K1 1.0 H typ      diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  67.42 | ov  0.00 pin   0.4 mA | Q1 off 12.50-end | A open 12.58-end; NO open 14.49-end; NC closed 14.77-end
+    c2 fixi    max, K1 3.0 H max      diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  67.42 | ov  0.00 pin   0.4 mA | Q1 off 12.50-end | A open 12.71-end; NO open 18.19-end; NC closed 18.47-end
+    c3 fixi    max                    diff     0.00 CM     0.00 leg     0.00 end    0.00 | Sense  67.42 | ov  0.00 pin   0.4 mA | Q1 off 12.50-end | A open 12.71-end; B closed 13.48-end
+    built      K1 3.0 H max           diff     0.00 CM     0.01 leg     0.01 end    0.00 | Sense  67.42 | ov  0.00 pin   0.4 mA | Q1 off 12.50-end | NO open 18.19-end; NC closed 18.48-end
+
+[slow] rejected runs: 0 []; passed after a retry: 0 []; wall 101 s
+
+=== (d) c2 POWER-UP WITH ONE RAIL LATE (the full model's bus from t = 0, as om_ctrl.EVENTS; control at component level
+    from a dead start; c2 fixi, K1 1 H typ, PhotoMOS typ; the real 2.8 s timer). Muted: the jack and the Sense node
+    (behind A) peaks until the line is connected (mV); un-mute: the step at the jack against its value 1-3 ms before,
+    over 0.3 s (mV); DRV pin current peak (mA).
+  late_p_10   beh0 : Q1 on  2.960 s, line connected  2.986 s | muted jack diff   0.000 CM   0.000 leg   0.000 | Sense behind A diff   535.4 CM  2013.9 | un-mute step diff   0.001 CM   0.000 | pin   0.2 mA
+  late_n_10   beh0 : Q1 on  2.967 s, line connected  2.993 s | muted jack diff   0.000 CM   0.000 leg   0.000 | Sense behind A diff   531.5 CM  2017.1 | un-mute step diff   0.001 CM   0.000 | pin   0.2 mA
+  late_p_100  beh0 : Q1 on  3.048 s, line connected  3.074 s | muted jack diff   0.000 CM   0.000 leg   0.000 | Sense behind A diff  1845.4 CM  5569.0 | un-mute step diff   0.001 CM   0.000 | pin   0.7 mA
+  late_n_100  beh0 : Q1 on  3.053 s, line connected  3.079 s | muted jack diff   0.000 CM   0.000 leg   0.000 | Sense behind A diff  1823.6 CM  5677.7 | un-mute step diff   0.001 CM   0.000 | pin   0.7 mA
+  late_p_300  beh0 : Q1 on  3.249 s, line connected  3.275 s | muted jack diff   0.000 CM   0.000 leg   0.000 | Sense behind A diff  1845.4 CM  6237.2 | un-mute step diff   0.001 CM   0.000 | pin   0.8 mA
+  late_n_300  beh0 : Q1 on  3.251 s, line connected  3.277 s | muted jack diff   0.000 CM   0.000 leg   0.000 | Sense behind A diff  1823.6 CM  6340.4 | un-mute step diff   0.001 CM   0.000 | pin   0.8 mA
+
+[powerup] rejected runs: 0 []; passed after a retry: 0 []; wall 53 s
+
+=== (d) UN-MUTE WITH PROGRAMME (muted start with the programme already playing behind the open A; Q1 turns on ~0.1 s
+    in; 17 V rails). "after" = jack minus the always-connected reference after the line is connected (A closed and
+    the shunt open), peak and 5 ms moving average (thump), mV; overlap = A conducting while the shunt still
+    conducts (ms); pin = DRV135 output-pin peak (mA). Worst over the phases run (phase = programme phase at the
+    connection).
+  built        beh0  1k10   (2 phases): connected   1.27 ms after Q1, overlap  0.000 ms, pin   0.8 mA | after: pk diff     7.94 CM    2.49 LF diff    5.11 LF CM   0.33 (worst phase 173)
+  built        beh0  1k20   (6 phases): connected   1.27 ms after Q1, overlap  0.000 ms, pin   5.5 mA | after: pk diff    25.02 CM    7.88 LF diff   16.17 LF CM   1.05 (worst phase 173)
+  built        beh0  50_10  (2 phases): connected   1.27 ms after Q1, overlap  0.000 ms, pin   1.9 mA | after: pk diff     4.91 CM   11.29 LF diff    4.75 LF CM   1.58 (worst phase 90)
+  built        beh0  50_20  (6 phases): connected   1.27 ms after Q1, overlap  0.000 ms, pin   6.0 mA | after: pk diff   298.28 CM   22.99 LF diff  290.35 LF CM   4.99 (worst phase 150)
+  c2        beh0  1k10   (2 phases): connected  12.72 ms after Q1, overlap  0.000 ms, pin   0.8 mA | after: pk diff     6.93 CM    2.47 LF diff    5.13 LF CM   0.33 (worst phase 174)
+  c2        beh0  1k20   (6 phases): connected  12.72 ms after Q1, overlap  0.000 ms, pin   2.5 mA | after: pk diff    22.20 CM    7.89 LF diff   16.21 LF CM   1.05 (worst phase 174)
+  c2        beh0  50_10  (2 phases): connected  12.72 ms after Q1, overlap  0.000 ms, pin   0.8 mA | after: pk diff    52.80 CM   10.83 LF diff   51.38 LF CM   1.33 (worst phase 117)
+  c2        beh0  50_20  (6 phases): connected  12.72 ms after Q1, overlap  0.000 ms, pin   2.6 mA | after: pk diff   335.21 CM    7.69 LF diff  326.41 LF CM   4.49 (worst phase 177)
+  c2        beh0  pink0  (1 phases): connected  12.72 ms after Q1, overlap  0.000 ms, pin   0.7 mA | after: pk diff    61.21 CM    1.70 LF diff    8.09 LF CM   0.21 (worst phase 174)
+  c2        beh0  pink10 (1 phases): connected  12.72 ms after Q1, overlap  0.000 ms, pin   2.2 mA | after: pk diff   178.43 CM    5.36 LF diff   25.15 LF CM   0.67 (worst phase 174)
+  c2 fixi   bds0  1k20   (3 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   2.5 mA | after: pk diff    25.70 CM    7.67 LF diff   14.77 LF CM   1.02 (worst phase 156)
+  c2 fixi   bds0  50_20  (3 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   2.6 mA | after: pk diff   332.72 CM   11.88 LF diff  323.93 LF CM   4.46 (worst phase 170)
+  c2 fixi   beh0  1k10   (2 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   0.8 mA | after: pk diff     5.61 CM    2.41 LF diff    4.67 LF CM   0.32 (worst phase 156)
+  c2 fixi   beh0  1k20   (6 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   2.5 mA | after: pk diff    25.70 CM    7.67 LF diff   14.77 LF CM   1.02 (worst phase 156)
+  c2 fixi   beh0  50_10  (2 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   0.8 mA | after: pk diff   105.22 CM    3.78 LF diff  102.43 LF CM   0.49 (worst phase 170)
+  c2 fixi   beh0  50_20  (6 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   2.6 mA | after: pk diff   332.72 CM   11.88 LF diff  323.93 LF CM   4.46 (worst phase 170)
+  c2 fixi   beh0  pink0  (1 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   0.7 mA | after: pk diff    49.33 CM    0.94 LF diff   12.36 LF CM   0.08 (worst phase 156)
+  c2 fixi   beh0  pink10 (1 phases): connected  25.67 ms after Q1, overlap  0.000 ms, pin   2.3 mA | after: pk diff   167.12 CM    2.96 LF diff   38.95 LF CM   0.25 (worst phase 156)
+  c3 fixi   beh0  1k10   (2 phases): connected  15.30 ms after Q1, overlap  0.000 ms, pin   0.8 mA | after: pk diff     7.41 CM    2.25 LF diff    5.01 LF CM   0.30 (worst phase 195)
+  c3 fixi   beh0  1k20   (6 phases): connected  15.30 ms after Q1, overlap  0.000 ms, pin   2.5 mA | after: pk diff    26.47 CM    7.08 LF diff   15.83 LF CM   0.93 (worst phase 195)
+  c3 fixi   beh0  50_10  (2 phases): connected  15.30 ms after Q1, overlap  0.000 ms, pin   0.8 mA | after: pk diff   102.92 CM    5.04 LF diff  100.19 LF CM   0.48 (worst phase 163)
+  c3 fixi   beh0  50_20  (6 phases): connected  15.30 ms after Q1, overlap  0.000 ms, pin   2.6 mA | after: pk diff   325.46 CM   15.87 LF diff  316.83 LF CM   4.67 (worst phase 163)
+
+[unmute] rejected runs: 0 []; passed after a retry: 0 []; wall 781 s
+
+=== (f) MUTING WITH PROGRAMME PRESENT (a replayed fault while playing +20 dBu at 1 kHz / 50 Hz, 3 phases each): the
+    order of A opening and the shunt closing, ms after RAIL_OK falls (worst = the latest A, the earliest shunt over
+    3 phases); overlap (A conducting while the shunt conducts) and the DRV135 pin peak within 10 ms of RAIL_OK.
+    A = AQW212S at the slow corner (max times x 0 C ESTIMATE: toff 0.27 ms); c3: TLP4176A typ (tON 0.3 ms) and a
+    HYPOTHETICAL fast B (0.15 ms; no minimum is published); c2: K1 0.4 H typ (the fastest NC). fixi networks, beh0.
+    run failed: mute_off_nfirst_c3_50_20_0: ['aborted', 'timestep too small', 'doanalyses']                         0.0070762
+  crow_n      c2         1k20  : RAIL_OK  -0.01 ms after the event; A open 0.269 ms (latest), shunt closed 1.701 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  crow_n      c2         50_20 : RAIL_OK  -0.01 ms after the event; A open 0.269 ms (latest), shunt closed 1.701 ms (earliest); overlap 0.000 ms; pin   2.3 mA
+  crow_n      c3         1k20  : RAIL_OK  -0.01 ms after the event; A open 0.269 ms (latest), shunt closed 0.435 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  crow_n      c3         50_20 : RAIL_OK  -0.01 ms after the event; A open 0.268 ms (latest), shunt closed 0.434 ms (earliest); overlap 0.000 ms; pin   2.3 mA
+  crow_n      c3 fast-B  1k20  : RAIL_OK  -0.01 ms after the event; A open 0.269 ms (latest), shunt closed 0.210 ms (earliest); overlap 0.059 ms; pin  84.8 mA
+  crow_n      c3 fast-B  50_20 : RAIL_OK  -0.01 ms after the event; A open 0.269 ms (latest), shunt closed 0.209 ms (earliest); overlap 0.059 ms; pin  84.7 mA
+  crow_p      c2         1k20  : RAIL_OK  -0.00 ms after the event; A open 0.269 ms (latest), shunt closed 1.699 ms (earliest); overlap 0.000 ms; pin   2.9 mA
+  crow_p      c2         50_20 : RAIL_OK  -0.00 ms after the event; A open 0.269 ms (latest), shunt closed 1.699 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  crow_p      c3         1k20  : RAIL_OK  -0.00 ms after the event; A open 0.269 ms (latest), shunt closed 0.435 ms (earliest); overlap 0.000 ms; pin   2.9 mA
+  crow_p      c3         50_20 : RAIL_OK  -0.00 ms after the event; A open 0.269 ms (latest), shunt closed 0.435 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  crow_p      c3 fast-B  1k20  : RAIL_OK  -0.00 ms after the event; A open 0.269 ms (latest), shunt closed 0.209 ms (earliest); overlap 0.059 ms; pin  84.8 mA
+  crow_p      c3 fast-B  50_20 : RAIL_OK  -0.00 ms after the event; A open 0.269 ms (latest), shunt closed 0.209 ms (earliest); overlap 0.059 ms; pin  84.7 mA
+  off_nfirst  c2         1k20  : RAIL_OK  12.48 ms after the event; A open 0.276 ms (latest), shunt closed 1.706 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  off_nfirst  c2         50_20 : RAIL_OK  12.48 ms after the event; A open 0.275 ms (latest), shunt closed 1.706 ms (earliest); overlap 0.000 ms; pin   2.4 mA
+  off_nfirst  c3         1k20  : RAIL_OK  12.48 ms after the event; A open 0.277 ms (latest), shunt closed 0.442 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  off_nfirst  c3         50_20 : RAIL_OK  12.48 ms after the event; A open 0.276 ms (latest), shunt closed 0.443 ms (earliest); overlap 0.000 ms; pin   2.4 mA
+  off_nfirst  c3 fast-B  1k20  : RAIL_OK  12.48 ms after the event; A open 0.276 ms (latest), shunt closed 0.217 ms (earliest); overlap 0.059 ms; pin  84.8 mA
+  off_nfirst  c3 fast-B  50_20 : RAIL_OK  12.48 ms after the event; A open 0.277 ms (latest), shunt closed 0.217 ms (earliest); overlap 0.059 ms; pin  84.7 mA
+  off_pfirst  c2         1k20  : RAIL_OK  13.17 ms after the event; A open 0.271 ms (latest), shunt closed 1.643 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  off_pfirst  c2         50_20 : RAIL_OK  13.17 ms after the event; A open 0.271 ms (latest), shunt closed 1.643 ms (earliest); overlap 0.000 ms; pin   2.3 mA
+  off_pfirst  c3         1k20  : RAIL_OK  13.17 ms after the event; A open 0.271 ms (latest), shunt closed 0.438 ms (earliest); overlap 0.000 ms; pin   2.5 mA
+  off_pfirst  c3         50_20 : RAIL_OK  13.17 ms after the event; A open 0.271 ms (latest), shunt closed 0.435 ms (earliest); overlap 0.000 ms; pin   2.3 mA
+  off_pfirst  c3 fast-B  1k20  : RAIL_OK  13.17 ms after the event; A open 0.271 ms (latest), shunt closed 0.212 ms (earliest); overlap 0.059 ms; pin  84.8 mA
+  off_pfirst  c3 fast-B  50_20 : RAIL_OK  13.17 ms after the event; A open 0.271 ms (latest), shunt closed 0.212 ms (earliest); overlap 0.058 ms; pin  84.7 mA
+
+[mute] rejected runs: 5 (attempts; listed in the run log); passed after a retry: 2; wall 114 s
+

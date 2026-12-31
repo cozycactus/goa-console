@@ -51,7 +51,8 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
 | RV3b / RV9b | `docs/proposals/clicks_followup_proposal.md` | 2026-10-29 | strip v5.7, master v0.14 | — |
 | FE1 | `docs/proposals/film_eol_proposal.md` | 2026-10-29 | order code only (same footprint); FE2 not taken | film_eol_proposal.patch |
 | SS1-SS3 | `docs/proposals/second_source_proposal.md` | 2026-11-03 | order codes for stage A's backordered parts; value label MBR140SFT1G; H3 keys on phase 1's strips | second_source_proposal.patch |
-| SR1-SR7 | `docs/reviews/schematic_readability_review.md` | SR1 2026-11-12 (all five sheets); step 2 (SR7, parts of SR4-SR6) drawn and signed off 2026-12-29; step 3 (SR2: mute, PFL detect, flasher, meter current sources) drawn and merged on Ruslan's word 2026-12-30; the rest of SR2 (meter peak loop, phones gain leg, group PFL sums) drawn 2026-12-30, merged on Ruslan's word 2026-12-31; the rest of SR5 (strip) drawn and merged on Ruslan's word 2026-12-31; SR3's sample (the group's subgroup, sheets 03-04) drawn and merged on Ruslan's word 2026-12-31; the rest of SR3 (group and master, whole sheets) drawn and merged on Ruslan's word 2026-12-31; SR4's root sheets and the rest of SR6 drawn 2026-12-31, not merged yet: nothing else open | SR1: `psu`, `jig_load_board` and the three jack boards' `.kicad_sch`; step 2: the strip, group and master sheets; step 3: the master sheets, then the master and group sheets; SR5: the strip sheets; SR3: the group sheets, then the group and master sheets (drawing only, `docs/verification_log.md`) | — |
+| Output mute | `docs/proposals/output_mute_proposal.md` | 2026-11-13 (option 4-c2, phones option D, the control fix QG, R55 4M7 provisional) | not applied: the deck fixes and the end-to-end run of its section 17 come first | — |
+| SR1-SR7 | `docs/reviews/schematic_readability_review.md` | SR1 2026-11-12 (all five sheets); step 2 (SR7, parts of SR4-SR6) drawn and signed off 2026-12-29; step 3 (SR2: mute, PFL detect, flasher, meter current sources) drawn and merged on Ruslan's word 2026-12-30; the rest of SR2 (meter peak loop, phones gain leg, group PFL sums) drawn 2026-12-30, merged on Ruslan's word 2026-12-31; the rest of SR5 (strip) drawn and merged on Ruslan's word 2026-12-31; SR3's sample (the group's subgroup, sheets 03-04) drawn and merged on Ruslan's word 2026-12-31; the rest of SR3 (group and master, whole sheets) drawn and merged on Ruslan's word 2026-12-31; SR4's root sheets and the rest of SR6 drawn 2026-12-31, merged on Ruslan's word the same day: nothing else open | SR1: `psu`, `jig_load_board` and the three jack boards' `.kicad_sch`; step 2: the strip, group and master sheets; step 3: the master sheets, then the master and group sheets; SR5: the strip sheets; SR3: the group sheets, then the group and master sheets (drawing only, `docs/verification_log.md`) | — |
 
 ## Files
 
@@ -145,9 +146,11 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
   place: `$KC pcb drc --schematic-parity --severity-all channel_strip.kicad_pcb` (and so for every board).
   Footprint-symbol links: the placer writes each footprint's full symbol path (`/<sheet uuid>/<symbol uuid>` on the
   hierarchical strip / group / master, with Sheetname / Sheetfile), as KiCad's Update PCB does (fixed 2026-10-26: flat
-  `/uuid` paths had left every footprint on those three boards unlinked; parity DRC didn't show it, because it falls
-  back to matching by reference). Check: `$KPY tools/check_links.py <name> ...` (every footprint's path equals its
-  symbol's in the exported netlist; 1316 / 1316 on the nine boards on 2026-10-26, 1517 / 1517 on 2026-10-28);
+  `/uuid` paths had left every footprint on those three boards unlinked; parity DRC didn't show it, because it pairs
+  footprints with symbols by reference). Check: `$KPY tools/check_links.py <name> ...` (every footprint's path names its
+  symbol's sheet and one of its units in the exported netlist, as KiCad pairs them; 1316 / 1316 on the nine boards on
+  2026-10-26, 1517 / 1517 on 2026-10-28, 1534 / 1534 on 2026-11-13; a path naming another unit than the one KiCad lists
+  first is reported apart, 'first unit moved', since 2026-11-13: `docs/decisions.md`);
   the placer also writes what KiCad's Update PCB copies from each symbol (the sheet's path names, the symbol's fields
   only, `ki_fp_filters`, the position-file flag, and the units with their pins, which the Python API can't set, so
   `placer.write_units()` adds them to the saved file). Checked in KiCad 10.0.7 (2026-10-26): Update PCB from Schematic with
@@ -449,6 +452,6 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
   the rest of SR5, the strip's single spots, drawn 2026-12-31 (same file; `docs/img/sr5_rest/`), merged on Ruslan's word the same day;
   SR3's sample, the group's subgroup as two sheets in signal order, drawn 2026-12-31 (same file; `docs/img/sr3_sample/`), merged on Ruslan's word the same day;
   the rest of SR3, every other circuit of the group and the master as whole sheets, drawn 2026-12-31 (same file; `docs/img/sr3/`), merged on Ruslan's word the same day;
-  SR4's roots as block diagrams and SR6's rail and ground symbols, drawn 2026-12-31 (same file; `docs/img/sr4_sr6/`), not merged yet: the last of the review.
+  SR4's roots as block diagrams and SR6's rail and ground symbols, drawn 2026-12-31 (same file; `docs/img/sr4_sr6/`), merged on Ruslan's word the same day: the last of the review.
 - `channel_strip_schematic_spec.md` — strip component-level spec, v5.6. Authoritative.
 - `bom/channel_strip_BOM.csv`, `channel_strip.net`, `pdf/channel_strip.pdf` — exports.

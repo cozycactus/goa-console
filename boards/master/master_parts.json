@@ -41,7 +41,7 @@
    ]
   ],
   [
-   "MOTHERLOOM  (master in the centre: CN1 = left wing, CN2 = right wing; Delta pinout)",
+   "MOTHERLOOM  (master in the centre: CN2 = left wing, CN3 = right wing; Delta pinout)",
    [
     "CN2",
     "CN3"

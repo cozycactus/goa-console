@@ -1,0 +1,257 @@
+# om_phones3.py, assembled 2026-11-13 from per-section runs (shunt det detspice vp faults part bom); ngspice-46
+
+=== (a) LED-off guarantee at transistor level (ngspice DC operating points) ===
+Circuit: +VBUS - R_ph - PH_LED - LED U_L - LED U_R - PH_K - D_s (BAW56 K1) - RLY_DRV; D_ap (BAW56 K2) PH_K -> PH_LED; Q_sh MMBT3904 PH_LED -> GNDD, base 10K from DRV_H, 47K B-E; Q_d MMBT3906 emitter +VL (= +VBUS via 10R), base 47K to FLT_N, 47K B-E, collector DRV_H; FLT_N = the six comparators' open-collector outputs.
+Comparator corner (LM2901B / LM393B, SLCS006Z sec. 6.8): tripped = V_OL 0.55 V (max over -40..125 C at <= 4 mA held at any current); off = 100 nA leakage each (max at 36 V). Q1: base current 1.55 mA (as built, R58 / R59), other loads on RLY_DRV: five G6K coils (worst for the reverse case) or five AQW212S strings.
+calibration of the minimum-hFE transistor cards:
+  3904: typical card hFE(10 mA, 1 V, 25 C) = 159; BF for the datasheet minimum (100) = 180.0 (check 100)
+  3906: typical card hFE(10 mA, 1 V, 25 C) = 161; BF for the datasheet minimum (100) = 112.3 (check 100)
+LED   VBUS   T  hFE   VF | play IF mA |         tripped, Q1 on          |        tripped, Q1 off (coils)         |     leak
+                          |            |  PH_LED V    I_LED A  P_Rph mW |  PH_LED  RLY_DRV LED rev V Ds rev V    I_LED A |   dIF uA
+PAN   13.6   0  min  typ |       5.75 |     0.071  -1.15e-15       102 |   0.071    13.60     0.029    13.50  -1.40e-15 |    0.000
+PAN   13.6   0  min  max |       5.56 |     0.071   1.14e-07       102 |   0.071    13.60     0.238    13.29   2.84e-08 |    0.000
+PAN   13.6   0  typ  typ |       5.76 |     0.070  -1.12e-15       102 |   0.070    13.60     0.029    13.50  -1.43e-15 |    0.000
+PAN   13.6   0  typ  max |       5.56 |     0.070   2.66e-07       102 |   0.070    13.60     0.238    13.29   1.01e-07 |    0.000
+PAN   13.6  25  min  typ |       5.81 |     0.073  -2.47e-14       102 |   0.073    13.60     0.031    13.50  -3.12e-14 |    0.000
+PAN   13.6  25  min  max |       5.62 |     0.073  -2.15e-08       102 |   0.073    13.60     0.031    13.50  -1.07e-13 |    0.000
+PAN   13.6  25  typ  typ |       5.82 |     0.073  -2.42e-14       102 |   0.073    13.60     0.031    13.50  -3.12e-14 |    0.000
+PAN   13.6  25  typ  max |       5.62 |     0.073   2.83e-11       102 |   0.073    13.60     0.031    13.50  -1.07e-13 |    0.000
+PAN   13.6  85  min  typ |       5.96 |     0.078  -7.05e-12       102 |   0.078    13.60     0.037    13.48  -9.34e-12 |    0.000
+PAN   13.6  85  min  max |       5.76 |     0.078  -3.16e-11       102 |   0.078    13.60     0.037    13.48  -3.17e-11 |    0.000
+PAN   13.6  85  typ  typ |       5.96 |     0.077  -6.92e-12       102 |   0.077    13.60     0.037    13.49  -9.34e-12 |    0.000
+PAN   13.6  85  typ  max |       5.76 |     0.077  -3.16e-11       102 |   0.077    13.60     0.037    13.49  -3.17e-11 |    0.000
+PAN   17.0   0  min  typ |       7.60 |     0.073  -1.25e-15       159 |   0.073    17.00     0.029    16.90  -1.42e-15 |    0.000
+PAN   17.0   0  typ  typ |       7.61 |     0.072  -1.25e-15       159 |   0.072    17.00     0.029    16.90  -1.42e-15 |    0.000
+PAN   17.0  25  min  typ |       7.66 |     0.075  -2.69e-14       159 |   0.075    17.00     0.031    16.89  -3.12e-14 |    0.000
+PAN   17.0  25  typ  typ |       7.67 |     0.075  -2.62e-14       159 |   0.075    17.00     0.031    16.89  -3.12e-14 |    0.000
+PAN   17.0  85  min  typ |       7.80 |     0.080  -7.71e-12       159 |   0.080    17.00     0.037    16.88  -9.34e-12 |    0.000
+PAN   17.0  85  typ  typ |       7.81 |     0.080  -7.56e-12       159 |   0.080    17.00     0.037    16.88  -9.34e-12 |    0.000
+PAN   19.7   0  min  typ |       9.07 |     0.075  -1.29e-15       214 |   0.075    19.70     0.029    19.60  -1.43e-15 |    0.000
+PAN   19.7   0  typ  typ |       9.08 |     0.074  -1.30e-15       214 |   0.074    19.70     0.029    19.60  -1.40e-15 |    0.000
+PAN   19.7  25  min  typ |       9.13 |     0.077  -2.80e-14       214 |   0.077    19.70     0.031    19.59  -3.12e-14 |    0.000
+PAN   19.7  25  typ  typ |       9.14 |     0.077  -2.74e-14       214 |   0.077    19.70     0.031    19.59  -3.12e-14 |    0.000
+PAN   19.7  85  min  typ |       9.27 |     0.082  -8.09e-12       214 |   0.082    19.70     0.037    19.58  -9.34e-12 |    0.000
+PAN   19.7  85  typ  typ |       9.28 |     0.082  -7.93e-12       214 |   0.082    19.70     0.037    19.58  -9.34e-12 |    0.000
+TLP   13.6   0  min  typ |       5.61 |     0.073  -1.39e-17       108 |   0.073    13.60     0.029    13.50  -1.39e-17 |    0.000
+TLP   13.6   0  min  max |       5.43 |     0.073  -1.67e-16       108 |   0.073    13.60     0.029    13.50  -1.80e-16 |    0.000
+TLP   13.6   0  typ  typ |       5.62 |     0.072  -1.39e-17       108 |   0.072    13.60     0.029    13.50  -1.39e-17 |    0.000
+TLP   13.6   0  typ  max |       5.43 |     0.072  -1.67e-16       108 |   0.072    13.60     0.029    13.50  -1.80e-16 |    0.000
+TLP   13.6  25  min  typ |       5.69 |     0.075  -1.39e-17       108 |   0.075    13.60     0.031    13.49  -1.39e-17 |    0.000
+TLP   13.6  25  min  max |       5.51 |     0.075  -1.94e-16       108 |   0.075    13.60     0.031    13.49  -1.67e-16 |    0.000
+TLP   13.6  25  typ  typ |       5.70 |     0.074  -2.78e-17       108 |   0.074    13.60     0.031    13.49  -1.39e-17 |    0.000
+TLP   13.6  25  typ  max |       5.51 |     0.074  -1.94e-16       108 |   0.074    13.60     0.031    13.49  -1.53e-16 |    0.000
+TLP   13.6  85  min  typ |       5.89 |     0.080  -2.49e-08       108 |   0.080    13.60     0.037    13.48  -4.16e-17 |    0.000
+TLP   13.6  85  min  max |       5.71 |     0.080  -2.08e-16       108 |   0.080    13.60     0.037    13.48  -1.67e-16 |    0.000
+TLP   13.6  85  typ  typ |       5.89 |     0.080  -1.39e-17       108 |   0.080    13.60     0.037    13.48  -2.78e-17 |    0.000
+TLP   13.6  85  typ  max |       5.71 |     0.080  -2.08e-16       108 |   0.080    13.60     0.037    13.48  -1.67e-16 |    0.000
+TLP   17.0   0  min  typ |       7.56 |     0.075   0.00e+00       169 |   0.075    17.00     0.029    16.90   0.00e+00 |    0.000
+TLP   17.0   0  typ  typ |       7.57 |     0.074  -1.39e-17       170 |   0.074    17.00     0.029    16.90  -1.39e-17 |    0.000
+TLP   17.0  25  min  typ |       7.64 |     0.078  -2.78e-17       169 |   0.078    17.00     0.031    16.89  -1.39e-17 |    0.000
+TLP   17.0  25  typ  typ |       7.65 |     0.077  -1.39e-17       169 |   0.077    17.00     0.031    16.89  -2.78e-17 |    0.000
+TLP   17.0  85  min  typ |       7.84 |     0.083  -3.06e-08       169 |   0.083    17.00     0.037    16.88  -2.78e-17 |    0.000
+TLP   17.0  85  typ  typ |       7.84 |     0.082  -4.16e-17       169 |   0.082    17.00     0.037    16.88  -2.78e-17 |    0.000
+TLP   19.7   0  min  typ |       9.11 |     0.077   0.00e+00       228 |   0.077    19.70     0.029    19.59  -1.39e-17 |    0.000
+TLP   19.7   0  typ  typ |       9.12 |     0.076  -1.39e-17       228 |   0.076    19.70     0.029    19.59  -1.39e-17 |    0.000
+TLP   19.7  25  min  typ |       9.19 |     0.080  -1.39e-17       228 |   0.080    19.70     0.031    19.59  -2.78e-17 |    0.000
+TLP   19.7  25  typ  typ |       9.20 |     0.079  -2.78e-17       228 |   0.079    19.70     0.031    19.59  -1.39e-17 |    0.000
+TLP   19.7  85  min  typ |       9.38 |     0.085  -2.78e-17       228 |   0.085    19.70     0.037    19.58  -4.16e-17 |    0.000
+TLP   19.7  85  typ  typ |       9.39 |     0.084  -2.78e-17       228 |   0.084    19.70     0.037    19.58  -2.78e-17 |    0.000
+
+without the anti-parallel diode (phones2 as drawn), tripped with Q1 off, coils on RLY_DRV, 85 C: the reverse voltage divides between D_s and the LEDs by leakage (D_s leakage modelled as a resistor; the LED cards have no leakage below their 5 / 6 V breakdown, so the split is set by D_s):
+  PAN D_s leakage none: LED pair reverse   9.55 V without D_ap,  0.037 V with it (rating 5 V PAN / 6 V TLP, per LED)
+  PAN D_s leakage 1.0 uA at 19.7 V: LED pair reverse   9.70 V without D_ap,  0.108 V with it (rating 5 V PAN / 6 V TLP, per LED)
+  PAN D_s leakage 9.8 uA at 19.7 V: LED pair reverse   9.92 V without D_ap,  0.218 V with it (rating 5 V PAN / 6 V TLP, per LED)
+  TLP D_s leakage none: LED pair reverse  11.67 V without D_ap,  0.037 V with it (rating 5 V PAN / 6 V TLP, per LED)
+  TLP D_s leakage 1.0 uA at 19.7 V: LED pair reverse  11.76 V without D_ap,  0.108 V with it (rating 5 V PAN / 6 V TLP, per LED)
+  TLP D_s leakage 9.8 uA at 19.7 V: LED pair reverse  11.92 V without D_ap,  0.218 V with it (rating 5 V PAN / 6 V TLP, per LED)
+
+Q1 off, no fault (RV9b: -V lost, Q1 base at 0.18-0.5 V, the as-built R59 / R240 divider; opt4hw covers the split over all strings): phones LED current
+  PAN Q1 base 0.18 V, 25 C: I_LED 0.00e+00 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+  PAN Q1 base 0.18 V, 85 C: I_LED 7.11e-15 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+  PAN Q1 base 0.50 V, 25 C: I_LED 3.55e-15 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+  PAN Q1 base 0.50 V, 85 C: I_LED 1.30e-11 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+  TLP Q1 base 0.18 V, 25 C: I_LED 0.00e+00 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+  TLP Q1 base 0.18 V, 85 C: I_LED 0.00e+00 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+  TLP Q1 base 0.50 V, 25 C: I_LED 0.00e+00 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+  TLP Q1 base 0.50 V, 85 C: I_LED -1.86e-07 A  (turn-off minimum 0.2 mA PAN / 0.1 mA TLP)
+
+worst over the table: I_LED tripped with Q1 on 2.66e-07 A (needs < 2e-4 A PAN / 1e-4 A TLP); LED pair reverse with D_ap 0.238 V; R_ph while tripped 228 mW; comparator leakage moves IF by <= 0.000 uA; PAN IF while playing >= 5.56 mA
+
+rejected ngspice runs: 0
+
+=== (b) DC detector at component corners ===
+numpy chain (CRS -> C138 2.2u / R129 100K -> composite clipped inside the loop at +/-15 V, C196 33u -> filter); stimuli: A = full level (in-band PHO peak 15 V: sine / square bursts of n + 1/2 cycles, n = 0, 1, 2, 5, 20, zero-mean pulse waves 10-90 % duty, saw, kicks, gated bass), B = 2x overdriven and the CRS swing limit (30 / 44 V demanded, symmetric shapes); fundamental >= fmin. Margin: the lowest trip level of the fast corner over the worst peak, >= 10 % required.
+
+(b1) the bound: a 10 Hz half-cycle is 50 ms at the same level as a stuck output (15 V). For a first-order filter at the no-trip boundary, a stuck output at the music's level trips after exactly that half-period (t = tau ln(A / (A - vth)) = T/2 for any tau and vth), before any component spread is added.
+
+(b2) design scan (R1:R2 = 4:1 compensated divider, E96 ladder of ~100K; for each threshold the smallest nominal tau with >= 10 % margin at the fast corner; trip times of a stuck output at the slow corner and, in brackets, the fast corner; ms)
+filter, parts                      fmin  vth   trip levels tau nom   tau corners stuck 7.8 V      12 V      15 V
+1st order, 1 % R, X7R 50 V           10  1.5  1.19.. 1.92   0.930 0.673..1.054  298 (111)  184 ( 70)  144 ( 56)
+1st order, 1 % R, X7R 50 V           10  2.0  1.63.. 2.56   0.670 0.485..0.759  302 (113)  182 ( 71)  142 ( 56)
+1st order, 1 % R, X7R 50 V           10  3.0  2.55.. 3.51   0.415 0.300..0.470  281 (119)  163 ( 72)  125 ( 56)
+1st order, 1 % R, X7R 50 V           15  1.5  1.19.. 1.92   0.620 0.448..0.703  198 ( 74)  122 ( 47)   96 ( 37)
+1st order, 1 % R, X7R 50 V           15  2.0  1.63.. 2.56   0.448 0.324..0.507  201 ( 76)  122 ( 47)   95 ( 37)
+1st order, 1 % R, X7R 50 V           15  3.0  2.55.. 3.51   0.278 0.201..0.314  188 ( 80)  109 ( 48)   84 ( 37)
+1st order, 0.1 % R, X7R 50 V         10  1.5  1.36.. 1.69   0.808 0.584..0.915  223 (112)  139 ( 70)  109 ( 56)
+1st order, 0.1 % R, X7R 50 V         10  2.0  1.75.. 2.31   0.620 0.448..0.703  247 (114)  150 ( 71)  118 ( 56)
+1st order, 0.1 % R, X7R 50 V         10  3.0  2.76.. 3.24   0.380 0.275..0.431  231 (120)  136 ( 72)  105 ( 56)
+1st order, 0.1 % R, X7R 50 V         15  1.5  1.36.. 1.69   0.540 0.391..0.612  149 ( 75)   93 ( 47)   73 ( 37)
+1st order, 0.1 % R, X7R 50 V         15  2.0  1.75.. 2.31   0.415 0.300..0.470  165 ( 76)  101 ( 47)   79 ( 37)
+1st order, 0.1 % R, X7R 50 V         15  3.0  2.76.. 3.24   0.255 0.184..0.289  155 ( 81)   91 ( 48)   70 ( 38)
+1st order, 0.1 % R, film / C0G 5 %   10  1.5  1.36.. 1.69   0.623 0.585..0.660  161 (112)  100 ( 70)   79 ( 56)
+1st order, 0.1 % R, film / C0G 5 %   10  2.0  1.75.. 2.31   0.478 0.449..0.506  178 (114)  108 ( 71)   85 ( 56)
+1st order, 0.1 % R, film / C0G 5 %   10  3.0  2.76.. 3.24   0.293 0.275..0.310  167 (120)   98 ( 72)   76 ( 56)
+1st order, 0.1 % R, film / C0G 5 %   15  1.5  1.36.. 1.69   0.415 0.390..0.440  107 ( 75)   67 ( 47)   53 ( 37)
+1st order, 0.1 % R, film / C0G 5 %   15  2.0  1.75.. 2.31   0.320 0.301..0.339  119 ( 77)   73 ( 47)   57 ( 37)
+1st order, 0.1 % R, film / C0G 5 %   15  3.0  2.76.. 3.24   0.195 0.183..0.207  111 ( 80)   65 ( 48)   50 ( 37)
+2nd order (2 x RC), 1 % R, X7R       10  1.5  1.19.. 1.92   0.233 0.168..0.263  250 (116)  188 ( 89)  163 ( 78)
+2nd order (2 x RC), 1 % R, X7R       10  2.0  1.63.. 2.56   0.170 0.123..0.193  226 (104)  166 ( 79)  143 ( 69)
+2nd order (2 x RC), 1 % R, X7R       10  3.0  2.55.. 3.51   0.123 0.089..0.139  211 (104)  149 ( 76)  127 ( 66)
+2nd order (2 x RC), 1 % R, X7R       15  1.5  1.19.. 1.92   0.160 0.116..0.181  172 ( 80)  129 ( 61)  112 ( 54)
+2nd order (2 x RC), 1 % R, X7R       15  2.0  1.63.. 2.56   0.120 0.087..0.136  160 ( 74)  117 ( 56)  101 ( 48)
+2nd order (2 x RC), 1 % R, X7R       15  3.0  2.55.. 3.51   0.085 0.061..0.096  147 ( 72)  104 ( 53)   88 ( 46)
+(7.8 V: an output stuck into 16 ohm sits at the LME49600's ~0.49 A limit; 12-15 V into 32 ohm; 16-17 V into a high-impedance load)
+
+(b3) a duration test (trip when |PHO| > 2 V continuously for T_c; level-independent) would need T_c > 146 ms for the same content (the C138 / C196 undershoot after an overdriven half-cycle stays beyond 2 V that long): no better than the filter; rejected.
+    class C (overdriven asymmetric pulse waves, CRS up to its swing): the cans carry a real rectified DC; the chosen filter reads up to 2.51 V (it trips on the worst of them, correctly: that DC is on the cans).
+
+(b4) chosen: R1 590K (PHO -> DET), R2 147K (DET -> VREF6), C_g 1.0u (DET -> GNDD), C_r 4.7u (DET -> VREF6), X7R 50 V 1206; ladder VREF6 - 13.7K - VH - 13K - VL - 73.2K - GNDD; DET = PHO / 5 + 0.8 VREF6 (0.4..8.9 V for PHO +/-17 V and VREF6 +/-5 %: inside 0..VL - 2 V)
+     tau 0.671 s nominal, 0.485..0.760 s (X7R corners, ESTIMATE); trip levels at PHO nominal +1.94 / -2.11 V, corners +1.63..+2.21 / -1.74..-2.56 V
+     compensation: C_r / (C_r + C_g) = 0.825 against 0.800: a VREF6 step of 6.2 V moves DET by 152 mV (0.76 V at PHO) nominally; with C_g -10 % / -20 % bias and C_r +10 %: 2.41 V at PHO (a trip at power-up is harmless: Q1 is off for 2.8 s and the string is reverse-protected)
+     fmin 10: worst A 1.06 V ('square', 15, 10, 0, 0.5), worst B 1.48 V ('square', 30, 10, 0, 0.5) at tau 0.485; lowest trip 1.63 V: margin +10%
+     fmin 15: worst A 0.80 V ('square', 15, 15, 0, 0.5), worst B 1.00 V ('square', 30, 15, 0, 0.5) at tau 0.485; lowest trip 1.63 V: margin +63%
+     stuck output (V at PHO): trip time slow corner / nominal / fast corner (ms, first order, numpy):
+        7.8 V:    302 /    201 /    114
+       10.0 V:    225 /    152 /     86
+       12.0 V:    182 /    124 /     71
+       14.0 V:    153 /    105 /     60
+       15.0 V:    142 /     97 /     56
+       16.0 V:    132 /     91 /     52
+       17.0 V:    124 /     85 /     49
+
+rejected ngspice runs: 0
+
+(b5) the chosen network in ngspice (om_phones2 deck, beh vmin 0, PHONES at the top, TLP3555A element; the window follows VREF6; I_B injected into DET; corner values from (b4))
+  fast corner (high side trips at +1.63 V; C_g x 0.662, C_r x 0.745): peak DET excursion referred to PHO, trip flag, PhotoMOS minimum conductance
+    10 Hz half-square, 2x overdriven (CRS 9.57 V), 300R PHO pk 15.19 V | DET excursion +1.461 / -0.337 V (trip at +1.621) | flt max 0.000 | ssf min 1.000
+    10 Hz half-square, CRS swing 14 V, 300R        PHO pk 15.19 V | DET excursion +1.461 / -0.612 V (trip at +1.621) | flt max 0.000 | ssf min 1.000
+    10 Hz half-square, full level 15 V, 300R       PHO pk 14.84 V | DET excursion +1.036 / -0.118 V (trip at +1.621) | flt max 0.000 | ssf min 1.000
+    15 Hz square x20.5, full level, 300R (checker) PHO pk 15.19 V | DET excursion +0.782 / -0.473 V (trip at +1.621) | flt max 0.000 | ssf min 1.000
+    15 Hz square x20.5, 2x overdriven, 300R        PHO pk 15.19 V | DET excursion +0.991 / -0.438 V (trip at +1.621) | flt max 0.000 | ssf min 1.000
+    10 Hz half-square, 2x overdriven, 32R          PHO pk 12.38 V | DET excursion +1.104 / -0.399 V (trip at +1.621) | flt max 0.000 | ssf min 1.000
+  stuck outputs at t = 50 ms, 32R (and 16R): detector trip / PhotoMOS below 1e-4 of its on-conductance (ms after the fault), PHO and energy into the load until then
+    U27 out -> +VP 0.5R     32R slow: PHO 13.47 V, trip   135.1 ms, open   137.9 ms; 0.77 J into the load
+    U27 out -> +VP 0.5R     32R nom : PHO 13.46 V, trip   103.8 ms, open   104.3 ms; 0.59 J into the load
+    U27 out -> -VP 0.5R     32R slow: PHO 13.47 V, trip   157.8 ms, open   160.6 ms; 0.90 J into the load
+    U27 out -> -VP 0.5R     32R nom : PHO 13.46 V, trip   114.4 ms, open   114.9 ms; 0.65 J into the load
+    U26A out -> +VP 10R     32R slow: PHO 11.75 V, trip   157.1 ms, open   159.9 ms; 0.68 J into the load
+    U26A out -> +VP 10R     32R nom : PHO 11.75 V, trip   120.5 ms, open   121.0 ms; 0.52 J into the load
+    U26A out -> -VP 10R     32R slow: PHO 11.68 V, trip   185.1 ms, open   187.9 ms; 0.79 J into the load
+    U26A out -> -VP 10R     32R nom : PHO 11.68 V, trip   133.8 ms, open   134.4 ms; 0.57 J into the load
+    U27 out -> +VP 0.5R     16R slow: PHO 11.90 V, trip   154.7 ms, open   157.5 ms; 1.37 J into the load
+    U27 out -> +VP 0.5R     16R nom : PHO 11.89 V, trip   118.7 ms, open   119.2 ms; 1.05 J into the load
+
+rejected ngspice runs: 0
+
+=== (c) +/-VP window: filter, threshold and hysteresis against programme sag at the RAIL_OK edge ===
+window (nominal parts): +VP trips below 9.55 V, releases above 10.60 V (DRV_H at 15 V; 11.00 V at 19.6 V); -VP trips above -9.40 V, releases below -10.00 V (-10.23); filters 20.5 / 21.3 ms; VREF6 +/-5 % moves every level by +/-5 %, 1 % resistors by ~+/-2 %
+(c1) programme sag (beh, om_phones2 deck with the chosen detector; both channels in phase; programme 2x overdriven at CRS; +VBUS / -VBUS held at the level given): +VP / -VP at the amplifiers, raw and through the window's 20.5 ms filter; margin = filtered extreme - trip level (nominal / with VREF6 +5 %)
+             bus load programme               +VP min   filt  -VP max   filt   margin + / -  det
+  13.70 / -14.40  16R 40 Hz sine                11.81  12.57   -12.45 -13.24 +3.01/+2.54 +3.84/+3.37 0.00
+  13.70 / -14.40  16R 20 Hz sine                11.80  12.33   -12.44 -12.99 +2.77/+2.30 +3.59/+3.12 0.00
+  13.70 / -14.40  16R 40 Hz square              11.80  12.50   -12.44 -13.17 +2.94/+2.46 +3.77/+3.30 0.00
+  13.70 / -14.40  16R 1 kHz sine                12.63  12.74   -13.32 -13.43 +3.19/+2.71 +4.03/+3.56 0.00
+  13.70 / -14.40  32R 40 Hz sine                12.41  12.94   -13.06 -13.61 +3.39/+2.91 +4.21/+3.74 0.00
+  13.70 / -14.40  32R 20 Hz sine                12.41  12.78   -13.05 -13.44 +3.22/+2.75 +4.04/+3.57 0.00
+  13.70 / -14.40  32R 40 Hz square              12.41  12.87   -13.05 -13.55 +3.32/+2.84 +4.15/+3.68 0.00
+  13.70 / -14.40  32R 1 kHz sine                12.98  13.05   -13.66 -13.73 +3.50/+3.02 +4.33/+3.86 0.00
+  14.00 / -14.60  16R 40 Hz sine                12.08  12.85   -12.63 -13.43 +3.30/+2.82 +4.03/+3.56 0.00
+  14.00 / -14.60  16R 20 Hz sine                12.07  12.61   -12.62 -13.17 +3.05/+2.58 +3.77/+3.30 0.00
+  14.00 / -14.60  16R 40 Hz square              12.07  12.78   -12.62 -13.36 +3.22/+2.75 +3.96/+3.49 0.00
+  14.00 / -14.60  16R 1 kHz sine                12.92  13.03   -13.52 -13.63 +3.48/+3.00 +4.23/+3.76 0.00
+  14.00 / -14.60  32R 40 Hz sine                12.68  13.22   -13.24 -13.80 +3.67/+3.19 +4.40/+3.93 0.00
+  14.00 / -14.60  32R 20 Hz sine                12.68  13.06   -13.23 -13.63 +3.51/+3.03 +4.23/+3.76 0.00
+  14.00 / -14.60  32R 40 Hz square              12.68  13.16   -13.23 -13.73 +3.60/+3.13 +4.33/+3.86 0.00
+  14.00 / -14.60  32R 1 kHz sine                13.27  13.34   -13.85 -13.93 +3.79/+3.31 +4.53/+4.06 0.00
+  17.00 / -17.00  16R 40 Hz square              14.95  15.71   -14.95 -15.72 +6.16/+5.68 +6.33/+5.86 0.00
+  17.00 / -17.00  32R 40 Hz square              15.39  15.98   -15.40 -15.99 +6.43/+5.95 +6.59/+6.12 0.00
+  worst margin with VREF6 +5 %: +2.30 V
+
+(c2) an open R3 / R4 at t = 50 ms (beh, 32R, AQV / TLP element TLP3555A typ; the window as above, behavioural comparator with hysteresis): window trip, PhotoMOS open (1e-4 of on-conductance), the jack's LF peak after the fault (1 ms average, re before) and when it first exceeds 10 mV; the detector alone for comparison
+  r3 silence              window    window   363.9 ms det  1123.9 ms open   364.4 ms | jack LF peak      6.0 mV, first >10 mV   never, before open     3.6 mV | +VP -16.05 -VP -16.96 at end
+  r3 silence              det only  window   never det  1165.2 ms open  1165.8 ms | jack LF peak   7773.1 mV, first >10 mV   722.1 ms, before open  7773.1 mV | +VP -16.10 -VP -16.96 at end
+  r3 0 dBu 1 kHz          window    window   102.8 ms det   never open   103.3 ms | jack LF peak    720.9 mV, first >10 mV   102.6 ms, before open   720.9 mV | +VP  -6.16 -VP -16.95 at end
+  r3 0 dBu 1 kHz          det only  window   never det   640.0 ms open   640.6 ms | jack LF peak   7640.9 mV, first >10 mV   130.8 ms, before open  7640.9 mV | +VP -10.26 -VP -16.95 at end
+  r3 2x overdriven 40 Hz  window    window    41.2 ms det   370.9 ms open    41.8 ms | jack LF peak   2025.0 mV, first >10 mV     0.0 ms, before open  2025.0 mV | +VP  -9.52 -VP -16.95 at end
+  r3 2x overdriven 40 Hz  det only  window   never det   369.1 ms open   369.6 ms | jack LF peak   5282.4 mV, first >10 mV     0.0 ms, before open  5282.4 mV | +VP -12.18 -VP -16.95 at end
+  r4 silence              window    window   371.5 ms det  1100.4 ms open   372.1 ms | jack LF peak      6.0 mV, first >10 mV   never, before open     3.7 mV | +VP  16.96 -VP  16.06 at end
+  r4 silence              det only  window   never det  1139.6 ms open  1140.1 ms | jack LF peak   7410.7 mV, first >10 mV   717.5 ms, before open  7410.7 mV | +VP  16.96 -VP  16.11 at end
+  r4 0 dBu 1 kHz          window    window   105.1 ms det   never open   105.6 ms | jack LF peak   1005.2 mV, first >10 mV   104.9 ms, before open  1005.2 mV | +VP  16.95 -VP   6.32 at end
+  r4 0 dBu 1 kHz          det only  window   never det   617.7 ms open   618.3 ms | jack LF peak   7278.1 mV, first >10 mV   129.2 ms, before open  7278.1 mV | +VP  16.95 -VP  10.19 at end
+  r4 2x overdriven 40 Hz  window    window    50.8 ms det   332.1 ms open    51.4 ms | jack LF peak   3894.2 mV, first >10 mV     0.0 ms, before open  3894.2 mV | +VP  16.95 -VP   9.84 at end
+  r4 2x overdriven 40 Hz  det only  window   never det   340.0 ms open   340.8 ms | jack LF peak   7290.6 mV, first >10 mV     0.0 ms, before open  7290.6 mV | +VP  16.95 -VP  11.94 at end
+
+rejected ngspice runs: 0
+
+=== (d) fault set with the transistor-level drive (om_ctrl.control() on the real bus of om_ctrl.bus_pwl(), the phones string, shunt, detector and VP window at component level; om_phones2 beh composites, vmin 0; TLP3555A element from om_ctrl.photomos() with the TLP3555A table added here) ===
+times in ms after the event (the bus event t_ev, or the injected failure): RAIL_OK below 0 V, the LED current below 0.1 mA, both PhotoMOS open (state x < 0.02: past the datasheet tOFF point), the detector / window pulling FLT_N low; the jack: LF peak (1 ms average, re before), first > 10 mV, energy into 32R after the event, the largest PHO held off
+  -V crowbar (real bus)            sil        ok   0.00 led   0.00 open   0.26 RECLOSED   0.91-  8.96 flt  15.84 | jack after open+1ms  254.48 mV, LF   150.4 mV first   7.60 E     0.81 uJ | PHO  1.70 V | LED max after open    7.55 mA
+  -V crowbar (real bus)            0dBu       ok   0.00 led   0.00 open   0.26 RECLOSED   0.91-  8.96 flt  15.75 | jack after open+1ms 3398.85 mV, LF  1081.7 mV first   0.00 E  1004.46 uJ | PHO  3.40 V | LED max after open    7.55 mA
+  -V crowbar (real bus)            0dBu +D_ro ok   0.00 led   0.00 open   0.26 flt   0.00 | jack after open+1ms    1.82 mV, LF   833.1 mV first   0.00 E    24.29 uJ | PHO  3.40 V | LED max after open    0.01 mA
+  +V crowbar (real bus)            sil        ok   0.00 led   0.00 open   0.27 flt   2.55 | jack after open+1ms    0.05 mV, LF     5.8 mV first    -   E     0.00 uJ | PHO  1.61 V | LED max after open    0.00 mA
+  +V crowbar (real bus)            0dBu       ok   0.00 led   0.00 open   0.26 flt   2.55 | jack after open+1ms    1.10 mV, LF   833.0 mV first   0.00 E    24.29 uJ | PHO  3.40 V | LED max after open    0.00 mA
+  +V crowbar (real bus)            0dBu +D_ro ok   0.00 led   0.00 open   0.26 flt   0.00 | jack after open+1ms    1.10 mV, LF   833.0 mV first   0.00 E    24.29 uJ | PHO  3.40 V | LED max after open    0.00 mA
+  mains-off, +V first              sil        ok  13.26 led  13.27 open  13.53 flt  58.71 | jack after open+1ms    0.76 mV, LF     6.5 mV first    -   E     0.02 uJ | PHO  1.73 V | LED max after open    0.00 mA
+  mains-off, -V first              sil        ok  12.56 led  12.56 open  12.83 flt  53.09 | jack after open+1ms    0.01 mV, LF     5.7 mV first    -   E     0.01 uJ | PHO  1.22 V | LED max after open    0.02 mA
+  one LRS stops: +V (rail lost)    sil        ok  13.26 led  13.27 open  13.53 flt  59.83 | jack after open+1ms    1.20 mV, LF     6.9 mV first    -   E     0.03 uJ | PHO  1.75 V | LED max after open    0.00 mA
+  one LRS stops: +V (rail lost)    0dBu       ok  13.26 led  13.26 open  13.53 flt  59.83 | jack after open+1ms    2.71 mV, LF   965.6 mV first   0.00 E  2425.50 uJ | PHO  3.40 V | LED max after open    0.00 mA
+  one LRS stops: +V (rail lost)    0dBu +D_ro ok  13.26 led  13.25 open  13.52 flt  13.26 | jack after open+1ms    2.71 mV, LF   962.9 mV first   0.00 E  2425.42 uJ | PHO  3.40 V | LED max after open    0.00 mA
+  one LRS stops: -V (rail lost)    sil        ok  12.56 led  12.57 open  12.83 flt  55.30 | jack after open+1ms    1.19 mV, LF     6.9 mV first    -   E     0.02 uJ | PHO  1.85 V | LED max after open    0.02 mA
+  one LRS stops: -V (rail lost)    0dBu       ok  12.56 led  12.57 open  12.83 flt  55.24 | jack after open+1ms    2.95 mV, LF   682.7 mV first   0.00 E  2294.72 uJ | PHO  3.46 V | LED max after open    0.02 mA
+  one LRS stops: -V (rail lost)    0dBu +D_ro ok  12.56 led  12.53 open  12.80 flt  12.56 | jack after open+1ms    2.95 mV, LF   566.3 mV first   0.00 E  2283.83 uJ | PHO  3.40 V | LED max after open    0.00 mA
+  U27 out -> +VP 0.5R              sil        ok    -   led 102.99 open 103.25 flt 103.21 | jack after open+1ms    0.00 mV, LF 14953.4 mV first   0.02 E 584953.57 uJ | PHO 15.52 V | LED max after open    0.00 mA
+  U27 out -> +VP 0.5R              0dBu       ok    -   led 103.54 open 103.81 flt 103.77 | jack after open+1ms    0.17 mV, LF 14843.2 mV first   0.02 E 582349.06 uJ | PHO 15.52 V | LED max after open    0.00 mA
+  U26A out -> -VP 10R              sil        ok    -   led 132.86 open 133.13 flt 133.12 | jack after open+1ms    0.00 mV, LF 12190.3 mV first   0.02 E 565990.81 uJ | PHO 15.33 V | LED max after open    0.00 mA
+  U26A out -> -VP 10R              0dBu       ok    -   led 133.52 open 133.79 flt 133.77 | jack after open+1ms    0.17 mV, LF 12085.0 mV first   0.02 E 563643.60 uJ | PHO 15.32 V | LED max after open    0.00 mA
+  R3 open (+VP feed)               sil        ok    -   led 373.52 open 373.78 flt 373.52 | jack after open+1ms    0.00 mV, LF     6.0 mV first    -   E     0.42 uJ | PHO  5.94 V | LED max after open    0.00 mA
+  R3 open (+VP feed)               0dBu       ok    -   led 105.58 open 105.85 flt 105.58 | jack after open+1ms    2.06 mV, LF   606.7 mV first 105.30 E 18975.09 uJ | PHO 13.06 V | LED max after open    0.00 mA
+  R4 open (-VP feed)               sil        ok    -   led 375.67 open 375.93 flt 375.74 | jack after open+1ms    0.00 mV, LF     6.0 mV first    -   E     0.42 uJ | PHO  6.09 V | LED max after open    0.00 mA
+  R4 open (-VP feed)               0dBu       ok    -   led 106.40 open 106.67 flt 106.43 | jack after open+1ms    2.08 mV, LF  1002.2 mV first 106.12 E 19105.87 uJ | PHO 13.28 V | LED max after open    0.00 mA
+
+rejected ngspice runs: 0
+
+=== (e) the part: AQV252G3S / AQY212G3HS / TLP3555A (hand calculation on the linear network: PHO is the composite's feedback point, so the switch sees ~0 ohm of source; open: Coff into the load || 10K bleed || 220 pF) ===
+part          closed loss 32R / 16R dB (typ / max Ron)    open 1 kHz: 32R / 300R / 10K only   open 20 kHz: 32R / 300R toff max
+AQV252G3S     -0.009 / -0.016    -0.018 / -0.033        -79.8 /  -60.6 /  -29.9        -53.8 /  -34.6   0.50 ms
+AQY212G3HS    -0.022 / -0.041    -0.043 / -0.081        -86.7 /  -67.5 /  -36.8        -60.7 /  -41.5   0.50 ms
+TLP3555A      -0.012 / -0.027    -0.024 / -0.054        -86.0 /  -66.8 /  -36.1        -60.0 /  -40.8   1.00 ms
+
+package, lifecycle, stock and price (Digi-Key pages read 2026-11-13 by the phones2 checker; datasheets read here):
+  AQV252G3S   SOP6 6.3 x 4.4, P2.54 (pin 3 NC)                 LED 1.14 V at 5 mA; IFon max 3 mA, turn-off min 0.2 mA | Active, 2,221 in stock, $10.81 / $9.63 (10), 23 wk | ASCTB388E 202204 p.2, fig. 12
+  AQY212G3HS  SOP4 4.3 x 4.4, 6.8 over leads, P2.54            LED 1.14 V at 5 mA; IFon max 3 mA, turn-off min 0.2 mA | Active, 258 in stock (tube), $9.29 / $8.28, 23 wk | ASCTB133E 202601 p.2-4 (fig. 2-4, 7, 10-12)
+  TLP3555A    DIP4 SMD (TP1): 4.58 x 6.4, 10.0 over leads, P2.54 LED 1.55 V at 5 mA; IFon max 3 mA, turn-off min 0.1 mA | Active, ~3,000 in stock, $3.38-3.58 | Toshiba Rev.4.0.A 2026-04-07 p.3-7, 12
+
+crowbar margin (om_ctrl.out common timing table, real bus, AQV252G3S on a c3 string): the phones switch opens 0.16 (typ) / 0.51 (max) ms after the SCR fires; PHO first moves 6.5 ms (ti) / 7.8-9.0 ms (beh) later (round 1-2). TLP3555A toff max 1 ms (25 C; ~1.25 ms at 0 C by fig. 16.1.8): still >= 5 ms of margin - BUT see (d): in a -V crowbar om_ctrl's control turns Q1 back on from 0.69 to 8.89 ms (MUTE_GO is still high and RAIL_OK can only fall to -VL + V_OL ~ +0.5 V), so the string re-lights unless the shunt also follows RAIL_OK (D_ro).
+
+=== (f) parts list for phones option D (per master; K6, R137, D22 DNP) ===
+  U_L, U_R                 x2  TLP3555A(TP1,F) photorelay, DIP4 SMD (alt. AQY212G3HSX SOP4)             PHO_x -> PHJ_x (pins 3 / 4); LED 1 -> 2
+  R_ph                     x1  1K69 1 % 1210 0.5 W (1K8 for the Panasonic parts)                        +VBUS -> PH_LED; 0.23 W while shunted at 19.7 V
+  D_s / D_ap               x1  BAW56 (common anode, SOT-23)                                             A = PH_K; K1 -> RLY_DRV (series), K2 -> PH_LED (anti-parallel)
+  Q_sh                     x1  MMBT3904 (SOT-23)                                                        C PH_LED, E GNDD, B 10K from DRV_H + 47K B-E
+  Q_d                      x1  MMBT3906 (SOT-23)                                                        E +VL, B 47K to FLT_N + 47K B-E, C DRV_H
+  R_rs, R_be1, R_b2, R_be2 x4  47K, 47K, 10K, 47K 0805                                                  shunt drive
+  D_ro                     x1  BAS16 (SOD-323) or 1N4148W                                               FLT_N -> RAIL_OK: the shunt follows RAIL_OK as well (see (d))
+  U_det                    x1  LM2901B (SOIC-14) on +VL / GNDD + 100 nF                                 L-high, L-low, R-high, R-low onto FLT_N
+  R1 x2, R2 x2             x4  590K, 147K 1 % 0805                                                      PHO_x -> DET_x -> VREF6
+  C_g x2, C_r x2           x4  1.0 uF, 4.7 uF X7R 50 V 1206                                             DET_x -> GNDD, DET_x -> VREF6
+  ladder                   x3  13.7K, 13K, 73.2K 1 % 0805                                               VREF6 - VH - VL - GNDD
+  U_vp                     x1  LM393B (SOIC-8) on +VL / GNDD + 100 nF                                   +VP and -VP comparators onto FLT_N
+  VP window R              x10 68K, 29.4K (+VP); 27K, 100K (-VP); 2 x (115K + 100K) refs; 2 x 2M hysteresis; 0805 1 % 
+  VP window C              x2  1 uF X7R 25 V 0805                                                       S_P, S_N filters (20 ms)
+  bleeds                   x2  10K 0805                                                                 PHJ_x -> PHONESGND (muted feedthrough into a high-impedance load; phones2 BOM omitted them)
+  decoupling               x2  100 nF 0805                                                              U_det, U_vp
+  total 40 placed parts (+2 PhotoMOS counted); DNP: K6, R137, D22 (3 parts stay on the BOM as DNP)
+  new nets: PH_LED, PH_K, PH_N1 (LED middle), FLT_N, DRV_H, QD_B, SH_B, DET_L, DET_R, VH_D, VL_D, S_P, S_N, REF_P, REF_N; PH_LED / PHJ_x Default, the DET / ladder / window nodes high impedance (HighZ class, as DETECTOR)
+  supply: +VBUS 5.4-9.4 mA string (K6's 9.0 mA coil removed), +VL ~1.5 mA comparators typ (2.6 mA max), +2 mA in a fault (R_b2); VREF6 ~0.14 mA (ladder 62 uA, refs 2 x 29 uA, DET 2 x 8 uA)
+
+rejected ngspice runs: 0

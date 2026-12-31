@@ -1,0 +1,326 @@
+om_phones2.py: phones round 2 (see the docstring). LME49600 output resistance 4.3 ohm (beh and ti). Option names ending in * ran with looser tolerances; every 2c (c) run uses reltol 1e-3; TI runs reltol 1e-3.
+(assembled 2026-11-13 from per-section runs, "python3 om_phones2.py <section> 1", one ngspice process at a time, in the order of "all": det vpok detc ssr aqy ssrti ssrtiup rfree k6 b2)
+
+=== a1. DC detector against full-level programme (numpy: CRS -> 0.72 Hz input high-pass -> composite (1 at DC, 3.14 in band) -> clip at +/-15 V (the LME49600 swing) -> first-order low-pass tau) ===
+peak |PHO low-passed| (V); a window of +/-vth trips when this exceeds vth. "A V" = in-band peak asked of PHO (30 V = driven 2x into clipping); sine / square bursts of 20.5 cycles starting at phase 0; one isolated half-sine; four-on-the-floor kicks at 145 BPM
+stimulus                   PHO pk  tau 0.15  tau 0.22  tau 0.33  tau 0.47
+sine 15 V 20 Hz x20          15.0      1.25      0.88      0.59      0.42
+sine 15 V 30 Hz x20          15.0      0.90      0.62      0.42      0.30
+sine 15 V 40 Hz x20          15.0      0.70      0.48      0.33      0.23
+sine 30 V 20 Hz x20          15.0      1.79      1.25      0.85      0.60
+sine 30 V 40 Hz x20          15.0      0.96      0.67      0.45      0.32
+square 15 V 20 Hz x20        15.0      1.93      1.35      0.92      0.65
+square 15 V 30 Hz x20        15.0      1.40      0.98      0.66      0.47
+square 15 V 40 Hz x20        15.0      1.10      0.76      0.51      0.36
+saw 15 V 20 Hz x20           15.0      0.94      0.65      0.44      0.32
+saw 15 V 40 Hz x20           15.0      0.53      0.37      0.25      0.18
+half 15 V 20 Hz              13.5      1.25      0.88      0.59      0.42
+half 30 V 20 Hz              15.0      1.79      1.25      0.85      0.60
+half 15 V 40 Hz              14.2      0.70      0.48      0.33      0.23
+kick 15 V                    15.0      0.29      0.20      0.13      0.10
+kick 30 V                    15.0      0.45      0.32      0.22      0.15
+
+time from a DC step at PHO to the trip (ms; first order: tau ln(V / (V - vth)))
+ vth   tau    1.2V    1.6V    2.6V    4.0V    6.4V   15.0V
+ 1.0  0.15     269     147      73      43      25      10
+ 1.0  0.22     394     216     107      63      37      15
+ 1.0  0.33     591     324     160      95      56      23
+ 1.0  0.47     842     461     228     135      80      32
+ 1.5  0.15     inf     416     129      71      40      16
+ 1.5  0.22     inf     610     189     103      59      23
+ 1.5  0.33     inf     915     284     155      88      35
+ 1.5  0.47     inf    1303     404     221     126      50
+
+=== a2. Faults RAIL_OK cannot see (beh vmin 0, 32R, playing before; detector tau 0.33 s, +/-1.5 V): without (N), with D (PhotoMOS opened by the detector), with c (detector latches 2c off) ===
+det = detector trip after the fault (ms); open = PhotoMOS (10 % conductance) or 2c open (ms). S (silence): thump = peak of the jack's low-frequency part (1 ms moving average, re its level before) after the fault (mV), t>100mV (ms), E = its energy into 32R, first = first change > 10 mV (ms), end = at the end (mV). P (0 dBu programme at CRS): dev = peak |jack - the same programme without the fault| until the mute is commanded (RAIL_OK falls or the detector trips; mV), muted = when the mute has acted (PhotoMOS below 1e-4 of its on-conductance / J112 gate above -0.5 V + 1 ms; ms), then what is left at the jack: peak, LF peak (mV), energy into 32R
+R3 open (+VP feed)       N  no mute                 det        - open        - ms  S: thump    12264 t>100 1723.2 E 5884484.23 uJ first  721.78 end   12264
+R3 open (+VP feed)       N  no mute P               det        - open        - ms  P: dev    15659 muted 2450.00 cut pk        - (prog        -) | left: pk        - LF        - E      nan uJ
+R3 open (+VP feed)       D  AQV252G3S + det         det   989.72 open   989.90 ms  S: thump   4727.3 t>100  263.2 E  62870.00 uJ first  722.28 end     6.0
+R3 open (+VP feed)       D  AQV252G3S + det P       det   460.44 open   460.62 ms  P: dev   7916.3 muted  460.87 cut pk   4523.3 (prog   3394.8) | left: pk      0.0 LF      0.0 E     0.00 uJ
+R4 open (-VP feed)       N  no mute                 det        - open        - ms  S: thump    12264 t>100 1727.8 E 5902900.12 uJ first  717.14 end   12264
+R4 open (-VP feed)       N  no mute P               det        - open        - ms  P: dev    15659 muted 2450.00 cut pk        - (prog        -) | left: pk        - LF        - E      nan uJ
+R4 open (-VP feed)       D  AQV252G3S + det         det   984.06 open   984.23 ms  S: thump   4727.3 t>100  263.2 E  62870.06 uJ first  716.61 end     6.0
+R4 open (-VP feed)       D  AQV252G3S + det P       det   459.07 open   459.25 ms  P: dev   7910.4 muted  459.50 cut pk   4523.6 (prog   3396.7) | left: pk      0.0 LF      0.0 E     0.00 uJ
+U27 out -> +VP 0.5R      N  no mute                 det        - open        - ms  S: thump    14962 t>100  550.0 E 3110538.91 uJ first    0.00 end   13451
+U27 out -> +VP 0.5R      N  no mute P               det        - open        - ms  P: dev    18062 muted  550.00 cut pk        - (prog        -) | left: pk        - LF        - E      nan uJ
+U27 out -> +VP 0.5R      D  AQV252G3S + det         det    38.58 open    38.75 ms  S: thump    14944 t>100   39.5 E 220319.10 uJ first    0.00 end     6.0
+U27 out -> +VP 0.5R      D  AQV252G3S + det P       det    38.82 open    38.99 ms  P: dev    18040 muted   39.24 cut pk    13373 (prog   3396.4) | left: pk      0.3 LF      0.0 E     0.00 uJ
+U27 out -> -VP 0.5R      N  no mute                 det        - open        - ms  S: thump    14974 t>100  550.0 E 3115922.94 uJ first    0.00 end   13462
+U27 out -> -VP 0.5R      N  no mute P               det        - open        - ms  P: dev    18404 muted  550.00 cut pk        - (prog        -) | left: pk        - LF        - E      nan uJ
+U27 out -> -VP 0.5R      D  AQV252G3S + det         det    38.88 open    39.04 ms  S: thump    14955 t>100   39.8 E 222368.80 uJ first    0.00 end     6.0
+U27 out -> -VP 0.5R      D  AQV252G3S + det P       det    39.06 open    39.22 ms  P: dev    18383 muted   39.47 cut pk    13365 (prog   3396.4) | left: pk      0.3 LF      0.0 E     0.00 uJ
+U26A out -> +VP 10R      N  no mute                 det        - open        - ms  S: thump    12266 t>100  550.0 E 2372840.40 uJ first    0.00 end   11754
+U26A out -> +VP 10R      N  no mute P               det        - open        - ms  P: dev    15512 muted  550.00 cut pk        - (prog        -) | left: pk        - LF        - E      nan uJ
+U26A out -> +VP 10R      D  AQV252G3S + det         det    44.83 open    44.99 ms  S: thump    12245 t>100   45.7 E 193249.50 uJ first    0.00 end     6.0
+U26A out -> +VP 10R      D  AQV252G3S + det P       det    45.08 open    45.25 ms  P: dev    15488 muted   45.50 cut pk    11682 (prog   3397.0) | left: pk      0.3 LF      0.0 E     0.00 uJ
+U26A out -> -VP 10R      N  no mute                 det        - open        - ms  S: thump    12208 t>100  550.0 E 2349663.66 uJ first    0.00 end   11697
+U26A out -> -VP 10R      N  no mute P               det        - open        - ms  P: dev    15548 muted  550.00 cut pk        - (prog        -) | left: pk        - LF        - E      nan uJ
+U26A out -> -VP 10R      D  AQV252G3S + det         det    45.45 open    45.62 ms  S: thump    12187 t>100   46.4 E 194024.01 uJ first    0.00 end     6.0
+U26A out -> -VP 10R      D  AQV252G3S + det P       det    45.64 open    45.81 ms  P: dev    15523 muted   46.06 cut pk    11610 (prog   3399.8) | left: pk      0.3 LF      0.0 E     0.00 uJ
+
+=== a2v. Faults RAIL_OK cannot see (beh vmin 0, 32R, playing before; detector tau 0.33 s, +/-1.5 V): without (N), with D (PhotoMOS opened by the detector), with c (detector latches 2c off) ===
+det = detector trip after the fault (ms); open = PhotoMOS (10 % conductance) or 2c open (ms). S (silence): thump = peak of the jack's low-frequency part (1 ms moving average, re its level before) after the fault (mV), t>100mV (ms), E = its energy into 32R, first = first change > 10 mV (ms), end = at the end (mV). P (0 dBu programme at CRS): dev = peak |jack - the same programme without the fault| until the mute is commanded (RAIL_OK falls or the detector trips; mV), muted = when the mute has acted (PhotoMOS below 1e-4 of its on-conductance / J112 gate above -0.5 V + 1 ms; ms), then what is left at the jack: peak, LF peak (mV), energy into 32R
+R3 open (+VP feed)       D + VP window 12 V         det   966.82 open   230.10 ms  S: thump      6.0 t>100    0.0 E      2.49 uJ first   never end     6.0
+R3 open (+VP feed)       D + VP window 12 V P       det   772.14 open    55.13 ms  P: dev   3400.8 muted   55.38 cut pk        - (prog        -) | left: pk      4.1 LF      0.0 E     0.00 uJ
+R4 open (-VP feed)       D + VP window 12 V         det   961.10 open   229.77 ms  S: thump      6.0 t>100    0.0 E      2.49 uJ first   never end     6.0
+R4 open (-VP feed)       D + VP window 12 V P       det   766.75 open    54.86 ms  P: dev   3400.8 muted   55.12 cut pk        - (prog        -) | left: pk      4.2 LF      0.0 E     0.00 uJ
+
+=== a2c. Faults RAIL_OK cannot see (beh vmin 0, 32R, playing before; detector tau 0.33 s, +/-1.5 V): without (N), with D (PhotoMOS opened by the detector), with c (detector latches 2c off) ===
+det = detector trip after the fault (ms); open = PhotoMOS (10 % conductance) or 2c open (ms). S (silence): thump = peak of the jack's low-frequency part (1 ms moving average, re its level before) after the fault (mV), t>100mV (ms), E = its energy into 32R, first = first change > 10 mV (ms), end = at the end (mV). P (0 dBu programme at CRS): dev = peak |jack - the same programme without the fault| until the mute is commanded (RAIL_OK falls or the detector trips; mV), muted = when the mute has acted (PhotoMOS below 1e-4 of its on-conductance / J112 gate above -0.5 V + 1 ms; ms), then what is left at the jack: peak, LF peak (mV), energy into 32R
+U27 out -> +VP 0.5R      c  2c + det latch          det    38.76 open    38.04 ms  S: thump    14959 t>100  183.0 E 248192.04 uJ first    0.01 end     7.0
+U27 out -> +VP 0.5R      c  + active bleed 22R      det    38.78 open    38.03 ms  S: thump    14950 t>100   88.5 E 234130.82 uJ first    0.01 end     6.5
+U26A out -> -VP 10R      c  2c + det latch          det    45.50 open    44.64 ms  S: thump    12203 t>100  536.0 E 269665.72 uJ first    0.01 end   338.3
+U26A out -> -VP 10R      c  + active bleed 22R      det    45.53 open    44.64 ms  S: thump    12201 t>100  117.5 E 213674.96 uJ first    0.01 end     6.3
+
+=== b3. D: level with the PhotoMOS closed, and programme through it while open (beh AC, PHONES at the top) ===
+part                             load  closed 1k re open-circuit   20 Hz  open 1k re closed  open 20k
+AQV252G3S typ (0.033R, 510p)     none                      0.000  -0.052              -29.9      -6.5
+AQV252G3S typ (0.033R, 510p)     300R                     -0.001  -0.053              -60.6     -34.6
+AQV252G3S typ (0.033R, 510p)      32R                     -0.009  -0.061              -79.8     -53.8
+AQV252G3S typ (0.033R, 510p)      16R                     -0.018  -0.070              -85.8     -59.8
+AQV252G3S max (0.06R)            none                      0.000  -0.052              -29.9      -6.5
+AQV252G3S max (0.06R)            300R                     -0.002  -0.054              -60.6     -34.6
+AQV252G3S max (0.06R)             32R                     -0.016  -0.069              -79.8     -53.8
+AQV252G3S max (0.06R)             16R                     -0.033  -0.085              -85.8     -59.7
+TLP3547 (0.05R, 850p)            none                      0.000  -0.052              -25.5      -3.9
+TLP3547 (0.05R, 850p)            300R                     -0.001  -0.054              -56.2     -30.1
+TLP3547 (0.05R, 850p)             32R                     -0.014  -0.066              -75.4     -49.3
+TLP3547 (0.05R, 850p)             16R                     -0.027  -0.079              -81.4     -55.3
+
+=== b1. D (AQV252G3S typ, detector on its LEDs) power-up, beh, vmin 0 V, 32R; late rail at the SS54 clamp level ===
+PHO = peak LF amplifier output while the switch is open (mV: what it holds off); muted = peak LF jack voltage while open (mV); leak = programme through Coff, rms over the last 50 ms before the release (mV); step = LF step in the 0.4 s after the release (mV); settled = DC step
+case                    prog      PHO    muted     leak     step  settled
+both rails together        -     19.3      0.0      0.0      6.0      6.0
+both rails together     0dBu     71.1      0.1      0.2    545.6      6.0
+-V 30 ms late              -   1427.8      0.0      0.0      6.0      6.0
+-V 30 ms late           0dBu   1474.3      0.1      0.2    716.6      6.0
+-V 100 ms late             -   1790.4      0.0      0.0      6.0      6.0
+-V 100 ms late          0dBu   1908.6      0.1      0.2    717.3      6.0
+-V 300 ms late             -   2315.9      0.9      0.0      6.0      6.0
+-V 300 ms late          0dBu   1997.5      0.9      0.2    717.3      6.1
++V 100 ms late             -   1690.4      0.0      0.0      6.0      6.0
++V 100 ms late          0dBu   1841.0      0.1      0.2    676.5      6.0
++V 300 ms late             -   2220.5      0.9      0.0      6.0      6.0
++V 300 ms late          0dBu   1897.4      0.9      0.2    676.4      6.1
+
+=== b1. D (AQV252G3S typ, detector on its LEDs) power-up, beh, vmin 4.5 V, 32R; late rail at the SS54 clamp level ===
+PHO = peak LF amplifier output while the switch is open (mV: what it holds off); muted = peak LF jack voltage while open (mV); leak = programme through Coff, rms over the last 50 ms before the release (mV); step = LF step in the 0.4 s after the release (mV); settled = DC step
+case                    prog      PHO    muted     leak     step  settled
+both rails together        -     19.5      0.0      0.0      6.0      6.0
+both rails together     0dBu    156.8      0.1      0.2    545.7      6.0
+-V 30 ms late              -    762.3      0.0      0.0      6.0      6.0
+-V 30 ms late           0dBu   1285.7      0.1      0.2    716.5      6.0
+-V 100 ms late             -   1790.2      0.0      0.0      6.0      6.0
+-V 100 ms late          0dBu   2012.7      0.1      0.2    717.4      6.0
+-V 300 ms late             -   2232.6      0.9      0.0      6.0      6.0
+-V 300 ms late          0dBu   2012.7      0.9      0.2    717.0      6.1
++V 100 ms late             -   1690.2      0.0      0.0      6.0      6.0
++V 100 ms late          0dBu   1946.7      0.1      0.2    676.2      6.0
++V 300 ms late             -   2137.9      0.9      0.0      6.0      6.0
++V 300 ms late          0dBu   1946.7      0.9      0.2    676.4      6.1
+
+=== b2. D: mains-off and bus faults, playing before, beh vmin 0, 32R; with and without 0 dBu programme ===
+open = PhotoMOS at 10 % of its on-conductance (the datasheet's toff point, ms after t0); after = jack peak from 1 ms after it is below 1e-4 to the end (mV: what Coff and the 10K pass); S / P columns as a2
+mains-off, +V falls 30 ms first    AQV252G3S typ   open  13.77 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, +V falls 30 ms first    AQV252G3S typ   open  13.77 ms after      4.1  P: dev      2.9 muted   14.02 cut pk   3380.4 (prog   3398.7) | left: pk      4.1 LF      0.0 E     0.00 uJ
+mains-off, +V falls 30 ms first    AQV252G3S max   open  14.14 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, +V falls 30 ms first    AQV252G3S max   open  14.14 ms after      4.1  P: dev      2.9 muted   14.99 cut pk   3397.7 (prog   3395.9) | left: pk      4.1 LF      0.2 E     0.00 uJ
+mains-off, +V falls 30 ms first    TLP3547 max     open  14.68 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, +V falls 30 ms first    TLP3547 max     open  14.68 ms after      6.6  P: dev      2.9 muted   16.40 cut pk   3398.8 (prog   3396.9) | left: pk      6.6 LF      2.1 E     0.00 uJ
+mains-off, -V falls 30 ms first    AQV252G3S typ   open  10.97 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, -V falls 30 ms first    AQV252G3S typ   open  10.97 ms after      3.6  P: dev      4.8 muted   11.22 cut pk   3163.6 (prog   3398.8) | left: pk      3.6 LF      0.0 E     0.00 uJ
+mains-off, -V falls 30 ms first    AQV252G3S max   open  11.34 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, -V falls 30 ms first    AQV252G3S max   open  11.34 ms after      3.6  P: dev      4.8 muted   12.19 cut pk   3363.8 (prog   3395.9) | left: pk      3.6 LF      0.3 E     0.00 uJ
+mains-off, -V falls 30 ms first    TLP3547 max     open  11.88 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, -V falls 30 ms first    TLP3547 max     open  11.88 ms after      6.2  P: dev      4.8 muted   13.60 cut pk   3392.5 (prog   3397.0) | left: pk      6.2 LF      3.8 E     0.00 uJ
+mains-off, both, load rates        AQV252G3S typ   open  11.28 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, both, load rates        AQV252G3S typ   open  11.28 ms after      2.5  P: dev      0.0 muted   11.53 cut pk   3381.5 (prog   3398.8) | left: pk      2.5 LF      0.0 E     0.00 uJ
+mains-off, both, load rates        AQV252G3S max   open  11.66 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, both, load rates        AQV252G3S max   open  11.65 ms after      2.8  P: dev      0.0 muted   12.51 cut pk   3390.0 (prog   3395.9) | left: pk      2.8 LF      0.2 E     0.00 uJ
+mains-off, both, load rates        TLP3547 max     open  12.19 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, both, load rates        TLP3547 max     open  12.19 ms after      4.2  P: dev      0.0 muted   13.92 cut pk   3392.3 (prog   3397.0) | left: pk      4.2 LF      2.3 E     0.00 uJ
+-V crowbar (1 ms to -0.9 V)        AQV252G3S typ   open   0.33 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.62 uJ first   never end     6.0
+-V crowbar (1 ms to -0.9 V)        AQV252G3S typ   open   0.33 ms after      4.2  P: dev      4.4 muted    0.59 cut pk   3396.1 (prog   3399.3) | left: pk      4.2 LF      0.0 E     0.00 uJ
+-V crowbar (1 ms to -0.9 V)        AQV252G3S max   open   0.71 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.61 uJ first   never end     6.0
+-V crowbar (1 ms to -0.9 V)        AQV252G3S max   open   0.71 ms after      4.2  P: dev      4.4 muted    1.56 cut pk   3387.3 (prog   3396.5) | left: pk      4.2 LF      0.3 E     0.00 uJ
+-V crowbar (1 ms to -0.9 V)        TLP3547 max     open   1.25 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.61 uJ first   never end     6.0
+-V crowbar (1 ms to -0.9 V)        TLP3547 max     open   1.25 ms after      6.5  P: dev      4.4 muted    2.97 cut pk   3393.8 (prog   3397.5) | left: pk      6.5 LF      2.8 E     0.00 uJ
++V crowbar (1 ms to +0.9 V)        AQV252G3S typ   open   0.38 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.62 uJ first   never end     6.0
++V crowbar (1 ms to +0.9 V)        AQV252G3S typ   open   0.38 ms after      4.1  P: dev      4.9 muted    0.63 cut pk   3391.2 (prog   3399.3) | left: pk      4.1 LF      0.0 E     0.00 uJ
++V crowbar (1 ms to +0.9 V)        AQV252G3S max   open   0.75 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.61 uJ first   never end     6.0
++V crowbar (1 ms to +0.9 V)        AQV252G3S max   open   0.75 ms after      4.1  P: dev      4.9 muted    1.61 cut pk   3388.2 (prog   3396.5) | left: pk      4.1 LF      0.3 E     0.00 uJ
++V crowbar (1 ms to +0.9 V)        TLP3547 max     open   1.29 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.61 uJ first   never end     6.0
++V crowbar (1 ms to +0.9 V)        TLP3547 max     open   1.29 ms after      6.5  P: dev      4.9 muted    3.01 cut pk   3401.5 (prog   3397.5) | left: pk      6.5 LF      3.4 E     0.00 uJ
+-V lost (to +0.45 V, 68 ms)        AQV252G3S typ   open  10.69 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
+-V lost (to +0.45 V, 68 ms)        AQV252G3S typ   open  10.69 ms after      4.0  P: dev      0.5 muted   10.94 cut pk   3254.1 (prog   3398.9) | left: pk      4.0 LF      0.9 E     0.01 uJ
+-V lost (to +0.45 V, 68 ms)        AQV252G3S max   open  11.06 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
+-V lost (to +0.45 V, 68 ms)        AQV252G3S max   open  11.06 ms after      4.0  P: dev      0.5 muted   11.92 cut pk   3396.2 (prog   3396.0) | left: pk      4.0 LF      0.9 E     0.01 uJ
+-V lost (to +0.45 V, 68 ms)        TLP3547 max     open  11.60 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
+-V lost (to +0.45 V, 68 ms)        TLP3547 max     open  11.60 ms after      6.6  P: dev      0.5 muted   13.32 cut pk   3397.3 (prog   3397.0) | left: pk      6.6 LF      1.6 E     0.01 uJ
++V lost (to -0.45 V, 68 ms)        AQV252G3S typ   open  13.42 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
++V lost (to -0.45 V, 68 ms)        AQV252G3S typ   open  13.42 ms after      4.5  P: dev      0.0 muted   13.67 cut pk   3385.9 (prog   3398.7) | left: pk      4.5 LF      0.9 E     0.01 uJ
++V lost (to -0.45 V, 68 ms)        AQV252G3S max   open  13.79 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
++V lost (to -0.45 V, 68 ms)        AQV252G3S max   open  13.79 ms after      4.5  P: dev      0.0 muted   14.65 cut pk   3383.1 (prog   3395.9) | left: pk      4.5 LF      0.9 E     0.01 uJ
++V lost (to -0.45 V, 68 ms)        TLP3547 max     open  14.33 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
++V lost (to -0.45 V, 68 ms)        TLP3547 max     open  14.33 ms after      6.8  P: dev      0.0 muted   16.06 cut pk   3401.6 (prog   3396.9) | left: pk      6.8 LF      3.7 E     0.01 uJ
+
+=== b3a. D: level with the PhotoMOS closed, and programme through it while open (beh AC, PHONES at the top) ===
+part                             load  closed 1k re open-circuit   20 Hz  open 1k re closed  open 20k
+AQY212G3HS typ (0.08R, 250p est)   none                      0.000  -0.052              -36.1     -11.4
+AQY212G3HS typ (0.08R, 250p est)   300R                     -0.002  -0.055              -66.8     -40.8
+AQY212G3HS typ (0.08R, 250p est)    32R                     -0.022  -0.074              -86.0     -60.0
+AQY212G3HS typ (0.08R, 250p est)    16R                     -0.043  -0.096              -92.0     -65.9
+AQY212G3HS max (0.15R, 250p est)   none                      0.000  -0.052              -36.1     -11.4
+AQY212G3HS max (0.15R, 250p est)   300R                     -0.004  -0.057              -66.8     -40.8
+AQY212G3HS max (0.15R, 250p est)    32R                     -0.041  -0.093              -86.0     -59.9
+AQY212G3HS max (0.15R, 250p est)    16R                     -0.081  -0.133              -91.9     -65.9
+AQY212G3HS max, Coff 500p        none                      0.000  -0.052              -30.1      -6.6
+AQY212G3HS max, Coff 500p        300R                     -0.004  -0.057              -60.8     -34.7
+AQY212G3HS max, Coff 500p         32R                     -0.041  -0.093              -79.9     -53.9
+AQY212G3HS max, Coff 500p         16R                     -0.081  -0.133              -85.9     -59.9
+
+=== b2a. D: mains-off and bus faults, playing before, beh vmin 0, 32R; with and without 0 dBu programme ===
+open = PhotoMOS at 10 % of its on-conductance (the datasheet's toff point, ms after t0); after = jack peak from 1 ms after it is below 1e-4 to the end (mV: what Coff and the 10K pass); S / P columns as a2
+mains-off, +V falls 30 ms first    AQY212G3HS typ  open  13.71 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, +V falls 30 ms first    AQY212G3HS typ  open  13.71 ms after      2.0  P: dev      2.9 muted   13.88 cut pk   3204.3 (prog   3393.7) | left: pk      2.0 LF      0.0 E     0.00 uJ
+mains-off, +V falls 30 ms first    AQY212G3HS max  open  14.14 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, +V falls 30 ms first    AQY212G3HS max  open  14.14 ms after      2.0  P: dev      2.8 muted   14.99 cut pk   3388.2 (prog   3386.3) | left: pk      2.0 LF      0.1 E     0.00 uJ
+mains-off, -V falls 30 ms first    AQY212G3HS typ  open  10.91 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, -V falls 30 ms first    AQY212G3HS typ  open  10.91 ms after      1.7  P: dev      4.8 muted   11.08 cut pk   3159.0 (prog   3393.8) | left: pk      1.7 LF      0.0 E     0.00 uJ
+mains-off, -V falls 30 ms first    AQY212G3HS max  open  11.34 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.60 uJ first   never end     6.0
+mains-off, -V falls 30 ms first    AQY212G3HS max  open  11.34 ms after      1.7  P: dev      4.7 muted   12.19 cut pk   3320.3 (prog   3386.4) | left: pk      1.7 LF      0.1 E     0.00 uJ
+-V crowbar (1 ms to -0.9 V)        AQY212G3HS typ  open   0.28 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.62 uJ first   never end     6.0
+-V crowbar (1 ms to -0.9 V)        AQY212G3HS typ  open   0.28 ms after      2.1  P: dev      4.4 muted    0.45 cut pk   3372.1 (prog   3394.3) | left: pk      2.1 LF      0.0 E     0.00 uJ
+-V crowbar (1 ms to -0.9 V)        AQY212G3HS max  open   0.71 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.61 uJ first   never end     6.0
+-V crowbar (1 ms to -0.9 V)        AQY212G3HS max  open   0.71 ms after      2.1  P: dev      4.4 muted    1.56 cut pk   3377.8 (prog   3386.9) | left: pk      2.1 LF      0.1 E     0.00 uJ
++V crowbar (1 ms to +0.9 V)        AQY212G3HS typ  open   0.32 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.61 uJ first   never end     6.0
++V crowbar (1 ms to +0.9 V)        AQY212G3HS typ  open   0.32 ms after      2.0  P: dev      4.9 muted    0.49 cut pk   3391.8 (prog   3394.3) | left: pk      2.0 LF      0.0 E     0.00 uJ
++V crowbar (1 ms to +0.9 V)        AQY212G3HS max  open   0.75 ms after      0.0  S: thump      6.0 t>100    0.0 E      0.61 uJ first   never end     6.0
++V crowbar (1 ms to +0.9 V)        AQY212G3HS max  open   0.75 ms after      2.0  P: dev      4.9 muted    1.61 cut pk   3378.4 (prog   3386.9) | left: pk      2.0 LF      0.1 E     0.00 uJ
+-V lost (to +0.45 V, 68 ms)        AQY212G3HS typ  open  10.63 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
+-V lost (to +0.45 V, 68 ms)        AQY212G3HS typ  open  10.63 ms after      2.2  P: dev      0.5 muted   10.80 cut pk   2638.8 (prog   3393.9) | left: pk      2.2 LF      0.9 E     0.01 uJ
+-V lost (to +0.45 V, 68 ms)        AQY212G3HS max  open  11.06 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
+-V lost (to +0.45 V, 68 ms)        AQY212G3HS max  open  11.06 ms after      2.0  P: dev      0.5 muted   11.92 cut pk   3386.7 (prog   3386.5) | left: pk      2.0 LF      0.9 E     0.01 uJ
++V lost (to -0.45 V, 68 ms)        AQY212G3HS typ  open  13.36 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.78 uJ first   never end     6.9
++V lost (to -0.45 V, 68 ms)        AQY212G3HS typ  open  13.36 ms after      2.7  P: dev      0.0 muted   13.53 cut pk   3381.0 (prog   3393.7) | left: pk      2.7 LF      0.9 E     0.01 uJ
++V lost (to -0.45 V, 68 ms)        AQY212G3HS max  open  13.79 ms after      0.9  S: thump      6.9 t>100    0.0 E      0.77 uJ first   never end     6.9
++V lost (to -0.45 V, 68 ms)        AQY212G3HS max  open  13.79 ms after      2.7  P: dev      0.0 muted   14.65 cut pk   3373.6 (prog   3386.3) | left: pk      2.7 LF      0.9 E     0.01 uJ
+
+=== b2-ti. D (detector on the LEDs) mains-off and bus faults, ti vmin 0, 32R, silence; fault at 10 ms after a DC start, run to 30 ms after it; columns as b2 ===
+mains-off, +V falls 30 ms first    AQV252G3S typ   open  13.76 ms after      0.0 PHO end      5.7  S: thump      5.7 t>100    0.0 E      0.02 uJ first   never end     4.6
+mains-off, -V falls 30 ms first    AQV252G3S typ   open  10.96 ms after      0.0 PHO end      5.7  S: thump      5.7 t>100    0.0 E      0.02 uJ first   never end     5.4
+-V crowbar (1 ms to -0.9 V)        AQV252G3S typ   open   0.33 ms after      0.1 PHO end   3390.3  S: thump      5.8 t>100    0.0 E      0.03 uJ first   never end     5.7
++V crowbar (1 ms to +0.9 V)        AQV252G3S typ   open   0.37 ms after      0.1 PHO end   3369.5  S: thump      5.7 t>100    0.0 E      0.03 uJ first   never end     5.7
+-V lost (to +0.45 V, 68 ms)        AQV252G3S typ   open  10.68 ms after      0.0 PHO end      5.7  S: thump      5.7 t>100    0.0 E      0.02 uJ first   never end     5.5
++V lost (to -0.45 V, 68 ms)        AQV252G3S typ   open  13.42 ms after      0.0 PHO end      5.7  S: thump      5.7 t>100    0.0 E      0.02 uJ first   never end     4.7
+
+=== b1-ti. D power-up with one rail late, ti (DC start: the early rail up, the late one at -/+0.45 V; it ramps from 50 ms over 180 ms), 32R; the PhotoMOS stays open until 2.8 s after RAIL_OK ===
+pho = peak amplifier output change while muted (mV, what the switch holds off); muted = peak LF jack voltage while open (mV); step = LF step at the release (mV)
+-V late (ramps at 50 ms)     ERROR ssrupti: stopped at 0.000115216205 s, largest step 2.28e-05 s | epping Warning: Dynamic gmin stepping failed Note: Starting true gmin stepping Warning: True gmin stepping failed Note: Starting source 
++V late (ramps at 50 ms)     ERROR ssrupti: stopped at 0.000112551084 s, largest step 2.12e-05 s | epping Warning: Dynamic gmin stepping failed Note: Starting true gmin stepping Warning: True gmin stepping failed Note: Starting source 
+
+=== c1. Power-up, no switch in the path, beh, vmin 0 V, 32R: 2c closes at RAIL_OK with a ramp; the J112 input mute releases 2.8 s after RAIL_OK ===
+click = peak jack change while 2c ramps (LF, mV); t>10mV (ms); E (nJ into 32R); ILME = peak LME49600 current then (mA); muted / leak / step as b1; ramp = 2c ramp time, mm = -V ramp longer by, sk = -V switch late
+case                            click  t>10mV     E nJ   ILME    muted     leak     step  settled
+together, ramp 10 ms             20.4    96.5   988.14    1.5     19.8      6.0      0.1      0.0
+together, ramp 100 ms            20.0    96.7  1104.01    0.9     19.5      6.0      0.1      0.0
+-V 300 ms late, ramp 30 ms       20.9   104.4  1091.80    1.2     20.2      6.0      0.1      0.0
+ramp 30 ms, mm 20 %              77.1   107.3  1345.12    2.9     77.6      6.0      0.1      0.0
+ramp 10 ms, sk 1 ms             338.5   189.6  6533.30   12.0    341.0      6.0      0.1      0.0
+ramp 30 ms, 0 dBu at CRS         20.1    96.0  1006.37    1.1     19.6      6.0    950.4      0.9
+
+=== c1. Power-up, no switch in the path, beh, vmin 4.5 V, 32R: 2c closes at RAIL_OK with a ramp; the J112 input mute releases 2.8 s after RAIL_OK ===
+click = peak jack change while 2c ramps (LF, mV); t>10mV (ms); E (nJ into 32R); ILME = peak LME49600 current then (mA); muted / leak / step as b1; ramp = 2c ramp time, mm = -V ramp longer by, sk = -V switch late
+case                            click  t>10mV     E nJ   ILME    muted     leak     step  settled
+together, ramp 10 ms             20.6    95.8   979.10    2.0     20.1      6.0      0.1      0.0
+ramp 10 ms, sk 1 ms              20.0    95.7   978.26    1.6     19.5      6.0      0.1      0.0
+
+=== c2. No switch in the path: mains-off and bus faults, playing before, beh vmin 0, 32R; 2c opens at RAIL_OK, the input mute engages (gate to 0 V, 1 ms), +/-VP then decays on C3 / C4 ===
+columns as a2 (S: silence, P: 0 dBu programme); vp end = +/-VP at the end of the run (V)
+mains-off, +V falls 30 ms first  no bleed                       vp end  -0.21/  0.21  S: thump    737.4 t>100  118.5 E    604.35 uJ first  604.30 end     6.0
+mains-off, +V falls 30 ms first  no bleed P                     vp end  -0.20/  0.20  P: dev     16.5 muted   18.05 cut pk   3112.1 (prog   3104.8) | left: pk    725.3 LF    721.8 E   568.70 uJ
+mains-off, +V falls 30 ms first  C3 0.8m / C4 1.2m              vp end  -1.14/  1.14  S: thump   1632.3 t>100  209.7 E   4334.82 uJ first  484.26 end     6.1
+mains-off, +V falls 30 ms first  active bleed 22R, C +/-20 %    vp end  -0.00/  0.00  S: thump    708.3 t>100   47.5 E    233.81 uJ first   50.40 end     6.1
+-V crowbar (1 ms to -0.9 V)      no bleed                       vp end   0.00/  0.00  S: thump     58.5 t>100    0.0 E      3.64 uJ first  711.66 end     6.5
+-V crowbar (1 ms to -0.9 V)      no bleed P                     vp end  -0.00/  0.00  P: dev     12.3 muted    4.69 cut pk   3114.0 (prog   3105.0) | left: pk     92.9 LF     92.0 E     7.43 uJ
+-V crowbar (1 ms to -0.9 V)      C3 0.8m / C4 1.2m              vp end  -0.81/  0.81  S: thump   1291.0 t>100  183.8 E   2483.56 uJ first  580.84 end     6.5
+-V crowbar (1 ms to -0.9 V)      active bleed 22R, C +/-20 %    vp end   0.00/  0.00  S: thump    613.8 t>100   44.3 E    172.19 uJ first   40.30 end     6.3
++V crowbar (1 ms to +0.9 V)      no bleed                       vp end  -0.00/  0.00  S: thump     96.6 t>100    0.0 E      7.85 uJ first  711.09 end     6.0
++V crowbar (1 ms to +0.9 V)      no bleed P                     vp end  -0.00/  0.00  P: dev     12.6 muted    4.74 cut pk   3110.1 (prog   3105.0) | left: pk     82.6 LF     81.7 E     6.12 uJ
++V crowbar (1 ms to +0.9 V)      C3 0.8m / C4 1.2m              vp end  -0.86/  0.86  S: thump   1347.2 t>100  188.4 E   2743.99 uJ first  569.70 end     6.1
++V crowbar (1 ms to +0.9 V)      active bleed 22R, C +/-20 %    vp end  -0.00/ -0.00  S: thump    627.2 t>100   44.8 E    180.26 uJ first   40.04 end     6.1
+-V lost (to +0.45 V, 68 ms)      no bleed                       vp end  -0.11/  0.12  S: thump    611.4 t>100  103.0 E    378.77 uJ first  628.97 end     6.6
+-V lost (to +0.45 V, 68 ms)      no bleed P                     vp end  -0.12/  0.12  P: dev      3.6 muted   14.81 cut pk   3111.5 (prog   3104.9) | left: pk    618.1 LF    614.3 E   379.58 uJ
+-V lost (to +0.45 V, 68 ms)      C3 0.8m / C4 1.2m              vp end  -0.51/  0.51  S: thump    928.2 t>100  154.2 E   1185.55 uJ first  591.12 end     6.5
+-V lost (to +0.45 V, 68 ms)      active bleed 22R, C +/-20 %    vp end   0.00/  0.00  S: thump    526.2 t>100   41.4 E    126.96 uJ first   50.66 end     6.3
+
+=== c3. Programme while the input mute holds (both rails up, 2c closed; the 2.8 s of every power-up), beh, 32R, PHONES at the top, 1 kHz; J112 corners ===
+jack AC rms (mV, the DC offset removed) and DC (mV); depth = AC rms against the playing level at the same CRS level (0 dBu playing x 10^(L/20); +20 dBu would clip, so this is the mute's attenuation, not a level)
+J112           CRS  AC rms mV   DC mV  depth dB
+J112F         +0dBu      0.371    6.01     -75.4
+J112F        +20dBu      3.721    6.07     -75.4
+J112P5       +20dBu      2.649    6.02     -78.4
+J112P1       +20dBu      2.662    6.07     -78.3
+playing       +0dBu   2195.642    8.99       0.0
+
+=== d. K6 (G6K-2F-Y DC12) release as built: coil current decay through D22 (1N4148 across the coil alone; R137 560R is outside that loop) to the dropout current, plus the mechanical release (hand calculation) ===
+Coil 1,315 R +/-10 % at 23 C (+0.393 %/K), R137 560R from +17 V: 9.0 mA. Dropout (Omron G6K datasheet p. 4, "Ambient temperature vs. must operate or must release voltage", G6K-2G): ~19-22 % of rated at 23 C, ~14-17 % at -40 C, ~23-28 % at 70 C; guaranteed >= 10 %. Release time 3 ms max (p. 2; measured without a coil diode); operate / release time distribution (p. 5, 50 relays, 23 C): 1.3-1.8 ms. The coil inductance is not published for the G6K. Omron publishes it for its other 12 V signal relays: G6H-2 (polarised, 5 mm profile, 1,028 R) 0.43 / 0.37 H, L / R 0.42 / 0.36 ms (armature off / on); G6E 1.20 / 0.99 H on 720 R (1.67 / 1.38 ms); G5V-2 1.1 / 1.06 H on 720 R (1.53 / 1.47 ms). L / R scales with the relay's size squared, not with its coil voltage. The G6K's operate time (~1.5 ms at a 12 V step, pick-up ~65 % of rated, so t_pickup = 1.05 L / R) leaves armature travel only if L / R is under ~1 ms: estimate L ~0.5 H (G6H-like, L / R 0.38 ms), 1 H the conservative bound the operate time still allows; 2 H and 3 H (spec section 8's 8.5 ms) are pessimistic bounds
+ L (H)  L/R ms  T C  drop %  I0 mA  Irel mA  decay ms  NO opens ms (typ mech 1.5)  (max mech 3.0)
+   0.4    0.30   23      21   9.01     1.92      0.42                        2.09            3.59
+   0.4    0.30   23      18   9.01     1.64      0.46                        2.13            3.63
+   0.4    0.30   23      10   9.01     0.91      0.59                        2.26            3.76
+   0.4    0.40  -40      13  10.91     1.58      0.69                        2.36            3.86
+   0.4    0.26   70      24   7.98     1.85      0.33                        2.00            3.50
+   0.5    0.38   23      21   9.01     1.92      0.52                        2.19            3.69
+   0.5    0.38   23      18   9.01     1.64      0.57                        2.24            3.74
+   0.5    0.38   23      10   9.01     0.91      0.73                        2.40            3.90
+   0.5    0.51  -40      13  10.91     1.58      0.86                        2.53            4.03
+   0.5    0.32   70      24   7.98     1.85      0.42                        2.09            3.59
+   0.7    0.53   23      21   9.01     1.92      0.73                        2.40            3.90
+   0.7    0.53   23      18   9.01     1.64      0.80                        2.47            3.97
+   0.7    0.53   23      10   9.01     0.91      1.03                        2.70            4.20
+   0.7    0.71  -40      13  10.91     1.58      1.20                        2.87            4.37
+   0.7    0.45   70      24   7.98     1.85      0.58                        2.25            3.75
+   1.0    0.76   23      21   9.01     1.92      1.05                        2.72            4.22
+   1.0    0.76   23      18   9.01     1.64      1.14                        2.81            4.31
+   1.0    0.76   23      10   9.01     0.91      1.47                        3.14            4.64
+   1.0    1.01  -40      13  10.91     1.58      1.72                        3.39            4.89
+   1.0    0.64   70      24   7.98     1.85      0.83                        2.50            4.00
+   1.5    1.14   23      21   9.01     1.92      1.57                        3.24            4.74
+   1.5    1.14   23      18   9.01     1.64      1.71                        3.38            4.88
+   1.5    1.14   23      10   9.01     0.91      2.20                        3.87            5.37
+   1.5    1.52  -40      13  10.91     1.58      2.58                        4.25            5.75
+   1.5    0.96   70      24   7.98     1.85      1.24                        2.91            4.41
+   2.0    1.52   23      21   9.01     1.92      2.09                        3.76            5.26
+   2.0    1.52   23      18   9.01     1.64      2.28                        3.95            5.45
+   2.0    1.52   23      10   9.01     0.91      2.93                        4.60            6.10
+   2.0    2.02  -40      13  10.91     1.58      3.44                        5.11            6.61
+   2.0    1.28   70      24   7.98     1.85      1.66                        3.33            4.83
+   3.0    2.28   23      21   9.01     1.92      3.14                        4.81            6.31
+   3.0    2.28   23      18   9.01     1.64      3.42                        5.09            6.59
+   3.0    2.28   23      10   9.01     0.91      4.40                        6.07            7.57
+   3.0    3.03  -40      13  10.91     1.58      5.16                        6.83            8.33
+   3.0    1.93   70      24   7.98     1.85      2.49                        4.16            5.66
+NO opens = RAIL_OK 0.17 ms after the crowbar starts (om_phones.py k6win) + decay + mechanical release (G6K release time ~1.5 ms typ / 3 ms max, measured without a coil diode, so the mechanical part is at most that). The phones output first moves (> 10 mV) 6.5 ms (ti) / 7.8-8.2 ms (beh) after a 1 ms crowbar, 6.8-9.0 ms with the console capacitance holding the bus up (round-1 checker). The as-built leak needs the NO still closed when the output moves; the inductance at which that starts, per corner:
+  break-even L (NO open at 6.5 ms): 4.62 H at 23 C, dropout 21 %, mechanics 1.5 ms
+  break-even L (NO open at 6.5 ms): 2.27 H at 23 C, dropout 10 %, mechanics 3.0 ms
+  break-even L (NO open at 6.5 ms): 1.94 H at -40 C, dropout 13 %, mechanics 3.0 ms
+
+=== e1. B2 level (beh AC, PHONES at the top; CRS 0 dBu -> jack): gain in dB and the 32R level at 0 dBu CRS ===
+option                                    open    300R     32R     16R  32R V rms @0dBu     mW
+A as built (series K6, tap PHO, 2R2)      9.83    9.83    9.81    9.79             2.40    180
+B2 22R, gain as built                     9.83    9.22    5.29    2.32             1.42     63
+B2 22R, Rg 1K1 (gain 5.27)               14.35   13.73    9.80    6.83             2.39    179
+B2 47R, gain as built                     9.83    8.57    1.98   -2.07             0.97     30
+B2 47R, Rg 715R (gain 7.57)              17.49   16.23    9.64    5.59             2.35    173
+
+=== e2. B2 stress (beh, LME Ro 4.3R): programme while muted (K6 released: the 2.8 s of every power-up, a re-arm, a failed drive), 32R cans, 1 kHz, worst side ===
+option                                     CRS  I pk mA  P_LME W  P_Rout W  jack rms mV
+B2 22R, gain as built                     +0dBu      155     1.63      0.26         8.14
+B2 22R, gain as built                    +10dBu      456     2.67      2.55        25.45
+B2 22R, Rg 1K1 (gain 5.27)                +0dBu      260     2.24      0.74        13.69
+B2 22R, Rg 1K1 (gain 5.27)               +10dBu      456     2.73      3.55        30.05
+B2 47R, gain as built                     +0dBu       73     0.90      0.12         3.82
+B2 47R, gain as built                    +10dBu      230     1.44      1.22        12.07
+B2 47R, Rg 715R (gain 7.57)               +0dBu      176     1.39      0.71         9.22
+B2 47R, Rg 715R (gain 7.57)              +10dBu      292     1.16      2.99        18.89

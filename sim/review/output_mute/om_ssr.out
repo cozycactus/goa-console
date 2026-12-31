@@ -1,0 +1,871 @@
+om_ssr.py (option 4: a PhotoMOS in each relay's series place), ngspice 46, run 2026-11-13 (sections run one by one;
+the machine was shared with four other simulating agents). Reproduce: cd sim/review/output_mute && python3 om_ssr.py
+[section ...]; TI's DRV134.LIB from sim/review/master/models/ (git-ignored), patched at run time by tipatch.py ('tip').
+
+=== Candidate parts (datasheet figures: document, page; "fig" = read by eye from a typical curve) ===
+
+AQW212S
+  doc   Panasonic ASCTB141E 201209-T (GU SOP 2 Form A, AQW21xS), 3 pp.
+  form  2 Form A (two independent channels), SOP8 4.4 x 9.37 x 2.1 mm, 2.54 mm pitch
+  VL    60 V peak AC/DC (p.1)
+  IL    0.4 A (0.5 A one channel), peak 1.5 A 100 ms (p.1)
+  ron   0.83 typ / 2.5 max ohm, IF 5 mA, IL max, < 1 s (p.2)
+  ton   0.65 typ / 2 max ms, IF 5 mA (p.2); ~0.2 ms at 10 mA (fig. 10, p.3); 1.25 ms typ at 85 C, IF 5 mA (fig. 3)
+  toff  0.08 typ / 0.2 max ms, IF 5 mA (p.2); 0.15 ms typ at -40 C (fig. 4)
+  led   operate 0.9 typ / 3 max mA; turn-off 0.4 min / 0.8 typ mA; VF 1.14 V at 5 mA, 1.25 typ / 1.5 max V at 50 mA (p.2); operate typ 3.2 mA and turn-off typ 3 mA at 85 C (figs. 5, 6, p.3); IF 50 mA abs max; recommended IF 5 mA (p.2)
+  coff  ~85 pF at 0 V, ~30 pF at 10 V, ~17 pF at 50 V (fig. 12, p.3, 1 MHz)
+  leak  1 uA max at VL max (p.2)
+  iso   1500 V AC (p.1); I/O capacitance 0.8 typ / 1.5 max pF (p.2)
+
+AQW612S
+  doc   Panasonic ASCTB137E 201404-T (GU SOP 1 Form A & 1 Form B, AQW61xS), 3 pp.
+  form  1 Form A + 1 Form B, SOP8 4.4 x 9.37 x 2.1 mm; LED 1-2 drives N.C. 7-8, LED 3-4 drives N.O. 5-6
+  VL    60 V (p.1)
+  IL    0.45 A (0.55 A one channel), peak 1.5 A 100 ms (p.1)
+  ron   1 typ / 2.5 max ohm, both forms (IF 5 mA N.O., 0 mA N.C.) (p.2); flat -40..85 C (fig. 2)
+  ton   operate time (LED lit): N.O. closes 0.65 typ, N.C. opens 0.9 typ, both 3.0 max ms (p.2); ~0.3 / ~0.4 ms at 10 mA (fig. 10, p.3)
+  toff  reverse time (LED dark): N.O. opens 0.08 typ, N.C. closes 0.2 typ, both 1.0 max ms (p.2); N.O. ~0.13 ms typ at -40 C (fig. 4, p.3)
+  led   operate 0.9 typ / 3 max mA; reverse 0.4 min / 0.8 typ mA; VF as AQW212S (p.2); operate typ ~3.3 (N.O.) / ~2.2 (N.C.) mA and reverse typ ~3.1 / ~2.0 mA at 85 C (figs. 5, 6, p.3)
+  coff  N.O. (off, LED dark) ~90 pF at 0 V, ~20 pF above 20 V; N.C. (off, LED lit) ~420 pF at 0 V, ~60 pF at 10 V, ~35 pF at 60 V (fig. 12, p.3, read by eye: the curves are close together near 0 V)
+  leak  1 uA max (p.2)
+  iso   1500 V AC (p.1)
+
+TLP4176A
+  doc   Toshiba TLP4176A datasheet Rev.3.0.A, 2026-04-07, 8 pp.; product page (Toshiba US) gives no lifecycle flag
+  form  1-Form-B (normally closed), 2.54SOP4 3.9 x 7.0 x 2.1 mm
+  VL    60 V (p.2)
+  IL    0.5 A (p.2)
+  ron   1 typ / 2.5 max ohm at ION 0.5 A (p.3); ~0.9 at -40, ~1.35 ohm at 105 C (fig. 12.5, p.4)
+  ton   tON (LED dark -> closed) 0.3 typ / 1 max ms (p.3)
+  toff  tOFF (LED lit -> open) 0.7 typ / 3 max ms, RL 200R, 20 V, IF 5 mA (p.3)
+  led   IFC (LED current to open) 1 typ / 3 max mA; IFT (return to closed) 0.1 min mA (p.3); IFC typ 2 mA at 100 C (fig. 12.6); IF 5-25 mA recommended (p.2)
+  coff  100 pF typ at 0 V, 1 MHz (p.3)
+  leak  1 uA max at 60 V (p.3)
+  iso   1500 Vrms (p.2)
+
+AQY412S (alternative B)
+  doc   Panasonic GU SOP 1 Form B (AQY41xS), ASCTB140E; figures from the rating table as quoted by search results (copies not opened): treat as unverified; DigiKey 255-2697-ND page 2026-11-13
+  form  1 Form B, SOP4 (4-SMD gull wing)
+  VL    60 V
+  IL    0.5 A (DigiKey)
+  ron   2.5 ohm max (DigiKey)
+  ton   operate (LED lit -> open) 0.9 typ / 3 max ms
+  toff  reverse (LED dark -> closed) 0.21 typ / 1 max ms
+  led   not read
+  coff  not read (the AQW612S N.C. curve, ~420 pF at 0 V, is the same 60 V form-B class)
+  leak  -
+  iso   -
+
+AQV252G (phones placeholder)
+  doc   round 1 (facts / phones items): Panasonic ds_x615_en_aqv25_g 011212D
+  form  1 Form A, DIP6 / SMD6
+  VL    60 V
+  IL    2.5 A (A connection)
+  ron   0.08 typ / 0.12 max ohm
+  ton   1.1 typ / 5.0 max ms
+  toff  0.25 typ / 0.5 max ms
+  led   operate 0.5 / 3 mA, turn-off >= 0.2 mA
+  coff  ~210 pF at 0 V (graph)
+  leak  1 uA
+  iso   1500 V AC
+
+Distributor status, DigiKey product pages read 2026-11-13 (USD per piece):
+  AQW212S | 255-4191-5-ND | Active | 660 in stock | 5.83 (1) / 5.196 (10) / 4.628 (100) | 34 weeks
+  AQW612S | 255-2678-ND | Active | 819 in stock | 9.49 (1) / 8.454 (10) / 7.529 (100) | 34 weeks
+  TLP4176A(TP,F | 264-TLP4176A(TP,FCT-ND | Active | 0, backorder (TLP4176A(F: 2,500 due 2027-02-01) | 1.93 (1) / 1.719 (10) / 1.532 (100) | 14 weeks
+  AQY412S | 255-2697-ND | Active | 6,809 in stock | 5.50 (1) / 4.899 (10) / 4.364 (100) | 28 weeks
+  CPC2014N (2 Form A, SOIC-8, 2 ohm max) | CPC2014N-ND | Obsolete (tube); CPC2014NTR offered as substitute | 4,246 (TR) | 5.77 (1) / 5.137 (10) | -
+  CPC2907B (2 Form A, 0.15 ohm) | CPC2907B-ND | Obsolete | 93 | 20.13 (1) | -
+  CPC2317N (1a + 1b, SOIC-8) | - | Not Available | - | - | -
+  G6K-2F-Y DC12 (as built) | Z129-ND | Active (spec section 8) | - | ~5.05 (master_parts_review.md) | 26 weeks
+Not chosen: Omron G3VM-62C1 (2 Form A, 60 V, 2 ohm) Obsolete at DigiKey (Omron suggests the single G3VM-61AY1);
+Vishay VOR2142B8 is a 400 V / 140 mA part; IXYS CPC1708 is DC-only; Toshiba TLP222A-2 has no product page
+any more. Single-channel fallback for A: Panasonic AQY212GS / G2S (SOP4, 0.34 / 0.2 ohm typ, toff 0.5 ms max;
+round 1 facts, ASCTB133E 202602).
+(parts: 0 s)
+
+=== The LED drive (hand calculation from the datasheets; Q1 from the 2N3904 SPICE model of sim/mute.cir) ===
+Values: R_s = 2 x 560R 0805 in series per c1 string, 2 x 680R per c3 string, R_x 1K5, R_g 100K, C_g 1u 1206 X7R,
+Q2 BSS138 (VDS 0.3 V on: ESTIMATE, up to 0.5 V), Q1 MMBT3904 as built (VCE(sat) 0.15 V typ / 0.3 V worst).
+LED VF at ~10 mA: AQW212S (A) 1.05 / 1.18 / 1.45 V and TLP4176A (B) 0.88 / 1.15 / 1.45 V hot / typ / cold
+(AQW21xS fig. 7, p.3; TLP4176A p.3 min / typ / max at 25 C with -2 mV/C assumed for 85 C / -40 C).
+
+c1: three strings of four A LEDs, +VBUS - R_s - 4 LEDs - RLY_DRV (Q1): [main L, main R], [mono, phones L/R
+(placeholder AQV252G-class)], [C/R L, C/R R]
+ +VBUS V corner I string mA P per 560R W  3 strings mA
+    13.6   cold        6.70        0.025          20.1
+    13.6    typ        7.79        0.034          23.4
+    13.6    hot        8.26        0.038          24.8
+    16.5   cold        9.29        0.048          27.9
+    16.5    typ       10.38        0.060          31.2
+    16.5    hot       10.85        0.066          32.5
+    17.0   cold        9.73        0.053          29.2
+    17.0    typ       10.83        0.066          32.5
+    17.0    hot       11.29        0.071          33.9
+    19.7   cold       12.14        0.083          36.4
+    19.7    typ       13.24        0.098          39.7
+    19.7    hot       13.71        0.105          41.1
+
+c3: per output one string, +VBUS - R_s - B_P - B_N (TLP4176A) - X - A_P - A_N (AQW212S) - Y; X - R_x 1K5 -
+RLY_DRV; Y (all five outputs) - Q2 drain, Q2 source - RLY_DRV; Q2 gate: R_g 100K from X of string 1, C_g 1u
+gate to source. Phones: +VBUS - R_s - 2 LEDs - RLY_DRV (placeholder). While Q2 is off (the bbm delay) only B is lit.
+ +VBUS V corner I_B delay mA I string mA  I_A mA I_Rx mA V(X) delay V P per 680R W  total mA
+    13.6   cold         3.64        5.29    3.16    2.13         5.45        0.040      34.1
+    13.6    typ         3.90        6.24    4.47    1.77         5.85        0.045      39.4
+    13.6    hot         4.09        6.83    5.23    1.60         6.13        0.047      42.5
+    16.5   cold         4.65        7.43    5.29    2.13         6.98        0.065      46.9
+    16.5    typ         4.91        8.37    6.60    1.77         7.37        0.072      52.2
+    16.5    hot         5.10        8.96    7.36    1.60         7.65        0.075      55.3
+    17.0   cold         4.83        7.79    5.66    2.13         7.24        0.070      49.1
+    17.0    typ         5.09        8.74    6.97    1.77         7.63        0.077      54.4
+    17.0    hot         5.28        9.33    7.73    1.60         7.91        0.080      57.5
+    19.7   cold         5.77        9.78    7.65    2.13         8.65        0.100      61.0
+    19.7    typ         6.03       10.73    8.95    1.77         9.05        0.109      66.3
+    19.7    hot         6.22       11.32    9.72    1.60         9.33        0.112      69.4
+
+Q2 gate delay (break before make) = R_g C_g ln(V / (V - Vth)), V = V(X) - V(RLY_DRV) while Q2 is off; BSS138
+VGS(th) 0.8 / 1.3 / 1.5 V min / typ / max at 1 mA (onsemi BSS138 Rev. 7, 2024, via a search summary; on, Q2
+carries ~35-50 mA at VGS 2.4-3.2 V: BSS138L RDS(on) 3.78 typ / 10 max ohm at 2.75 V gives VDS <= 0.5 V):
+  +VBUS 13.6 V, cold: V(X)  5.45 V, delay  15.9 /  27.2 /  32.2 ms (B open within 3 ms max, TLP4176A p.3)
+  +VBUS 17.0 V, typ : V(X)  7.63 V, delay  11.1 /  18.7 /  21.9 ms (B open within 3 ms max, TLP4176A p.3)
+  +VBUS 19.7 V, hot : V(X)  9.33 V, delay   9.0 /  15.0 /  17.5 ms (B open within 3 ms max, TLP4176A p.3)
+  With Q2 on, its VGS settles at ~2 VF_A + VDS = 2.4-3.2 V (> 1.5 V); with Q1 off C_g discharges through R_g + R_x
+  (101.5K, tau 0.10 s): gone before the next un-mute (>= 2.8 s after RAIL_OK recovers).
+
+Q1 switching (SPICE, 2N3904 model, LED strings as diodes fitted to VF 1.14 V at 5 mA / 1.25 V at 50 mA, 30 pF):
+RAIL_OK falls at t0; times after t0 for RAIL_OK to pass 0 V and for the last string to fall below 0.4 / 0.1 mA
+  c1: string currents before 10.83, 10.83, 10.83 mA (Q1 base 1.54 mA, forced beta 21); after the comparator starts to sink: RAIL_OK < 0 V at 0.13 us, all strings < 0.4 mA at 0.26 us, < 0.1 mA at 0.26 us
+  c3: string currents before 8.68, 8.68, 8.68, 8.68, 8.68, 10.63 mA (Q1 base 1.53 mA, forced beta 35); after the comparator starts to sink: RAIL_OK < 0 V at 0.13 us, all strings < 0.4 mA at 1.95 us, < 0.1 mA at 1.98 us
+  (then the PhotoMOS: A open within toff 0.08 typ / 0.2 max ms, B closed within 0.3 typ / 1 max ms)
+
+Q1 collector current with its base at the RV9b corner (-V lost: base 0.18-0.5 V through R59 / R240, master spec
+section 8), 2N3904 SPICE model (mute_rbe.cir), VCE 10 V; against the LED turn-off current 0.4 mA min (AQW212S, 25 C;
+typ 0.8 mA, rising to ~3 mA at 85 C, fig. 6) and the TLP4176A return current 0.1 mA min (25 C, p.3):
+  T C    Vbe 0.18     Vbe 0.3     Vbe 0.4    Vbe 0.45     Vbe 0.5
+   25     0.000uA     0.001uA     0.032uA     0.226uA     1.580uA
+   40     0.000uA     0.003uA     0.141uA     0.896uA     5.709uA
+   55     0.000uA     0.016uA     0.538uA     3.152uA    18.457uA
+   70     0.001uA     0.063uA     1.845uA     9.998uA    54.160uA
+   85     0.005uA     0.225uA     5.732uA    28.939uA   145.893uA
+  The leakage splits over the strings (3 in c1, 6 in c3).
+(drive: 1 s)
+
+=== Mute depth: programme at the muted driver's Sense node, the series element open (AC, linear Coff at its
+0 V value = the largest) ===
+dB re the un-muted differential output; load per leg 10K + 100 pF, 600R per leg to ground, or 600R differential
+(+ 100 pF per leg). As built: the open NO contact ~1 pF (no figure published for the G6K-2F-Y: ESTIMATE) and the
+NC 0.1 ohm. Option 1 (shunt NC on the Sense node) is in om_shunt.out (c): -50.7 dB at 1 kHz with 0.1 ohm contacts.
+case                               load             20      100     1000    10000    20000   Hz
+c1 AQW212S (85 pF)                 10K+100p      -79.4    -65.4    -45.4    -25.5    -19.7
+c1 AQW212S (85 pF)                 600R/leg     -103.9    -89.9    -69.9    -49.9    -43.9
+c1 AQW212S (85 pF)                 600R diff    -109.9    -95.9    -75.9    -55.9    -49.9
+c1 with 30 pF (A biased ~10 V, est) 10K+100p      -88.5    -74.5    -54.5    -34.5    -28.6
+c1 with 30 pF (A biased ~10 V, est) 600R/leg     -112.9    -98.9    -78.9    -58.9    -52.9
+c1 with 30 pF (A biased ~10 V, est) 600R diff    -118.9   -105.0    -85.0    -65.0    -58.9
+c1 phones-class (210 pF)           10K+100p      -71.6    -57.6    -37.6    -17.8    -12.2
+c1 phones-class (210 pF)           600R/leg      -96.0    -82.0    -62.0    -42.0    -36.0
+c1 phones-class (210 pF)           600R diff    -102.0    -88.0    -68.0    -48.0    -42.0
+c3 AQW212S + TLP4176A, B 2.5 ohm   10K+100p     -151.5   -137.5   -117.5    -97.5    -91.5
+c3 AQW212S + TLP4176A, B 2.5 ohm   600R/leg     -151.5   -137.5   -117.5    -97.5    -91.5
+c3 AQW212S + TLP4176A, B 2.5 ohm   600R diff    -151.5   -137.6   -117.6    -97.6    -91.5
+c3 AQW212S + TLP4176A, B 1 ohm     10K+100p     -159.4   -145.4   -125.4   -105.4    -99.4
+c3 AQW212S + TLP4176A, B 1 ohm     600R/leg     -159.4   -145.5   -125.5   -105.5    -99.4
+c3 AQW212S + TLP4176A, B 1 ohm     600R diff    -159.5   -145.5   -125.5   -105.5    -99.5
+c3w AQW612S, B 2.5 ohm             10K+100p     -150.1   -136.1   -116.1    -96.1    -90.1
+c3w AQW612S, B 2.5 ohm             600R/leg     -150.1   -136.1   -116.1    -96.1    -90.1
+c3w AQW612S, B 2.5 ohm             600R diff    -150.1   -136.1   -116.1    -96.1    -90.1
+c2: A + G6K NC 0.1 ohm             10K+100p     -179.4   -165.4   -145.4   -125.4   -119.4
+c2: A + G6K NC 0.1 ohm             600R/leg     -179.4   -165.4   -145.4   -125.4   -119.4
+c2: A + G6K NC 0.1 ohm             600R diff    -179.4   -165.5   -145.5   -125.5   -119.4
+as built: NO ~1 pF + NC 0.1 ohm    10K+100p     -218.0   -204.0   -184.0   -164.0   -158.0
+as built: NO ~1 pF + NC 0.1 ohm    600R/leg     -218.0   -204.0   -184.0   -164.0   -158.0
+as built: NO ~1 pF + NC 0.1 ohm    600R diff    -218.0   -204.0   -184.0   -164.0   -158.0
+
+transient check (full deck, beh, muted with mute=1, programme at VIN; dB re the un-muted diff output):
+  c1 AQW212S max       1000 Hz 0 dBu:   -45.5 dB
+  c1 AQW212S max      10000 Hz 0 dBu:   -25.6 dB
+  c3 max               1000 Hz 0 dBu:  -117.6 dB
+  c3 max              10000 Hz 0 dBu:   -97.6 dB
+(depth: 11 s)
+
+=== Distortion from the series element's Ron modulation at +20 dBu at VIN (each leg 10.95 V peak, +26 dBu
+differential), driver side = an ideal source (the DRV135 holds its Sense node; the switch is outside the loop) ===
+Model (ESTIMATE): two square-law N-MOSFETs in anti-series, gates on a floating source (the photovoltaic stack),
+Vgs - Vth = vov (not published: 2 / 4 / 8 V), Ron as stated; their bulk diodes = the body diodes. Harmonics 2-9 of
+the load's differential voltage, dB re the fundamental; "floor" = the same deck with a linear resistor (numerical
+noise). Loads: 600R per leg to ground, 600R differential, 10K + 100 pF per leg. c3: the B element off across the
+line (its C(V): the AQW612S N.C. curve, fig. 12, or that curve scaled to the TLP4176A's 100 pF at 0 V, an
+ESTIMATE) driven through A's Ron (a linear resistor here).
+case                                     load         f Hz  vov V   H2 dB   H3 dB  THD dB floor dB drop mV pk  loss dB
+A only, Ron 0.83                         600R/leg     1000      2  -239.7  -172.1  -172.1   -201.6      15.13   -0.012
+A only, Ron 0.83                         600R/leg     1000      4  -234.4  -184.7  -184.6   -201.6      15.13   -0.012
+A only, Ron 0.83                         600R/leg     1000      8  -232.8  -194.5  -194.1   -201.6      15.13   -0.012
+A only, Ron 2.5                          600R/leg     1000      2  -233.9  -143.5  -143.5   -200.0      45.46   -0.036
+A only, Ron 2.5                          600R/leg     1000      4  -230.6  -155.5  -155.5   -200.0      45.46   -0.036
+A only, Ron 2.5                          600R/leg     1000      8  -229.3  -167.7  -167.7   -200.0      45.45   -0.036
+A only, Ron 0.83                         600R diff    1000      2  -230.0  -154.1  -154.1   -200.6      30.22   -0.024
+A only, Ron 0.83                         600R diff    1000      4  -234.8  -166.3  -166.2   -200.6      30.22   -0.024
+A only, Ron 0.83                         600R diff    1000      8  -231.1  -177.4  -177.4   -200.6      30.22   -0.024
+A only, Ron 2.5                          600R diff    1000      2  -232.8  -125.5  -125.5   -206.0      90.56   -0.072
+A only, Ron 2.5                          600R diff    1000      4  -235.8  -137.6  -137.6   -206.0      90.54   -0.072
+A only, Ron 2.5                          600R diff    1000      8  -231.7  -149.6  -149.6   -206.0      90.53   -0.072
+A only, Ron 0.83                         10K+100p     1000      2  -232.5  -206.2  -200.6   -200.6       0.91   -0.001
+A only, Ron 0.83                         10K+100p     1000      4  -232.2  -206.7  -200.9   -200.6       0.91   -0.001
+A only, Ron 0.83                         10K+100p     1000      8  -233.7  -206.5  -200.6   -200.6       0.91   -0.001
+A only, Ron 2.5                          10K+100p     1000      2  -233.3  -205.6  -199.3   -200.2       2.74   -0.002
+A only, Ron 2.5                          10K+100p     1000      4  -234.1  -207.4  -199.1   -200.2       2.74   -0.002
+A only, Ron 2.5                          10K+100p     1000      8  -233.3  -206.2  -200.2   -200.2       2.74   -0.002
+A only, Ron 0.83                         600R/leg       20      2  -235.5  -172.1  -172.1   -195.0      15.13   -0.012
+A only, Ron 0.83                         600R/leg       20      4  -233.0  -184.2  -184.1   -195.0      15.13   -0.012
+A only, Ron 0.83                         600R/leg       20      8  -244.4  -196.0  -193.9   -195.0      15.13   -0.012
+A only, Ron 2.5                          600R/leg       20      2  -231.2  -143.5  -143.5   -203.6      45.46   -0.036
+A only, Ron 2.5                          600R/leg       20      4  -235.9  -155.5  -155.5   -203.6      45.46   -0.036
+A only, Ron 2.5                          600R/leg       20      8  -239.8  -167.6  -167.6   -203.6      45.45   -0.036
+A only, Ron 0.83                         600R diff      20      2  -233.6  -154.1  -154.1   -204.1      30.22   -0.024
+A only, Ron 0.83                         600R diff      20      4  -233.3  -166.1  -166.1   -204.1      30.22   -0.024
+A only, Ron 0.83                         600R diff      20      8  -239.7  -178.0  -178.0   -204.1      30.22   -0.024
+A only, Ron 2.5                          600R diff      20      2  -235.7  -125.5  -125.5   -195.0      90.56   -0.072
+A only, Ron 2.5                          600R diff      20      4  -234.1  -137.6  -137.6   -195.0      90.54   -0.072
+A only, Ron 2.5                          600R diff      20      8  -240.2  -149.6  -149.6   -195.0      90.53   -0.072
+A only, Ron 0.83                         10K+100p       20      2  -236.4  -226.7  -201.9   -202.1       0.91   -0.001
+A only, Ron 0.83                         10K+100p       20      4  -240.7  -228.2  -202.1   -202.1       0.91   -0.001
+A only, Ron 0.83                         10K+100p       20      8  -241.2  -227.6  -202.0   -202.1       0.91   -0.001
+A only, Ron 2.5                          10K+100p       20      2  -235.4  -213.7  -205.9   -204.4       2.74   -0.002
+A only, Ron 2.5                          10K+100p       20      4  -242.5  -209.6  -205.0   -204.4       2.74   -0.002
+A only, Ron 2.5                          10K+100p       20      8  -233.5  -208.7  -204.4   -204.4       2.74   -0.002
+c3: A 0.83R + B off TLP4176A est         600R diff    1000      -  -163.8  -146.6  -143.6   -200.6              -0.024
+c3: A 0.83R + B off TLP4176A est         10K+100p     1000      -  -166.8  -146.6  -143.7   -200.6              -0.001
+c3: A 2.5R + B off TLP4176A est          600R diff    1000      -  -166.4  -137.1  -134.1   -206.0              -0.072
+c3: A 2.5R + B off TLP4176A est          10K+100p     1000      -  -171.0  -137.0  -134.1   -200.2              -0.002
+c3: A 0.83R + B off TLP4176A est         600R diff   20000      -  -162.2  -120.6  -117.7   -202.9              -0.024
+c3: A 0.83R + B off TLP4176A est         10K+100p    20000      -  -164.8  -120.6  -117.6   -195.9              -0.001
+c3: A 2.5R + B off TLP4176A est          600R diff   20000      -  -166.8  -111.0  -108.1   -203.1              -0.072
+c3: A 2.5R + B off TLP4176A est          10K+100p    20000      -  -162.3  -110.9  -108.0   -200.3              -0.002
+c3: A 0.83R + B off AQW612S/AQY412S      600R diff    1000      -  -164.7  -134.2  -131.2   -200.6              -0.024
+c3: A 0.83R + B off AQW612S/AQY412S      10K+100p     1000      -  -174.1  -134.1  -131.2   -200.6              -0.001
+c3: A 2.5R + B off AQW612S/AQY412S       600R diff    1000      -  -172.9  -124.6  -121.7   -206.0              -0.072
+c3: A 2.5R + B off AQW612S/AQY412S       10K+100p     1000      -  -182.0  -124.6  -121.6   -200.2              -0.002
+c3: A 0.83R + B off AQW612S/AQY412S      600R diff   20000      -  -153.6  -108.1  -105.2   -202.9              -0.024
+c3: A 0.83R + B off AQW612S/AQY412S      10K+100p    20000      -  -150.1  -108.1  -105.1   -195.9              -0.001
+c3: A 2.5R + B off AQW612S/AQY412S       600R diff   20000      -  -197.6   -98.5   -95.6   -203.1              -0.072
+c3: A 2.5R + B off AQW612S/AQY412S       10K+100p    20000      -  -154.7   -98.5   -95.5   -200.3              -0.002
+Hand estimates: two matched square-law devices in anti-series drop V = 2 r I + (r I)^3 / vov^2 (r = Ron / 2 per
+device): the even order cancels; H3 = r^3 I^2 / (4 vov^2 R_leg) relative = -137.5 dB for Ron 2.5R, 36.2 mA peak
+(600R differential: 300R per leg), vov 4 V. A 10 % vov mismatch of the two devices leaves an H2 of about
+0.05 r^2 I / (4 vov R_leg) = -122 dB. Self-heating at 20 Hz: I^2 Ron = 1.6 mW per element; even a 0.1 C ripple at
+40 Hz with Ron's ~+0.4 %/C (fig. 2) modulates the 0.8 % Ron / R_leg loss by 4e-4: ~-110 dB (ESTIMATE). The body
+diode needs ~0.5 V across one device; the largest on-state drop is the DRV135's short-circuit current x Ron =
+0.11 A x 1.25R = 0.14 V per device (-50 C, SBOS094B fig. 16): it never conducts in the on state; off, the two
+diodes are in anti-series and block to the 60 V rating.
+(dist: 101 s)
+
+=== One-rail crowbar at t0 = 0.300 s (the rail at the bus falls linearly to 0 V in 1 ms or 0.1 ms; +/-VA follows
+through 1R + 470u): does the series element open before the driver's output moves? Columns as "down"; the run
+ends 60 ms after t0. "0 C est": the maximum times scaled by the typical curves' 0 C / 25 C ratio (an ESTIMATE).
+
+[beh vmin 0]
+event (at t0)                                map                    RAIL_OK  A open  B shut Sense>10mV Sense>0.1V Sense diff jack diff   jack CM  jack leg jack>10mV  jack end
+                                                                         ms      ms      ms      ms      ms     pk mV    chg mV    chg mV    chg mV      ms        mV
+-V crowbar, 1 ms fall, +V stays              no relay                  0.16       -       -    1.47    1.49      1803      1803      3203      4054    1.47   927.807
+-V crowbar, 1 ms fall, +V stays              as built: G6K series      0.16    8.66       -    1.47    1.49      1803      1803      3203      4054    1.47     0.000
+-V crowbar, 1 ms fall, +V stays              option 1: G6K shunt       0.16       -       -    1.47    1.49      1803      1803      3203      4054    1.47     0.005
+-V crowbar, 1 ms fall, +V stays              c1 AQW212S typ            0.16    0.24       -    1.47    1.49      1843     4.440     6.717     8.937       -     0.010
+-V crowbar, 1 ms fall, +V stays              c1 AQW212S max            0.16    0.36       -    1.47    1.49      1844     4.440     6.719     8.939       -     0.010
+-V crowbar, 1 ms fall, +V stays              c1 max, 0 C est           0.16    0.41       -    1.47    1.49      1843     4.440     6.719     8.938       -     0.010
+-V crowbar, 1 ms fall, +V stays              c3 AQW212S+TLP4176A typ    0.16    0.24    0.46    1.47    1.49      1843     0.043     0.053     0.075       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3 max                    0.16    0.36    1.14    1.47    1.49      1843     0.044     0.095     0.116       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3 max, 0 C est           0.16    0.40    1.63    1.47    1.49      1843     0.044     0.122     0.143       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w AQW612S typ           0.16    0.24    0.36    1.47    1.49      1843     0.043     0.046     0.067       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w max                   0.16    1.14    1.14    1.47    1.49      1844     0.044     0.044     0.044       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w max, 0 C est          0.16    1.38    1.63    1.47    1.49      1843     0.044     0.056     0.057       -     0.000
++V crowbar, 1 ms fall, -V stays              no relay                  0.20       -       -    1.47    1.49      1801      1801      3204      4054    1.47   928.641
++V crowbar, 1 ms fall, -V stays              as built: G6K series      0.20    8.70       -    1.47    1.49      1801      1801      3204      4054    1.47     0.000
++V crowbar, 1 ms fall, -V stays              option 1: G6K shunt       0.20       -       -    1.47    1.49      1801      1801      3204      4054    1.47     0.005
++V crowbar, 1 ms fall, -V stays              c1 AQW212S typ            0.20    0.28       -    1.47    1.49      1841     4.358     6.724     8.903       -     0.010
++V crowbar, 1 ms fall, -V stays              c1 AQW212S max            0.20    0.40       -    1.47    1.49      1841     4.359     6.725     8.904       -     0.010
++V crowbar, 1 ms fall, -V stays              c1 max, 0 C est           0.20    0.45       -    1.47    1.49      1841     4.358     6.725     8.904       -     0.010
++V crowbar, 1 ms fall, -V stays              c3 AQW212S+TLP4176A typ    0.20    0.28    0.50    1.47    1.49      1841     0.043     0.059     0.080       -     0.000
++V crowbar, 1 ms fall, -V stays              c3 max                    0.20    0.40    1.18    1.47    1.49      1841     0.043     0.099     0.120       -     0.000
++V crowbar, 1 ms fall, -V stays              c3 max, 0 C est           0.20    0.44    1.66    1.47    1.49      1841     0.042     0.127     0.148       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w AQW612S typ           0.20    0.28    0.40    1.47    1.49      1841     0.043     0.051     0.072       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w max                   0.20    1.18    1.18    1.47    1.49      1841     0.043     0.045     0.046       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w max, 0 C est          0.20    1.42    1.67    1.47    1.49      1841     0.044     0.059     0.059       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            no relay                  0.02       -       -    0.94    0.95      1803      1803      3203      4054    0.94   919.424
+-V crowbar, 0.1 ms fall, +V stays            as built: G6K series      0.02    8.52       -    0.94    0.95      1803      1803      3203      4054    0.94     0.000
+-V crowbar, 0.1 ms fall, +V stays            option 1: G6K shunt       0.02       -       -    0.94    0.95      1803      1803      3203      4054    0.94     0.005
+-V crowbar, 0.1 ms fall, +V stays            c1 AQW212S typ            0.02    0.09       -    0.94    0.95      1843     4.441     6.721     8.941       -     0.010
+-V crowbar, 0.1 ms fall, +V stays            c1 AQW212S max            0.02    0.21       -    0.94    0.95      1844     4.440     6.719     8.939       -     0.010
+-V crowbar, 0.1 ms fall, +V stays            c1 max, 0 C est           0.02    0.26       -    0.94    0.95      1844     4.439     6.718     8.938       -     0.010
+-V crowbar, 0.1 ms fall, +V stays            c3 AQW212S+TLP4176A typ    0.02    0.09    0.31    0.94    0.95      1843     0.043     0.212     0.233       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3 max                    0.02    0.21    1.00    0.94    0.95      1844     0.044     0.181     0.202       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3 max, 0 C est           0.02    0.26    1.48    0.94    0.95      1844     0.048     0.169     0.190       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w AQW612S typ           0.02    0.09    0.21    0.94    0.95      1844     0.043     0.209     0.230       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w max                   0.02    0.99    0.99    0.95    0.97      1837     1.878     4.180     5.055       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w max, 0 C est          0.02    1.24    1.48    0.95    1.07      1647    13.016    45.749    50.514    0.95     0.000
++V crowbar, 0.1 ms fall, -V stays            no relay                  0.02       -       -    0.94    0.95      1801      1801      3204      4054    0.94   920.323
++V crowbar, 0.1 ms fall, -V stays            as built: G6K series      0.02    8.52       -    0.94    0.95      1801      1801      3204      4054    0.94     0.000
++V crowbar, 0.1 ms fall, -V stays            option 1: G6K shunt       0.02       -       -    0.94    0.95      1801      1801      3204      4054    0.94     0.005
++V crowbar, 0.1 ms fall, -V stays            c1 AQW212S typ            0.02    0.10       -    0.94    0.95      1841     4.358     6.725     8.904       -     0.010
++V crowbar, 0.1 ms fall, -V stays            c1 AQW212S max            0.02    0.22       -    0.94    0.95      1841     4.359     6.724     8.903       -     0.010
++V crowbar, 0.1 ms fall, -V stays            c1 max, 0 C est           0.02    0.27       -    0.94    0.95      1841     4.358     6.722     8.901       -     0.010
++V crowbar, 0.1 ms fall, -V stays            c3 AQW212S+TLP4176A typ    0.02    0.10    0.32    0.94    0.95      1841     0.043     0.211     0.232       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3 max                    0.02    0.22    1.00    0.94    0.95      1841     0.043     0.180     0.201       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3 max, 0 C est           0.02    0.26    1.49    0.94    0.95      1841     0.042     0.168     0.189       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w AQW612S typ           0.02    0.10    0.22    0.94    0.95      1841     0.042     0.208     0.229       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w max                   0.02    1.00    1.00    0.94    0.98      1834     1.978     4.756     5.686       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w max, 0 C est          0.02    1.24    1.49    0.95    1.07      1639    13.026    46.694    51.395    0.95     0.000
+
+[beh vmin 3]
+event (at t0)                                map                    RAIL_OK  A open  B shut Sense>10mV Sense>0.1V Sense diff jack diff   jack CM  jack leg jack>10mV  jack end
+                                                                         ms      ms      ms      ms      ms     pk mV    chg mV    chg mV    chg mV      ms        mV
+-V crowbar, 1 ms fall, +V stays              no relay                  0.16       -       -    1.47    1.49      1803      1803      3203      4054    1.47   927.807
+-V crowbar, 1 ms fall, +V stays              as built: G6K series      0.16    8.66       -    1.47    1.49      1803      1803      3203      4054    1.47     0.000
+-V crowbar, 1 ms fall, +V stays              option 1: G6K shunt       0.16       -       -    1.47    1.49      1803      1803      3203      4054    1.47     0.005
+-V crowbar, 1 ms fall, +V stays              c1 AQW212S typ            0.16    0.24       -    1.47    1.49      1843     4.440     6.717     8.937       -     0.010
+-V crowbar, 1 ms fall, +V stays              c1 AQW212S max            0.16    0.36       -    1.47    1.49      1844     4.440     6.719     8.939       -     0.010
+-V crowbar, 1 ms fall, +V stays              c1 max, 0 C est           0.16    0.41       -    1.47    1.49      1843     4.440     6.719     8.938       -     0.010
+-V crowbar, 1 ms fall, +V stays              c3 AQW212S+TLP4176A typ    0.16    0.24    0.46    1.47    1.49      1843     0.043     0.053     0.075       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3 max                    0.16    0.36    1.14    1.47    1.49      1843     0.044     0.095     0.116       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3 max, 0 C est           0.16    0.40    1.63    1.47    1.49      1843     0.044     0.122     0.143       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w AQW612S typ           0.16    0.24    0.36    1.47    1.49      1843     0.043     0.046     0.067       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w max                   0.16    1.14    1.14    1.47    1.49      1844     0.044     0.044     0.044       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w max, 0 C est          0.16    1.38    1.63    1.47    1.49      1843     0.044     0.056     0.057       -     0.000
++V crowbar, 1 ms fall, -V stays              no relay                  0.20       -       -    1.47    1.49      1801      1801      3204      4054    1.47   928.641
++V crowbar, 1 ms fall, -V stays              as built: G6K series      0.20    8.70       -    1.47    1.49      1801      1801      3204      4054    1.47     0.000
++V crowbar, 1 ms fall, -V stays              option 1: G6K shunt       0.20       -       -    1.47    1.49      1801      1801      3204      4054    1.47     0.005
++V crowbar, 1 ms fall, -V stays              c1 AQW212S typ            0.20    0.28       -    1.47    1.49      1841     4.358     6.724     8.903       -     0.010
++V crowbar, 1 ms fall, -V stays              c1 AQW212S max            0.20    0.40       -    1.47    1.49      1841     4.359     6.725     8.904       -     0.010
++V crowbar, 1 ms fall, -V stays              c1 max, 0 C est           0.20    0.45       -    1.47    1.49      1841     4.358     6.725     8.904       -     0.010
++V crowbar, 1 ms fall, -V stays              c3 AQW212S+TLP4176A typ    0.20    0.28    0.50    1.47    1.49      1841     0.043     0.059     0.080       -     0.000
++V crowbar, 1 ms fall, -V stays              c3 max                    0.20    0.40    1.18    1.47    1.49      1841     0.043     0.099     0.120       -     0.000
++V crowbar, 1 ms fall, -V stays              c3 max, 0 C est           0.20    0.44    1.66    1.47    1.49      1841     0.042     0.127     0.148       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w AQW612S typ           0.20    0.28    0.40    1.47    1.49      1841     0.043     0.051     0.072       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w max                   0.20    1.18    1.18    1.47    1.49      1841     0.043     0.045     0.046       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w max, 0 C est          0.20    1.42    1.67    1.47    1.49      1841     0.044     0.059     0.059       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            no relay                  0.02       -       -    0.94    0.95      1803      1803      3203      4054    0.94   919.424
+-V crowbar, 0.1 ms fall, +V stays            as built: G6K series      0.02    8.52       -    0.94    0.95      1803      1803      3203      4054    0.94     0.000
+-V crowbar, 0.1 ms fall, +V stays            option 1: G6K shunt       0.02       -       -    0.94    0.95      1803      1803      3203      4054    0.94     0.005
+-V crowbar, 0.1 ms fall, +V stays            c1 AQW212S typ            0.02    0.09       -    0.94    0.95      1843     4.441     6.721     8.941       -     0.010
+-V crowbar, 0.1 ms fall, +V stays            c1 AQW212S max            0.02    0.21       -    0.94    0.95      1844     4.440     6.719     8.939       -     0.010
+-V crowbar, 0.1 ms fall, +V stays            c1 max, 0 C est           0.02    0.26       -    0.94    0.95      1844     4.439     6.718     8.938       -     0.010
+-V crowbar, 0.1 ms fall, +V stays            c3 AQW212S+TLP4176A typ    0.02    0.09    0.31    0.94    0.95      1843     0.043     0.212     0.233       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3 max                    0.02    0.21    1.00    0.94    0.95      1844     0.044     0.181     0.202       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3 max, 0 C est           0.02    0.26    1.48    0.94    0.95      1844     0.048     0.169     0.190       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w AQW612S typ           0.02    0.09    0.21    0.94    0.95      1844     0.043     0.209     0.230       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w max                   0.02    0.99    0.99    0.95    0.97      1837     1.878     4.180     5.055       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w max, 0 C est          0.02    1.24    1.48    0.95    1.07      1647    13.016    45.749    50.514    0.95     0.000
++V crowbar, 0.1 ms fall, -V stays            no relay                  0.02       -       -    0.94    0.95      1801      1801      3204      4054    0.94   920.323
++V crowbar, 0.1 ms fall, -V stays            as built: G6K series      0.02    8.52       -    0.94    0.95      1801      1801      3204      4054    0.94     0.000
++V crowbar, 0.1 ms fall, -V stays            option 1: G6K shunt       0.02       -       -    0.94    0.95      1801      1801      3204      4054    0.94     0.005
++V crowbar, 0.1 ms fall, -V stays            c1 AQW212S typ            0.02    0.10       -    0.94    0.95      1841     4.358     6.725     8.904       -     0.010
++V crowbar, 0.1 ms fall, -V stays            c1 AQW212S max            0.02    0.22       -    0.94    0.95      1841     4.359     6.724     8.903       -     0.010
++V crowbar, 0.1 ms fall, -V stays            c1 max, 0 C est           0.02    0.27       -    0.94    0.95      1841     4.358     6.722     8.901       -     0.010
++V crowbar, 0.1 ms fall, -V stays            c3 AQW212S+TLP4176A typ    0.02    0.10    0.32    0.94    0.95      1841     0.043     0.211     0.232       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3 max                    0.02    0.22    1.00    0.94    0.95      1841     0.043     0.180     0.201       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3 max, 0 C est           0.02    0.26    1.49    0.94    0.95      1841     0.042     0.168     0.189       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w AQW612S typ           0.02    0.10    0.22    0.94    0.95      1841     0.042     0.208     0.229       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w max                   0.02    1.00    1.00    0.94    0.98      1834     1.978     4.756     5.686       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w max, 0 C est          0.02    1.24    1.49    0.95    1.07      1639    13.026    46.694    51.395    0.95     0.000
+
+[tip]
+event (at t0)                                map                    RAIL_OK  A open  B shut Sense>10mV Sense>0.1V Sense diff jack diff   jack CM  jack leg jack>10mV  jack end
+                                                                         ms      ms      ms      ms      ms     pk mV    chg mV    chg mV    chg mV      ms        mV
+-V crowbar, 1 ms fall, +V stays              no relay                  0.16       -       -    1.49    1.52      1620      1622      2885      3650    1.49   815.874
+-V crowbar, 1 ms fall, +V stays              as built: G6K series      0.16    8.66       -    1.49    1.52      1620      1622      2885      3650    1.49     0.000
+-V crowbar, 1 ms fall, +V stays              option 1: G6K shunt       0.16       -       -    1.49    1.52      1620      1622      2885      3650    1.49     0.004
+-V crowbar, 1 ms fall, +V stays              c1 AQW212S typ            0.16    0.24       -    1.49    1.52      1654     5.378     7.491    10.165    1.55     0.009
+-V crowbar, 1 ms fall, +V stays              c1 AQW212S max            0.16    0.35       -    1.49    1.52      1654     5.378     7.491    10.164    1.55     0.009
+-V crowbar, 1 ms fall, +V stays              c1 max, 0 C est           0.16    0.40       -    1.49    1.52      1654     5.378     7.490    10.163    1.54     0.009
+-V crowbar, 1 ms fall, +V stays              c3 AQW212S+TLP4176A typ    0.16    0.24    0.45    1.49    1.52      1654     1.893     2.273     3.219       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3 max                    0.16    0.35    1.14    1.49    1.52      1654     1.893     2.314     3.259       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3 max, 0 C est           0.16    0.40    1.63    1.49    1.52      1654     1.893     2.342     3.288       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w AQW612S typ           0.16    0.24    0.36    1.49    1.52      1654     1.892     2.221     3.167       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w max                   0.16    1.14    1.14    1.49    1.52      1655     1.892     2.222     3.168       -     0.000
+-V crowbar, 1 ms fall, +V stays              c3w max, 0 C est          0.16    1.38    1.63    1.49    1.52      1655     1.892     2.222     3.168       -     0.000
++V crowbar, 1 ms fall, -V stays              no relay                  0.20       -       -    1.49    1.52      1649      1647      2841      3619    1.49   800.443
++V crowbar, 1 ms fall, -V stays              as built: G6K series      0.20    8.70       -    1.49    1.52      1649      1647      2841      3619    1.49     0.000
++V crowbar, 1 ms fall, -V stays              option 1: G6K shunt       0.20       -       -    1.49    1.52      1649      1647      2841      3619    1.49     0.004
++V crowbar, 1 ms fall, -V stays              c1 AQW212S typ            0.20    0.28       -    1.49    1.52      1683     1.924     3.019     3.835       -     0.008
++V crowbar, 1 ms fall, -V stays              c1 AQW212S max            0.20    0.39       -    1.49    1.52      1683     1.923     3.020     3.835       -     0.008
++V crowbar, 1 ms fall, -V stays              c1 max, 0 C est           0.20    0.44       -    1.49    1.52      1683     1.924     3.020     3.836       -     0.008
++V crowbar, 1 ms fall, -V stays              c3 AQW212S+TLP4176A typ    0.20    0.28    0.49    1.49    1.52      1683     1.893     2.221     3.166       -     0.000
++V crowbar, 1 ms fall, -V stays              c3 max                    0.20    0.39    1.18    1.49    1.52      1683     1.893     2.220     3.166       -     0.000
++V crowbar, 1 ms fall, -V stays              c3 max, 0 C est           0.20    0.44    1.67    1.49    1.52      1683     1.893     2.220     3.166       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w AQW612S typ           0.20    0.28    0.40    1.49    1.52      1683     1.891     2.221     3.166       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w max                   0.20    1.18    1.18    1.49    1.52      1682     1.892     2.221     3.166       -     0.000
++V crowbar, 1 ms fall, -V stays              c3w max, 0 C est          0.20    1.42    1.67    1.49    1.52      1682     1.891     2.220     3.166       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            no relay                  0.02       -       -    0.96    0.99      1620      1622      2885      3650    0.96   808.451
+-V crowbar, 0.1 ms fall, +V stays            as built: G6K series      0.02    8.52       -    0.96    0.99      1620      1622      2885      3650    0.96     0.000
+-V crowbar, 0.1 ms fall, +V stays            option 1: G6K shunt       0.02       -       -    0.96    0.99      1620      1622      2885      3650    0.96     0.004
+-V crowbar, 0.1 ms fall, +V stays            c1 AQW212S typ            0.02    0.09       -    0.96    0.98      1654     5.378     7.491    10.164    1.01     0.009
+-V crowbar, 0.1 ms fall, +V stays            c1 AQW212S max            0.02    0.21       -    0.96    0.98      1654     5.378     7.490    10.163    1.01     0.009
+-V crowbar, 0.1 ms fall, +V stays            c1 max, 0 C est           0.02    0.26       -    0.96    0.99      1654     5.377     7.490    10.164    1.01     0.009
+-V crowbar, 0.1 ms fall, +V stays            c3 AQW212S+TLP4176A typ    0.02    0.09    0.31    0.96    0.99      1654     1.893     2.421     3.366       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3 max                    0.02    0.21    0.99    0.96    0.98      1654     1.893     2.391     3.336       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3 max, 0 C est           0.02    0.26    1.48    0.96    0.98      1654     1.894     2.379     3.325       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w AQW612S typ           0.02    0.09    0.21    0.96    0.99      1654     1.892     2.381     3.315       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w max                   0.02    0.99    0.99    0.97    0.99      1654     2.025     2.856     3.856       -     0.000
+-V crowbar, 0.1 ms fall, +V stays            c3w max, 0 C est          0.02    1.23    1.48    0.99    1.12      1532    13.973    33.753    40.338    1.00     0.000
++V crowbar, 0.1 ms fall, -V stays            no relay                  0.02       -       -    0.96    0.99      1649      1647      2841      3619    0.96   793.289
+[tip, continued: +V crowbar, 0.1 ms fall, -V stays; "as built" stopped after 10 min in the TI macro (a stall, not a result): as built = "no relay"
+until its NO opens 8.5 ms after RAIL_OK, as every other row of this table shows]
++V crowbar, 0.1 ms fall, -V stays            option 1: G6K shunt       0.02       -       -    0.96    0.99      1649      1647      2841      3619    0.96     0.004
++V crowbar, 0.1 ms fall, -V stays            c1 AQW212S typ            0.02    0.10       -    0.96    0.99      1683     1.924     3.018     3.833       -     0.008
++V crowbar, 0.1 ms fall, -V stays            c1 AQW212S max            0.02    0.21       -    0.96    0.99      1683     1.923     3.018     3.834       -     0.008
++V crowbar, 0.1 ms fall, -V stays            c1 max, 0 C est           0.02    0.26       -    0.96    0.99      1683     1.923     3.020     3.836       -     0.008
++V crowbar, 0.1 ms fall, -V stays            c3 AQW212S+TLP4176A typ    0.02    0.10    0.31    0.96    0.99      1683     1.893     2.221     3.166       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3 max                    0.02    0.21    1.00    0.96    0.99      1683     1.893     2.220     3.166       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3 max, 0 C est           0.02    0.26    1.49    0.96    0.99      1683     1.894     2.220     3.166       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w AQW612S typ           0.02    0.10    0.22    0.96    0.99      1683     1.891     2.221     3.166       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w max                   0.02    1.00    1.00    0.98    1.00      1681     1.891     2.220     3.166       -     0.000
++V crowbar, 0.1 ms fall, -V stays            c3w max, 0 C est          0.02    1.24    1.49    0.99    1.13      1550    12.359    29.355    35.478    1.01     0.000
+
+=== Power-down and supply faults at t0 = 0.300 s, playing before (relays energised / LEDs lit), no programme ===
+Times after t0: RAIL_OK falls (= the LEDs go dark: no coil, Q1 off in microseconds), the series element fully open
+(as built: the NO 8.5 ms after RAIL_OK, spec section 8), the B shunt fully closed (c3), the driver's Sense node first
+moving (diff or CM, > 10 mV / > 0.1 V); peaks over t0 .. t0 + 150 ms: the Sense node (diff), the jack's change from
+its value before t0 (10K + 100 pF per leg); "jack end" = the standing |leg| over the last 10 ms. c1 / c3 at the
+datasheet maximum Ron and times (AQW212S, AQW212S + TLP4176A; 25 C); c3 with the 10 ms break-before-make
+(irrelevant at a mute). beh vmin 3 differs from vmin 0 only below 3 V of supply, after every switch has opened:
+not run here (see "crowbar", "up").
+
+[beh vmin 0]
+event (at t0)                                map                    RAIL_OK  A open  B shut Sense>10mV Sense>0.1V Sense diff jack diff   jack CM  jack leg jack>10mV  jack end
+                                                                         ms      ms      ms      ms      ms     pk mV    chg mV    chg mV    chg mV      ms        mV
+mains-off, +V first by 7 ms, load rates      as built: G6K series     11.81   20.31       -   50.74   50.95      1289     0.042     0.001     0.022       -     0.000
+mains-off, +V first by 7 ms, load rates      option 1: G6K shunt      11.81       -       -       -       -     0.042     0.055     0.347     0.367       -     0.000
+mains-off, +V first by 7 ms, load rates      c1 AQW212S max           11.81   12.00       -   50.73   50.95      1290     0.583     0.397     0.506       -     0.000
+mains-off, +V first by 7 ms, load rates      c3 AQW212S+TLP4176A max   11.81   12.00   12.79   50.74   50.95      1289     0.043     0.001     0.022       -     0.000
+mains-off, +V first by 30 ms, load rates     as built: G6K series     11.81   20.31       -   50.74   50.95      1718     0.042     0.002     0.023       -     0.000
+mains-off, +V first by 30 ms, load rates     option 1: G6K shunt      11.81       -       -       -       -     0.042     0.055     0.347     0.368       -     0.000
+mains-off, +V first by 30 ms, load rates     c1 AQW212S max           11.81   12.00       -   50.73   50.95      1718     0.276     0.397     0.506       -     0.000
+mains-off, +V first by 30 ms, load rates     c3 AQW212S+TLP4176A max   11.81   12.00   12.79   50.74   50.95      1718     0.043     0.002     0.023       -     0.000
+mains-off, -V first by 7 ms, load rates      as built: G6K series     11.11   19.61       -   57.73   57.94   188.233     0.042     0.001     0.021       -     0.000
+mains-off, -V first by 7 ms, load rates      option 1: G6K shunt      11.11       -       -       -       -     0.042     0.050     0.257     0.276       -     0.000
+mains-off, -V first by 7 ms, load rates      c1 AQW212S max           11.11   11.31       -   57.73   57.94   188.178     0.593     0.415     0.531       -     0.000
+mains-off, -V first by 7 ms, load rates      c3 AQW212S+TLP4176A max   11.11   11.31   12.09   57.73   57.94   188.445     0.043     0.001     0.022       -     0.000
+mains-off, -V first by 30 ms, load rates     as built: G6K series     11.11   19.61       -   60.05   60.30      1680     0.042     0.002     0.023       -     0.000
+mains-off, -V first by 30 ms, load rates     option 1: G6K shunt      11.11       -       -       -       -     0.042     0.050     0.294     0.316       -     0.000
+mains-off, -V first by 30 ms, load rates     c1 AQW212S max           11.11   11.31       -   60.05   60.30      1681     0.488     0.331     0.460       -     0.000
+mains-off, -V first by 30 ms, load rates     c3 AQW212S+TLP4176A max   11.11   11.31   12.09   60.05   60.31      1681     0.043     0.002     0.023       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms as built: G6K series     11.11   19.61       -   50.73   50.94   750.565     0.042     0.000     0.022       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms option 1: G6K shunt      11.11       -       -       -       -     0.042     0.056     0.345     0.365       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms c1 AQW212S max           11.11   11.31       -   50.73   50.94   750.606     0.585     0.415     0.532       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms c3 AQW212S+TLP4176A max   11.11   11.31   12.09   50.73   50.94   750.503     0.043     0.000     0.022       -     0.000
+-V lost in 68 ms, +V stays                   as built: G6K series     10.80   19.30       -   58.38   58.63      1700     0.042     0.002     0.023       -     0.000
+-V lost in 68 ms, +V stays                   option 1: G6K shunt      10.80       -       -       -       -     0.042     0.050     0.302     0.324       -     0.005
+-V lost in 68 ms, +V stays                   c1 AQW212S max           10.80   11.00       -   58.38   58.62      1700     0.282     0.339     0.465       -     0.007
+-V lost in 68 ms, +V stays                   c3 AQW212S+TLP4176A max   10.80   11.00   11.79   58.38   58.62      1700     0.043     0.002     0.023       -     0.000
++V lost in 68 ms, -V stays                   as built: G6K series     13.60   22.10       -   58.38   58.62      1698     0.042     0.002     0.023       -     0.000
++V lost in 68 ms, -V stays                   option 1: G6K shunt      13.60       -       -       -       -     0.042     0.053     0.302     0.323       -     0.005
++V lost in 68 ms, -V stays                   c1 AQW212S max           13.60   13.80       -   58.38   58.62      1698     0.196     0.360     0.458       -     0.007
++V lost in 68 ms, -V stays                   c3 AQW212S+TLP4176A max   13.60   13.80   14.59   58.37   58.62      1698     0.043     0.002     0.023       -     0.000
+20 ms dip to +/-12 V                         as built: G6K series      0.00    8.50       -       -       -     0.063     0.042     0.000     0.021       -     0.000
+20 ms dip to +/-12 V                         option 1: G6K shunt       0.00       -       -       -       -     0.042     0.042     0.000     0.021       -     0.000
+20 ms dip to +/-12 V                         c1 AQW212S max            0.00    0.20       -       -       -     0.063     0.042     0.000     0.021       -     0.000
+20 ms dip to +/-12 V                         c3 AQW212S+TLP4176A max    0.00    0.20    0.99       -       -     0.063     0.043     0.000     0.021       -     0.000
+
+[tip]
+event (at t0)                                map                    RAIL_OK  A open  B shut Sense>10mV Sense>0.1V Sense diff jack diff   jack CM  jack leg jack>10mV  jack end
+                                                                         ms      ms      ms      ms      ms     pk mV    chg mV    chg mV    chg mV      ms        mV
+mains-off, +V first by 7 ms, load rates      as built: G6K series     11.81   20.31       -   50.97   51.55      1340     1.891     2.221     3.167       -     0.000
+mains-off, +V first by 7 ms, load rates      option 1: G6K shunt      11.81       -       -       -       -     1.891     2.133     2.377     3.312       -     0.000
+mains-off, +V first by 7 ms, load rates      c1 AQW212S max           11.81   12.00       -   50.97   51.56      1340     2.225     2.400     3.396       -     0.000
+mains-off, +V first by 7 ms, load rates      c3 AQW212S+TLP4176A max   11.81   12.00   12.79   50.97   51.55      1340     1.893     2.220     3.166       -     0.000
+mains-off, +V first by 30 ms, load rates     as built: G6K series     11.81   20.31       -   50.97   51.56      1590     1.891     2.221     3.166       -     0.000
+mains-off, +V first by 30 ms, load rates     option 1: G6K shunt      11.81       -       -       -       -     1.891     2.133     2.378     3.312       -     0.000
+mains-off, +V first by 30 ms, load rates     c1 AQW212S max           11.81   12.00       -   50.97   51.55      1590     2.014     2.383     3.390       -     0.000
+mains-off, +V first by 30 ms, load rates     c3 AQW212S+TLP4176A max   11.81   12.00   12.79   50.97   51.56      1590     1.893     2.220     3.166       -     0.000
+mains-off, -V first by 7 ms, load rates      as built: G6K series     11.11   19.61       -   64.39   64.54   649.766     1.891     2.221     3.167       -     0.000
+mains-off, -V first by 7 ms, load rates      option 1: G6K shunt      11.11       -       -       -       -     1.891     2.286     2.368     3.274       -     0.000
+mains-off, -V first by 7 ms, load rates      c1 AQW212S max           11.11   11.31       -   64.39   64.54   649.718     2.419     2.416     3.394       -     0.000
+mains-off, -V first by 7 ms, load rates      c3 AQW212S+TLP4176A max   11.11   11.31   12.09   64.39   64.54   649.718     1.893     2.221     3.167       -     0.000
+mains-off, -V first by 30 ms, load rates     as built: G6K series     11.11   19.61       -   60.35   60.94      1539     1.891     2.222     3.168       -     0.000
+mains-off, -V first by 30 ms, load rates     option 1: G6K shunt      11.11       -       -       -       -     1.891     2.361     2.524     3.479       -     0.000
+mains-off, -V first by 30 ms, load rates     c1 AQW212S max           11.11   11.31       -   60.35   60.94      1539     2.144     2.522     3.567       -     0.000
+mains-off, -V first by 30 ms, load rates     c3 AQW212S+TLP4176A max   11.11   11.31   12.09   60.35   60.94      1539     1.893     2.222     3.167       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms as built: G6K series     11.11   19.61       -   50.97   51.55   613.884     1.891     2.221     3.166       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms option 1: G6K shunt      11.11       -       -       -       -     1.891     2.133     2.377     3.302       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms c1 AQW212S max           11.11   11.31       -   50.98   51.56   613.933     2.181     2.430     3.435       -     0.000
+mains-off, together, +V 0.288 / -V 0.243 V/ms c3 AQW212S+TLP4176A max   11.11   11.31   12.09   50.97   51.55   613.915     1.893     2.220     3.166       -     0.000
+-V lost in 68 ms, +V stays                   as built: G6K series     10.80   19.30       -   58.68   59.25      1543     1.891     2.222     3.168       -     0.000
+-V lost in 68 ms, +V stays                   option 1: G6K shunt      10.80       -       -       -       -     1.891     1.921     2.532     3.488       -     0.004
+-V lost in 68 ms, +V stays                   c1 AQW212S max           10.80   10.99       -   58.68   59.25      1543     2.099     2.533     3.582       -     0.006
+-V lost in 68 ms, +V stays                   c3 AQW212S+TLP4176A max   10.80   10.99   11.78   58.68   59.25      1543     1.893     2.222     3.167       -     0.000
++V lost in 68 ms, -V stays                   as built: G6K series     13.60   22.10       -   58.64   59.32      1574     1.891     2.221     3.166       -     0.000
++V lost in 68 ms, -V stays                   option 1: G6K shunt      13.60       -       -       -       -     1.891     1.950     2.221     3.166       -     0.004
++V lost in 68 ms, -V stays                   c1 AQW212S max           13.60   13.79       -   58.65   59.32      1575     1.939     2.228     3.183       -     0.006
++V lost in 68 ms, -V stays                   c3 AQW212S+TLP4176A max   13.60   13.79   14.58   58.64   59.32      1575     1.890     2.217     3.161       -     0.000
+20 ms dip to +/-12 V                         as built: G6K series      0.00    8.50       -       -       -     2.691     1.891     2.221     3.166       -     0.000
+20 ms dip to +/-12 V                         option 1: G6K shunt       0.00       -       -       -       -     1.891     1.891     2.221     3.166       -     0.000
+20 ms dip to +/-12 V                         c1 AQW212S max            0.00    0.20       -       -       -     2.722     1.893     2.220     3.166       -     0.000
+20 ms dip to +/-12 V                         c3 AQW212S+TLP4176A max    0.00    0.20    0.99       -       -     2.722     1.893     2.221     3.166       -     0.000
+(down: 271 s)
+
+Runs that needed a retry with another solver option: om_ssr_down_tip_38123_59.cir (down_tip, tip): gmin=1e-10 {}
+
+=== Power-up with a late rail, no programme (rails ramp in 180 ms; the late rail starts later) ===
+Peak at the jack while muted (t = 0 .. un-mute - 2 ms) and the step at un-mute (the jack against its mean over the
+2 ms before, peak over 0.3 s). Un-mute: RAIL_OK + 2.8 s; c1 / c3: the A closes 0.5-1 tAon later (c3 + tbbm);
+as built: the NO 8.5 ms later. c1 / c3 at the maximum Ron / times; "Sense" = the driver side (behind the switch).
+model      case                   map                    Sense diff  Sense CM jack diff   jack CM  jack leg I pin mA | un-mute s step diff   step CM
+beh vmin 0 both rails together    as built: G6K series       5.031     2.641     0.000     0.000     0.000     0.00 |     2.951     0.032     0.000
+beh vmin 0 both rails together    option 1: G6K shunt        0.014     0.000     0.013     0.000     0.007     0.07 |     2.951     0.026     0.000
+beh vmin 0 both rails together    c1 AQW212S max             5.031     2.626     0.170     0.078     0.089     0.00 |     2.951     0.031     0.000
+beh vmin 0 both rails together    c3 AQW212S+TLP4176A max     5.031     2.633     0.000     0.000     0.000     0.00 |     2.951     0.032     0.000
+beh vmin 0 -V 10 ms late          as built: G6K series     216.241      1253     0.000     0.000     0.000     0.15 |     2.961     0.026     0.000
+beh vmin 0 -V 10 ms late          option 1: G6K shunt        0.022     0.114     0.022     0.113     0.114     0.95 |     2.961     0.013     0.000
+beh vmin 0 -V 10 ms late          c1 AQW212S max           216.581      1253     0.178     1.687     1.691     0.15 |     2.961     0.025     0.000
+beh vmin 0 -V 10 ms late          c3 AQW212S+TLP4176A max   215.350      1253     0.000     0.000     0.000     0.15 |     2.961     0.025     0.000
+beh vmin 0 -V 100 ms late         as built: G6K series     956.875      3887     0.000     0.000     0.000     0.46 |     3.051     0.586     0.002
+beh vmin 0 -V 100 ms late         option 1: G6K shunt        0.095     0.114     0.094     0.113     0.114     0.96 |     3.051     0.226     0.001
+beh vmin 0 -V 100 ms late         c1 AQW212S max           956.834      3887     0.108     4.914     4.925     0.46 |     3.051     0.590     0.003
+beh vmin 0 -V 100 ms late         c3 AQW212S+TLP4176A max   956.962      3887     0.000     0.001     0.001     0.46 |     3.051     0.582     0.002
+beh vmin 0 -V 300 ms late         as built: G6K series     956.875      4501     0.000     0.000     0.000     0.54 |     3.251     2.297     0.009
+beh vmin 0 -V 300 ms late         option 1: G6K shunt        0.170     0.114     0.169     0.113     0.114     0.96 |     3.251     0.822     0.003
+beh vmin 0 -V 300 ms late         c1 AQW212S max           956.834      4501     0.105     5.413     5.419     0.54 |     3.251     2.314     0.009
+beh vmin 0 -V 300 ms late         c3 AQW212S+TLP4176A max   956.962      4501     0.000     0.001     0.001     0.54 |     3.251     2.284     0.009
+beh vmin 0 +V 100 ms late         as built: G6K series     959.436      3882     0.000     0.000     0.000     0.46 |     3.044     0.653     0.002
+beh vmin 0 +V 100 ms late         option 1: G6K shunt        0.088     0.114     0.088     0.113     0.114     0.96 |     3.044     0.275     0.001
+beh vmin 0 +V 100 ms late         c1 AQW212S max           959.432      3882     0.110     5.184     5.198     0.46 |     3.044     0.657     0.002
+beh vmin 0 +V 100 ms late         c3 AQW212S+TLP4176A max   959.384      3882     0.000     0.001     0.001     0.46 |     3.044     0.651     0.002
+beh vmin 0 +V 300 ms late         as built: G6K series     959.436      4506     0.000     0.000     0.000     0.54 |     3.244     2.380     0.009
+beh vmin 0 +V 300 ms late         option 1: G6K shunt        0.168     0.114     0.166     0.113     0.114     0.96 |     3.244     0.876     0.003
+beh vmin 0 +V 300 ms late         c1 AQW212S max           959.432      4506     0.105     5.445     5.452     0.54 |     3.244     2.396     0.009
+beh vmin 0 +V 300 ms late         c3 AQW212S+TLP4176A max   959.384      4506     0.000     0.001     0.001     0.54 |     3.244     2.368     0.009
+beh vmin 3 both rails together    c1 AQW212S max             5.051     1.526     0.172     0.089     0.102     0.00 |     2.951     0.031     0.000
+beh vmin 3 both rails together    c3 AQW212S+TLP4176A max     5.051     1.529     0.000     0.000     0.000     0.00 |     2.951     0.032     0.000
+beh vmin 3 -V 10 ms late          c1 AQW212S max           251.430   958.435     0.207     1.261     1.264     0.11 |     2.961     0.012     0.000
+beh vmin 3 -V 10 ms late          c3 AQW212S+TLP4176A max   252.056   958.326     0.000     0.000     0.000     0.11 |     2.961     0.012     0.000
+beh vmin 3 -V 100 ms late         c1 AQW212S max              1037      3834     0.192     4.725     4.734     0.46 |     3.051     0.693     0.003
+beh vmin 3 -V 100 ms late         c3 AQW212S+TLP4176A max      1037      3834     0.000     0.001     0.001     0.46 |     3.051     0.684     0.003
+beh vmin 3 -V 300 ms late         c1 AQW212S max              1037      4496     0.192     6.002     6.004     0.54 |     3.251     2.403     0.010
+beh vmin 3 -V 300 ms late         c3 AQW212S+TLP4176A max      1037      4496     0.000     0.002     0.002     0.54 |     3.251     2.374     0.010
+beh vmin 3 +V 100 ms late         c1 AQW212S max              1040      3830     0.192     4.917     4.929     0.46 |     3.044     0.760     0.003
+beh vmin 3 +V 100 ms late         c3 AQW212S+TLP4176A max      1040      3830     0.000     0.001     0.001     0.46 |     3.044     0.752     0.003
+beh vmin 3 +V 300 ms late         c1 AQW212S max              1040      4502     0.192     5.980     5.983     0.54 |     3.244     2.486     0.010
+beh vmin 3 +V 300 ms late         c3 AQW212S+TLP4176A max      1040      4502     0.000     0.002     0.002     0.54 |     3.244     2.457     0.010
+tip        both rails together    as built: G6K series       4.068    45.170     0.000     0.000     0.000     0.01 |     2.951     3.251     3.886
+tip        both rails together    option 1: G6K shunt        0.654     4.514     0.654     4.514     4.770     0.05 |     2.951     1.528     2.219
+tip        both rails together    c1 AQW212S max             4.067    45.124     0.288     2.119     2.224     0.01 |     2.951     3.237     3.530
+WARNING run failed: om_ssr_up_tip_38965_39.cir (up_tip, tip, c3): up_tip: stopped at 2.95993018 s
+tip        both rails together    c3 AQW212S+TLP4176A max run failed
+tip        -V 10 ms late          as built: G6K series     631.738   243.994     0.000     0.000     0.000     0.07 |     2.961     3.369     3.887
+tip        -V 10 ms late          option 1: G6K shunt        0.654     4.514     0.654     4.514     4.770     1.74 |     2.961     1.562     2.219
+tip        -V 10 ms late          c1 AQW212S max           631.734   243.990     0.288     2.119     2.223     0.07 |     2.961     3.361     3.537
+WARNING run failed: om_ssr_up_tip_38965_43.cir (up_tip, tip, c3): up_tip: stopped at 2.96993018 s
+tip        -V 10 ms late          c3 AQW212S+TLP4176A max run failed
+tip        -V 100 ms late         as built: G6K series        1032      3562     0.000     0.000     0.000     0.42 |     3.051     2.991     3.885
+tip        -V 100 ms late         option 1: G6K shunt        0.654     4.514     0.654     4.514     4.770     1.00 |     3.051     1.438     2.219
+tip        -V 100 ms late         c1 AQW212S max              1032      3562     0.288     2.119     2.223     0.42 |     3.051     2.981     3.530
+tip        -V 100 ms late         c3 AQW212S+TLP4176A max      1032      3562     0.000     0.002     0.002     0.42 |     3.051     2.983     3.466
+tip        -V 300 ms late         as built: G6K series        1032      4230     0.000     0.000     0.000     0.50 |     3.251     1.724     3.881
+tip        -V 300 ms late         option 1: G6K shunt        0.654     4.514     0.654     4.514     4.770     1.00 |     3.251     1.006     2.218
+tip        -V 300 ms late         c1 AQW212S max              1032      4230     0.288     2.414     2.417     0.50 |     3.251     1.704     3.532
+WARNING run failed: om_ssr_up_tip_38965_51.cir (up_tip, tip, c3): up_tip: stopped at 3.25993017 s
+tip        -V 300 ms late         c3 AQW212S+TLP4176A max run failed
+tip        +V 100 ms late         as built: G6K series        1032      3550     0.000     0.000     0.000     0.42 |     3.044     3.591     3.887
+tip        +V 100 ms late         option 1: G6K shunt        0.654     4.514     0.654     4.514     4.770     1.00 |     3.044     1.643     2.220
+tip        +V 100 ms late         c1 AQW212S max              1032      3550     0.288     2.119     2.223     0.42 |     3.044     3.585     3.488
+tip        +V 100 ms late         c3 AQW212S+TLP4176A max      1032      3550     0.000     0.002     0.002     0.42 |     3.044     3.586     3.435
+tip        +V 300 ms late         as built: G6K series        1032      4215     0.000     0.000     0.000     0.50 |     3.244     5.020     3.892
+tip        +V 300 ms late         option 1: G6K shunt        0.654     4.514     0.654     4.514     4.771     1.00 |     3.244     2.121     2.218
+tip        +V 300 ms late         c1 AQW212S max              1032      4215     0.288     2.402     2.405     0.50 |     3.244     5.023     3.540
+tip        +V 300 ms late         c3 AQW212S+TLP4176A max      1032      4215     0.000     0.002     0.002     0.50 |     3.244     5.007     3.478
+(up: 446 s)
+
+Runs that needed a retry with another solver option: om_ssr_up_tip_38965_38.cir (up_tip, tip): gmin=1e-10 {}; om_ssr_up_tip_38965_47.cir (up_tip, tip): gmin=1e-10 {}; om_ssr_up_tip_38965_57.cir (up_tip, tip): gmin=1e-10 {}; om_ssr_up_tip_38965_59.cir (up_tip, tip):  {'tcon': 0.0001}
+
+Runs that failed every retry (rows printed as "run failed"): om_ssr_up_tip_38965_39.cir (up_tip, tip, c3): up_tip: stopped at 2.95993018 s; om_ssr_up_tip_38965_43.cir (up_tip, tip, c3): up_tip: stopped at 2.96993018 s; om_ssr_up_tip_38965_51.cir (up_tip, tip, c3): up_tip: stopped at 3.25993017 s
+
+[up, tip, c3 rows that stalled with a 50 us maximum step at the un-mute instant: re-run with 40 us]
+tip        both rails together    c3 AQW212S+TLP4176A max     4.073    45.143     0.000     0.003     0.003     0.01 |     2.951     3.247     3.464
+WARNING run failed: om_ssr_up_tip_47246_1.cir (up_tip, tip, c3): up_tip: stopped at 2.96992987 s
+tip        -V 10 ms late          c3 AQW212S+TLP4176A max run failed
+tip        -V 300 ms late         c3 AQW212S+TLP4176A max      1032      4230     0.000     0.003     0.003     0.50 |     3.251     1.727     3.468
+failed: om_ssr_up_tip_47246_1.cir (up_tip, tip, c3): up_tip: stopped at 2.96992987 s
+
+=== Un-mute with programme present: a 20 ms dip to +/-12 V at 0.300 s releases everything, the re-arm follows
+after the timer (0.25 s here, as om_shunt.py: the muted driver settles in ~5 ms; one 2.8 s check at the end) ===
+Reference = the same run with no relay; "step" = run - reference after the line is connected again (series: the NO
+closes; shunt: the NC opens; c1 / c3: A closed half-way), peak over 300 ms; "LF" = the same through a 5 ms moving
+average (the thump, not the hard gate of the programme itself); "overlap" = how long A conducted while B still
+shorted the line (c3). "worst, no bbm": A closes at 0.15-0.3 ms (no minimum is published), B opens at its
+3 ms maximum. Programme at VIN from an ideal source through 47R (om_shunt's "direct").
+
+[beh vmin 0]
+programme              map                       t on s overlap ms step diff   step CM   LF diff     LF CM   (mV)
+none                   as built: G6K series      0.4285      0.000     0.000     0.000     0.000     0.000
+none                   option 1: G6K shunt       0.4200      0.000     0.000     0.000     0.000     0.000
+none                   c1 AQW212S typ            0.4205      0.000     0.000     0.000     0.000     0.000
+none                   c3 typ, bbm 10 ms         0.4305      0.000     0.000     0.000     0.000     0.000
+none                   c3 typ, no bbm            0.4205      0.343     0.000     0.000     0.000     0.000
+none                   c3 worst, no bbm          0.4202      2.781     0.000     0.000     0.000     0.000
+1 kHz +10 dBu          as built: G6K series      0.4285      0.000     4.613     2.831     3.762     0.396
+1 kHz +10 dBu          option 1: G6K shunt       0.4200      0.000      1331   686.195      1294    94.436
+1 kHz +10 dBu          c1 AQW212S typ            0.4205      0.000     3.784     1.622     3.302     0.222
+1 kHz +10 dBu          c3 typ, bbm 10 ms         0.4305      0.000     3.942     1.633     3.287     0.224
+1 kHz +10 dBu          c3 typ, no bbm            0.4205      0.343      4413   211.550   304.987    29.941
+1 kHz +10 dBu          c3 worst, no bbm          0.4202      2.773      6432   469.229   806.818    67.783
+1 kHz +20 dBu          as built: G6K series      0.4285      0.000    14.600     8.916    12.138     1.247
+1 kHz +20 dBu          option 1: G6K shunt       0.4200      0.000      1754   956.492      1705   132.099
+WARNING run failed: om_ssr_unm_beh0_40577_17.cir (unm_beh0, beh0, c1): unm_beh0: no output
+1 kHz +20 dBu          c1 AQW212S typ           run failed
+1 kHz +20 dBu          c3 typ, bbm 10 ms         0.4305      0.000    11.667     5.165    10.163     0.709
+1 kHz +20 dBu          c3 typ, no bbm            0.4205      0.343     15998   277.657   552.674    38.960
+1 kHz +20 dBu          c3 worst, no bbm          0.4202      2.772     21180   822.050      1857   119.447
+50 Hz +10 dBu, 90 deg  as built: G6K series      0.4285      0.000   159.028     9.950   154.861     0.807
+50 Hz +10 dBu, 90 deg  option 1: G6K shunt       0.4200      0.000      6404   329.789      6237    29.606
+50 Hz +10 dBu, 90 deg  c1 AQW212S typ            0.4205      0.000   211.853    11.230   206.072     2.532
+50 Hz +10 dBu, 90 deg  c3 typ, bbm 10 ms         0.4305      0.000   235.715    10.149   229.928     1.095
+50 Hz +10 dBu, 90 deg  c3 typ, no bbm            0.4205      0.343      6120      1005      2276   138.998
+50 Hz +10 dBu, 90 deg  c3 worst, no bbm          0.4202      2.776      6354    34.583      5172    24.104
+50 Hz +20 dBu, 90 deg  as built: G6K series      0.4285      0.000   241.287    32.138   234.919     3.730
+50 Hz +20 dBu, 90 deg  option 1: G6K shunt       0.4200      0.000     21146   303.287     15873    93.569
+50 Hz +20 dBu, 90 deg  c1 AQW212S typ            0.4205      0.000   385.376    33.683   374.587     6.554
+50 Hz +20 dBu, 90 deg  c3 typ, bbm 10 ms         0.4305      0.000   472.424    31.348   461.037     2.658
+WARNING run failed: om_ssr_unm_beh0_40577_33.cir (unm_beh0, beh0, c3): unm_beh0: stopped at 0.420306322 s
+WARNING run failed: om_ssr_unm_beh0_40577_34.cir (unm_beh0, beh0, c3): unm_beh0: stopped at 0.420130756 s
+50 Hz +20 dBu, 90 deg  c3 typ, no bbm           run failed
+50 Hz +20 dBu, 90 deg  c3 worst, no bbm         run failed
+pink 0 dBu             as built: G6K series      0.4285      0.000    53.439     0.651    43.456     0.208
+pink 0 dBu             option 1: G6K shunt       0.4200      0.000   439.941   266.334   421.554    39.368
+pink 0 dBu             c1 AQW212S typ            0.4205      0.000    52.502     0.688    43.190     0.288
+pink 0 dBu             c3 typ, bbm 10 ms         0.4305      0.000    54.570     0.225    45.306     0.221
+pink 0 dBu             c3 typ, no bbm            0.4205      0.343   949.179   107.065   255.520    15.800
+pink 0 dBu             c3 worst, no bbm          0.4202      2.774      3935    66.373   636.189    12.987
+pink +10 dBu           as built: G6K series      0.4285      0.000   166.490     2.062   137.351     0.658
+WARNING run failed: om_ssr_unm_beh0_40577_44.cir (unm_beh0, beh0, shunt): unm_beh0: no output
+pink +10 dBu           option 1: G6K shunt      run failed
+pink +10 dBu           c1 AQW212S typ            0.4205      0.000   167.458     2.172   136.766     0.913
+pink +10 dBu           c3 typ, bbm 10 ms         0.4305      0.000   172.328     0.714   143.392     0.699
+pink +10 dBu           c3 typ, no bbm            0.4205      0.344      3005   319.012   758.626    48.086
+pink +10 dBu           c3 worst, no bbm          0.4202      2.773     12824   155.323      1956    32.784
+
+[tip]
+programme              map                       t on s overlap ms step diff   step CM   LF diff     LF CM   (mV)
+none                   as built: G6K series      0.4285      0.000     0.038     0.585     0.036     0.127
+none                   option 1: G6K shunt       0.4200      0.000     0.056     0.701     0.053     0.153
+none                   c1 AQW212S typ            0.4205      0.000     0.038     0.496     0.035     0.108
+none                   c3 typ, bbm 10 ms         0.4305      0.000     0.038     0.511     0.036     0.111
+none                   c3 typ, no bbm            0.4205      0.343     0.055     2.217     0.007     0.021
+none                   c3 worst, no bbm          0.4202      2.788     0.061     2.219     0.055     1.294
+1 kHz +10 dBu          as built: G6K series      0.4285      0.000     5.008     1.599     4.091     0.330
+1 kHz +10 dBu          option 1: G6K shunt       0.4200      0.000      1392   503.413      1354   103.950
+1 kHz +10 dBu          c1 AQW212S typ            0.4205      0.000     4.177     0.810     3.586     0.162
+1 kHz +10 dBu          c3 typ, bbm 10 ms         0.4305      0.000     4.100     0.812     3.566     0.162
+1 kHz +10 dBu          c3 typ, no bbm            0.4205      0.343      4824   150.692   337.741    33.179
+1 kHz +10 dBu          c3 worst, no bbm          0.4202      2.772      7048   346.114   877.845    76.303
+50 Hz +20 dBu, 90 deg  as built: G6K series      0.4285      0.000   176.817    27.894   172.136     5.408
+50 Hz +20 dBu, 90 deg  option 1: G6K shunt       0.4200      0.000     23018   202.969     16902    96.895
+50 Hz +20 dBu, 90 deg  c1 AQW212S typ            0.4205      0.000   327.312    29.071   317.904     7.591
+50 Hz +20 dBu, 90 deg  c3 typ, bbm 10 ms         0.4305      0.000   425.976    27.470   415.847     4.382
+50 Hz +20 dBu, 90 deg  c3 typ, no bbm            0.4205      0.343     22225   981.501      3449   251.475
+50 Hz +20 dBu, 90 deg  c3 worst, no bbm          0.4202      2.772     22772   875.220     16037   174.770
+pink 0 dBu             as built: G6K series      0.4285      0.000    56.739     1.044    47.244     0.220
+pink 0 dBu             option 1: G6K shunt       0.4200      0.000   476.187   203.112   457.223    40.763
+pink 0 dBu             c1 AQW212S typ            0.4205      0.000    56.431     0.291    47.088     0.245
+pink 0 dBu             c3 typ, bbm 10 ms         0.4305      0.000    58.442     0.342    49.221     0.233
+pink 0 dBu             c3 typ, no bbm            0.4205      0.343      1038    76.577   277.372    15.847
+pink 0 dBu             c3 worst, no bbm          0.4202      2.773      4290    48.658   685.852    13.459
+
+2.8 s timer check (beh vmin 0, 50 Hz +10 dBu 90 deg): the same rows with the real timer
+50 Hz +10 dBu 90 (2.8 s) c1 AQW212S typ            2.9705      0.000    16.297    10.306    16.094     1.450
+50 Hz +10 dBu 90 (2.8 s) c3 typ, bbm 10 ms         2.9805      0.000    16.294    10.342    16.108     1.453
+50 Hz +10 dBu 90 (2.8 s) c3 typ, no bbm            2.9705      0.343      6076      1056      2143   147.171
+(unmute: 1462 s)
+
+Runs that failed every retry (rows printed as "run failed"): om_ssr_unm_beh0_40577_17.cir (unm_beh0, beh0, c1): unm_beh0: no output; om_ssr_unm_beh0_40577_33.cir (unm_beh0, beh0, c3): unm_beh0: stopped at 0.420306322 s; om_ssr_unm_beh0_40577_34.cir (unm_beh0, beh0, c3): unm_beh0: stopped at 0.420130756 s; om_ssr_unm_beh0_40577_44.cir (unm_beh0, beh0, shunt): unm_beh0: no output
+
+=== Phantom (48 V through 6K81 per leg at the jack) with the console off, muted and playing: DC operating point ===
+"off" = rails at 0 V with rlr ohm per rail as the unpowered console's load (om_shunt: 100R; 1K / 10K: a lighter
+load, the line rises further), behavioural model only (TI's macro is not valid unpowered). Columns: the line at
+the link, the current in the series element A (or the NO), in the shunt (B / NC), in the BAV199 into +VA, into
+the Sense pin; the voltage across A (driver side - line side); +VA; P die (W).
+model      state    map                       rlr  line V     A mA shunt mA  BAV mA Sense mA V across A   +VA V P die W
+beh vmin 0 off      as built: G6K series      100    0.00   -0.000    7.048   0.000    0.000      -0.00    0.00   0.000
+beh vmin 0 off      as built: G6K series     1000    0.00   -0.000    7.048   0.000    0.000      -0.00    0.00   0.000
+beh vmin 0 off      as built: G6K series    10000    0.00   -0.000    7.048   0.000    0.000      -0.00    0.00   0.000
+beh vmin 0 off      c1 AQW212S max            100    0.83   -0.000    0.000   6.842    0.000      -0.83    0.01   0.000
+beh vmin 0 off      c1 AQW212S max           1000    0.83   -0.000    0.000   6.842    0.000      -0.83    0.01   0.000
+beh vmin 0 off      c1 AQW212S max          10000    0.83   -0.000    0.000   6.842    0.000      -0.83    0.01   0.000
+beh vmin 0 off      c2 AQW212S + G6K NC       100    0.00   -0.000    7.048   0.000    0.000      -0.00    0.00   0.000
+beh vmin 0 off      c2 AQW212S + G6K NC      1000    0.00   -0.000    7.048   0.000    0.000      -0.00    0.00   0.000
+beh vmin 0 off      c2 AQW212S + G6K NC     10000    0.00   -0.000    7.048   0.000    0.000      -0.00    0.00   0.000
+beh vmin 0 off      c3 max                    100    0.02   -0.000    7.044   0.000    0.000      -0.02    0.00   0.000
+beh vmin 0 off      c3 max                   1000    0.02   -0.000    7.044   0.000    0.000      -0.02    0.00   0.000
+beh vmin 0 off      c3 max                  10000    0.02   -0.000    7.044   0.000    0.000      -0.02    0.00   0.000
+beh vmin 0 muted    as built: G6K series      100    0.00   -0.000    7.048  -0.000    0.000      -0.00   16.83   0.175
+beh vmin 0 muted    c1 AQW212S max            100   17.62   -0.000    0.000   2.699    0.000     -17.62   16.83   0.175
+beh vmin 0 muted    c2 AQW212S + G6K NC       100    0.00   -0.000    7.048  -0.000    0.000      -0.00   16.83   0.175
+beh vmin 0 muted    c3 max                    100    0.02   -0.000    7.044  -0.000    0.000      -0.02   16.83   0.175
+beh vmin 0 playing  as built: G6K series      100   17.47   -2.693    0.000   0.043    2.693      -0.00   16.83   0.264
+beh vmin 0 playing  c1 AQW212S max            100   17.48   -2.683    0.000   0.051    2.683      -0.01   16.83   0.264
+beh vmin 0 playing  c2 AQW212S + G6K NC       100   17.48   -2.683    0.000   0.051    2.683      -0.01   16.83   0.264
+beh vmin 0 playing  c3 max                    100   17.48   -2.683    0.000   0.051    2.683      -0.01   16.83   0.264
+tip        muted    as built: G6K series      100    0.00   -0.000    7.048  -0.000    0.000      -0.01   16.83   0.176
+tip        muted    c1 AQW212S max            100   17.62   -0.000    0.000   2.699    0.000     -17.62   16.83   0.176
+tip        muted    c2 AQW212S + G6K NC       100    0.00   -0.000    7.048  -0.000    0.000      -0.01   16.83   0.176
+tip        muted    c3 max                    100    0.02   -0.000    7.044  -0.000    0.000      -0.02   16.83   0.176
+tip        playing  as built: G6K series      100   17.47   -2.692    0.000   0.043    2.692      -0.00   16.83   0.257
+tip        playing  c1 AQW212S max            100   17.48   -2.682    0.000   0.052    2.682      -0.01   16.83   0.257
+tip        playing  c2 AQW212S + G6K NC       100   17.48   -2.682    0.000   0.052    2.682      -0.01   16.83   0.257
+tip        playing  c3 max                    100   17.48   -2.682    0.000   0.052    2.682      -0.01   16.83   0.257
+
+Phantom transients (beh / tip): phantom on from t = 0 while muted, un-mute at 0.300 s (A closes onto the line
+that the phantom holds at the BAV199 clamp in c1; c3 releases its B first, then A after 10 ms; as built: the NC
+opens, the NO closes 8.5 ms later); 1 kHz 0 dBu at VIN. Peak currents in A / the NO and the driver pin, the Sense
+pin above +VA, the jack level 0.15-0.2 s later against no phantom.
+model      map                    line V before  A pk mA pin pk mA Sense-V+ pk  jack dB
+beh vmin 0 as built: G6K series            0.00     16.9      15.7        0.65    -66.9
+beh vmin 0 c1 AQW212S max                 17.62      4.8       4.0        0.64    -66.9
+beh vmin 0 c2 AQW212S + G6K NC             0.00      4.9       4.0        0.64    -66.9
+beh vmin 0 c3 max                          0.02      4.8       4.0        0.64    -66.9
+tip        as built: G6K series            0.00     39.2      38.6        0.65    -49.8
+tip        c1 AQW212S max                 17.62     10.3       9.9        0.65    -49.8
+tip        c2 AQW212S + G6K NC             0.00     10.3       9.9        0.65    -49.8
+tip        c3 max                          0.02     10.3       9.9        0.65    -49.8
+(phantom: 86 s)
+
+=== Phantom (48 V / 6K81 per leg) with the console off and its rails floating (the PSU off: +/-VA held only by rlr
+per rail, a stand-in for the unpowered console's load, and the DRV135's own quiescent draw above ~2 V; beh only).
+"phantom" above held +/-VBUS at 0 V through ideal sources, so the line could not rise. The real load of the
+whole console's +V rail below ~2 V is not known (bench): rlr 100R .. 10K brackets it. One output, both legs.
+map                       rlr  line V  BAV mA shunt mA V across A   +VA V   -VA V
+as built: G6K series      100    0.00   0.000    7.048      -0.00    0.00    0.00
+as built: G6K series     1000    0.00   0.000    7.048      -0.00    0.00    0.00
+as built: G6K series    10000    0.00   0.000    7.048      -0.00    0.00    0.00
+as built: G6K series   100000    0.00   0.000    7.048      -0.00    0.00    0.00
+c1 AQW212S max            100    1.92   6.575    0.000      -1.82    1.10    0.22
+c1 AQW212S max           1000    6.46   5.455    0.000      -5.99    5.64    0.90
+c1 AQW212S max          10000   14.83   3.389    0.000     -14.33   14.03    0.95
+c1 AQW212S max         100000   17.33   2.771    0.000     -16.83   16.54    0.95
+c3 max                    100    0.02   0.000    7.044      -0.02    0.00    0.00
+c3 max                   1000    0.02   0.000    7.044      -0.02    0.00    0.00
+c3 max                  10000    0.02   0.000    7.044      -0.02    0.00    0.00
+c3 max                 100000    0.02   0.000    7.044      -0.02   -0.00    0.00
+(phantom_off: 1 s)
+
+=== ESD-like pulse into the hot leg at the jack: a step of +/-2 kV through 150 pF + 330R (the IEC 61000-4-2
+network's charge, ~6 A peak, without its 1 ns spike; 8 kV did not converge with the PhotoMOS maps: scale by hand),
+BAV199 at the link to +/-VA (its SPICE model: RS 0.8R; no package or trace
+inductance: an ESTIMATE of the clamp level). Peaks: the line at the link, across the open A (driver side - line
+side), the BAV199 and B currents, the driver's Sense node and pin current.
+model      state    map                      kV line pk V across A pk V BAV pk A  B pk A Sense pk V pin pk mA
+beh vmin 0 off      as built: G6K series     +2      0.65          0.65     0.10    5.91      0.000       0.0
+beh vmin 0 off      as built: G6K series     -2      0.65          0.65     0.10    5.91      0.000       0.0
+beh vmin 0 off      c1 AQW212S max           +2      5.48          5.06     5.88    0.00      1.200      21.8
+beh vmin 0 off      c1 AQW212S max           -2      5.48          5.06     5.88    0.00      1.200      21.8
+beh vmin 0 off      c2 AQW212S + G6K NC      +2      0.65          0.49     0.09    5.90      0.597       7.8
+beh vmin 0 off      c2 AQW212S + G6K NC      -2      0.65          0.49     0.09    5.90      0.597       7.8
+beh vmin 0 off      c3 max                   +2      4.15          3.76     4.23    1.78      1.097      17.9
+beh vmin 0 off      c3 max                   -2      4.15          3.76     4.23    1.78      1.097      17.9
+beh vmin 0 muted    as built: G6K series     +2      0.66          0.66     0.00    5.99      0.000       0.0
+beh vmin 0 muted    as built: G6K series     -2      0.66          0.66     0.00    5.99      0.000       0.0
+WARNING run failed: om_ssr_sg_beh0_37116_10.cir (sg_beh0, beh0, c1): sg_beh0: no output
+WARNING run failed: om_ssr_sg_beh0_37116_11.cir (sg_beh0, beh0, c1): sg_beh0: no output
+c1 AQW212S max: run failed
+c1 AQW212S max: run failed
+beh vmin 0 muted    c2 AQW212S + G6K NC      +2      0.66          0.48     0.00    5.99      0.606       7.9
+beh vmin 0 muted    c2 AQW212S + G6K NC      -2      0.66          0.48     0.00    5.99      0.607       7.9
+beh vmin 0 muted    c3 max                   +2     14.20         10.96     0.01    5.66     12.273      85.1
+beh vmin 0 muted    c3 max                   -2     14.20         10.95     0.01    5.66     12.283      85.1
+WARNING run failed: om_ssr_sg_beh0_37116_16.cir (sg_beh0, beh0, series): sg_beh0: stopped at 0.0010000003 s
+WARNING run failed: om_ssr_sg_beh0_37116_17.cir (sg_beh0, beh0, series): sg_beh0: stopped at 0.0010000003 s
+WARNING run failed: om_ssr_sg_beh0_37116_18.cir (sg_beh0, beh0, c1): sg_beh0: no output
+WARNING run failed: om_ssr_sg_beh0_37116_19.cir (sg_beh0, beh0, c1): sg_beh0: no output
+WARNING run failed: om_ssr_sg_beh0_37116_20.cir (sg_beh0, beh0, c2): sg_beh0: stopped at 0.0010000003 s
+WARNING run failed: om_ssr_sg_beh0_37116_21.cir (sg_beh0, beh0, c2): sg_beh0: stopped at 0.0010000003 s
+WARNING run failed: om_ssr_sg_beh0_37116_22.cir (sg_beh0, beh0, c3): sg_beh0: stopped at 0.0010000003 s
+WARNING run failed: om_ssr_sg_beh0_37116_23.cir (sg_beh0, beh0, c3): sg_beh0: stopped at 0.0010000003 s
+as built: G6K series: run failed
+as built: G6K series: run failed
+c1 AQW212S max: run failed
+c1 AQW212S max: run failed
+c2 AQW212S + G6K NC: run failed
+c2 AQW212S + G6K NC: run failed
+c3 max: run failed
+c3 max: run failed
+tip        muted    as built: G6K series     +2      0.66          0.66     0.00    5.99      0.000       0.0
+tip        muted    as built: G6K series     -2      0.66          0.66     0.00    5.99      0.000       0.0
+WARNING run failed: om_ssr_sg_tip_37116_26.cir (sg_tip, tip, c1): sg_tip: no output
+WARNING run failed: om_ssr_sg_tip_37116_27.cir (sg_tip, tip, c1): sg_tip: no output
+WARNING run failed: om_ssr_sg_tip_37116_28.cir (sg_tip, tip, c2): sg_tip: no output
+WARNING run failed: om_ssr_sg_tip_37116_29.cir (sg_tip, tip, c2): sg_tip: no output
+c1 AQW212S max: run failed
+c1 AQW212S max: run failed
+c2 AQW212S + G6K NC: run failed
+c2 AQW212S + G6K NC: run failed
+tip        muted    c3 max                   +2     14.09          9.56     0.01    5.62     11.778     127.8
+tip        muted    c3 max                   -2     14.09          9.55     0.01    5.62     11.777     127.8
+tip        playing  as built: G6K series     +2     20.26          0.25     3.39    0.00     20.006     216.3
+tip        playing  as built: G6K series     -2     20.26          0.25     3.39    0.00     20.001     216.2
+WARNING run failed: om_ssr_sg_tip_37116_34.cir (sg_tip, tip, c1): sg_tip: no output
+WARNING run failed: om_ssr_sg_tip_37116_35.cir (sg_tip, tip, c1): sg_tip: no output
+c1 AQW212S max: run failed
+c1 AQW212S max: run failed
+tip        playing  c2 AQW212S + G6K NC      +2     21.38          2.79     4.75    0.00     18.747     208.7
+tip        playing  c2 AQW212S + G6K NC      -2     21.38          2.79     4.75    0.00     18.743     208.6
+WARNING run failed: om_ssr_sg_tip_37116_38.cir (sg_tip, tip, c3): sg_tip: stopped at 0.00100000179 s
+WARNING run failed: om_ssr_sg_tip_37116_39.cir (sg_tip, tip, c3): sg_tip: stopped at 0.00100213676 s
+c3 max: run failed
+c3 max: run failed
+(surge: 11 s)
+
+Runs that needed a retry with another solver option: om_ssr_sg_beh0_37116_12.cir (sg_beh0, beh0): gmin=1e-10 {}; om_ssr_sg_beh0_37116_13.cir (sg_beh0, beh0): gmin=1e-10 {}; om_ssr_sg_tip_37116_24.cir (sg_tip, tip): gmin=1e-10 {}; om_ssr_sg_tip_37116_25.cir (sg_tip, tip): gmin=1e-10 {}; om_ssr_sg_tip_37116_30.cir (sg_tip, tip): gmin=1e-10 {}; om_ssr_sg_tip_37116_31.cir (sg_tip, tip): gmin=1e-10 {}; om_ssr_sg_tip_37116_32.cir (sg_tip, tip): gmin=1e-10 {}; om_ssr_sg_tip_37116_36.cir (sg_tip, tip): gmin=1e-10 {}
+
+Runs that failed every retry (rows printed as "run failed"): om_ssr_sg_beh0_37116_10.cir (sg_beh0, beh0, c1): sg_beh0: no output; om_ssr_sg_beh0_37116_11.cir (sg_beh0, beh0, c1): sg_beh0: no output; om_ssr_sg_beh0_37116_16.cir (sg_beh0, beh0, series): sg_beh0: stopped at 0.0010000003 s; om_ssr_sg_beh0_37116_17.cir (sg_beh0, beh0, series): sg_beh0: stopped at 0.0010000003 s; om_ssr_sg_beh0_37116_18.cir (sg_beh0, beh0, c1): sg_beh0: no output; om_ssr_sg_beh0_37116_19.cir (sg_beh0, beh0, c1): sg_beh0: no output; om_ssr_sg_beh0_37116_20.cir (sg_beh0, beh0, c2): sg_beh0: stopped at 0.0010000003 s; om_ssr_sg_beh0_37116_21.cir (sg_beh0, beh0, c2): sg_beh0: stopped at 0.0010000003 s; om_ssr_sg_beh0_37116_22.cir (sg_beh0, beh0, c3): sg_beh0: stopped at 0.0010000003 s; om_ssr_sg_beh0_37116_23.cir (sg_beh0, beh0, c3): sg_beh0: stopped at 0.0010000003 s; om_ssr_sg_tip_37116_26.cir (sg_tip, tip, c1): sg_tip: no output; om_ssr_sg_tip_37116_27.cir (sg_tip, tip, c1): sg_tip: no output; om_ssr_sg_tip_37116_28.cir (sg_tip, tip, c2): sg_tip: no output; om_ssr_sg_tip_37116_29.cir (sg_tip, tip, c2): sg_tip: no output; om_ssr_sg_tip_37116_34.cir (sg_tip, tip, c1): sg_tip: no output; om_ssr_sg_tip_37116_35.cir (sg_tip, tip, c1): sg_tip: no output; om_ssr_sg_tip_37116_38.cir (sg_tip, tip, c3): sg_tip: stopped at 0.00100000179 s; om_ssr_sg_tip_37116_39.cir (sg_tip, tip, c3): sg_tip: stopped at 0.00100213676 s
+
+=== A TS plug (cold leg grounded at the jack) and a cable with both legs shorted, muted and playing; link 0.1R per
+conductor + 20 mR at the plug; programme at VIN. "A W" = both series elements' dissipation (I^2 Ron); "short mA"
+= rms into the grounded cold leg; "hot-sleeve dB" = what an unbalanced receiver sees, against +6 dB on VIN ===
+model      short      state    map                    signal       P die W I pin pk mA short mA A mA rms    A mW B mA rms hot-sleeve dB
+beh vmin 0 cold leg   muted    as built: G6K series   1k +4 dBu      0.183         0.2     0.00     0.00   0.000     0.00        -205.0
+beh vmin 0 cold leg   muted    as built: G6K series   pink 0 dBu     0.180         0.5     0.00     0.00   0.000     0.00        -203.9
+beh vmin 0 cold leg   muted    c1 AQW212S max         1k +4 dBu      0.183         0.2     0.00     0.00   0.000     0.00         -51.6
+beh vmin 0 cold leg   muted    c1 AQW212S max         pink 0 dBu     0.180         0.5     0.00     0.00   0.000     0.00         -37.7
+beh vmin 0 cold leg   muted    c3 max                 1k +4 dBu      0.183         0.2     0.00     0.00   0.000     0.00        -123.5
+beh vmin 0 cold leg   muted    c3 max                 pink 0 dBu     0.180         0.5     0.00     0.00   0.000     0.00        -109.6
+beh vmin 0 cold leg   playing  as built: G6K series   1k +4 dBu      0.195         0.8     0.52     0.52   0.000     0.00          -0.2
+beh vmin 0 cold leg   playing  as built: G6K series   pink 0 dBu     0.186         1.4     0.34     0.34   0.000     0.00           0.0
+beh vmin 0 cold leg   playing  c1 AQW212S max         1k +4 dBu      0.195         0.8     0.52     0.52   0.001     0.00          -0.2
+beh vmin 0 cold leg   playing  c1 AQW212S max         pink 0 dBu     0.186         1.4     0.34     0.34   0.000     0.00           0.0
+beh vmin 0 cold leg   playing  c3 max                 1k +4 dBu      0.195         0.8     0.52     0.52   0.001     0.00          -0.2
+beh vmin 0 cold leg   playing  c3 max                 pink 0 dBu     0.186         1.4     0.34     0.34   0.000     0.00           0.0
+beh vmin 0 both legs  muted    as built: G6K series   1k +4 dBu      0.183         0.2     0.00     0.00   0.000     0.00        -220.9
+beh vmin 0 both legs  muted    as built: G6K series   pink 0 dBu     0.180         0.5     0.00     0.00   0.000     0.00        -219.7
+beh vmin 0 both legs  muted    c1 AQW212S max         1k +4 dBu      0.183         0.2     0.00     0.00   0.000     0.00        -159.5
+beh vmin 0 both legs  muted    c1 AQW212S max         pink 0 dBu     0.180         0.5     0.00     0.00   0.000     0.00        -145.6
+beh vmin 0 both legs  muted    c3 max                 1k +4 dBu      0.183         0.2     0.00     0.00   0.000     0.00        -159.9
+beh vmin 0 both legs  muted    c3 max                 pink 0 dBu     0.180         0.5     0.00     0.00   0.000     0.00        -146.0
+beh vmin 0 both legs  playing  as built: G6K series   1k +4 dBu      1.127        46.6    32.94    32.94   0.217     0.00         -65.4
+beh vmin 0 both legs  playing  as built: G6K series   pink 0 dBu     0.633        64.0    17.57    17.57   0.062     0.00         -66.9
+beh vmin 0 both legs  playing  c1 AQW212S max         1k +4 dBu      1.069        43.8    30.97    30.97   4.792     0.00         -65.9
+beh vmin 0 both legs  playing  c1 AQW212S max         pink 0 dBu     0.607        60.4    16.59    16.59   1.374     0.00         -67.4
+beh vmin 0 both legs  playing  c3 max                 1k +4 dBu      1.069        43.8    30.97    30.97   4.792     0.00         -65.9
+beh vmin 0 both legs  playing  c3 max                 pink 0 dBu     0.607        60.4    16.59    16.59   1.374     0.00         -67.4
+tip        cold leg   muted    as built: G6K series   1k +4 dBu      0.184         0.2     0.00     0.00   0.000     0.00        -204.3
+tip        cold leg   muted    as built: G6K series   pink 0 dBu     0.181         0.5     0.00     0.00   0.000     0.00        -203.1
+tip        cold leg   muted    c1 AQW212S max         1k +4 dBu      0.184         0.2     0.00     0.00   0.000     0.00         -50.8
+tip        cold leg   muted    c1 AQW212S max         pink 0 dBu     0.181         0.5     0.00     0.00   0.000     0.00         -37.0
+tip        cold leg   muted    c3 max                 1k +4 dBu      0.184         0.2     0.00     0.00   0.000     0.00        -122.7
+tip        cold leg   muted    c3 max                 pink 0 dBu     0.181         0.5     0.00     0.00   0.000     0.00        -108.8
+tip        cold leg   playing  as built: G6K series   1k +4 dBu      0.201         1.2     0.84     0.84   0.000     0.00           0.6
+tip        cold leg   playing  as built: G6K series   pink 0 dBu     0.190         2.1     0.52     0.52   0.000     0.00           0.8
+tip        cold leg   playing  c1 AQW212S max         1k +4 dBu      0.201         1.2     0.84     0.84   0.002     0.00           0.5
+tip        cold leg   playing  c1 AQW212S max         pink 0 dBu     0.190         2.1     0.52     0.52   0.001     0.00           0.7
+tip        cold leg   playing  c3 max                 1k +4 dBu      0.201         1.2     0.84     0.84   0.002     0.00           0.5
+tip        cold leg   playing  c3 max                 pink 0 dBu     0.190         2.1     0.53     0.53   0.001     0.01           0.7
+tip        both legs  muted    as built: G6K series   1k +4 dBu      0.184         0.2     0.00     0.00   0.000     0.00        -220.2
+tip        both legs  muted    as built: G6K series   pink 0 dBu     0.181         0.5     0.00     0.00   0.000     0.00        -219.0
+tip        both legs  muted    c1 AQW212S max         1k +4 dBu      0.184         0.2     0.00     0.00   0.000     0.00        -158.8
+tip        both legs  muted    c1 AQW212S max         pink 0 dBu     0.181         0.5     0.00     0.00   0.000     0.00        -144.8
+tip        both legs  muted    c3 max                 1k +4 dBu      0.184         0.2     0.00     0.00   0.000     0.00        -159.2
+tip        both legs  muted    c3 max                 pink 0 dBu     0.181         0.5     0.00     0.00   0.000     0.00        -145.2
+tip        both legs  playing  as built: G6K series   1k +4 dBu      1.204        50.6    35.77    35.77   0.256     0.00         -64.7
+tip        both legs  playing  as built: G6K series   pink 0 dBu     0.672        69.3    19.09    19.09   0.073     0.00         -66.2
+tip        both legs  playing  c1 AQW212S max         1k +4 dBu      1.142        47.6    33.65    33.65   5.658     0.00         -65.2
+tip        both legs  playing  c1 AQW212S max         pink 0 dBu     0.644        65.6    18.03    18.03   1.622     0.00         -66.7
+tip        both legs  playing  c3 max                 1k +4 dBu      1.142        47.6    33.65    33.65   5.658     0.00         -65.2
+tip        both legs  playing  c3 max                 pink 0 dBu     0.644        65.6    18.03    18.03   1.622     0.00         -66.7
+(short: 213 s)

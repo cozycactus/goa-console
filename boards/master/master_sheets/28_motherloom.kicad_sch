@@ -833,7 +833,7 @@
     (uuid 1149a0f5-5b8d-54cc-83fb-eebbd5742b71)
   )
 
-  (text "MOTHERLOOM  (master in the centre: CN1 = left wing, CN2 = right wing; Delta pinout)"
+  (text "MOTHERLOOM  (master in the centre: CN2 = left wing, CN3 = right wing; Delta pinout)"
     (at 17.78 24.13 0)
     (effects (font (size 2.0 2.0)) (justify left))
     (uuid 2c49dfc0-8f71-5e10-9280-0e3d58030b5e)

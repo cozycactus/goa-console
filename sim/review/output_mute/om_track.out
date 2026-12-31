@@ -1,0 +1,242 @@
+# om_track.py, 2026-11-12, ngspice 46: python3 sim/review/output_mute/om_track.py beh 0 / beh 3 / ti
+# (raw decks under raw/om_track_*; the text outputs are deleted after reading)
+
+=== beh, vmin 0 V: option 2a (ADJ tracking clamp) against the PSU as built; no relay ===
+peaks at the un-muted connector (Sense node + 100 pF + 10K per leg); imbal = largest |V+ - |V-|| on the DRV135 rails (master VA) while either is above 2.5 V; state at the end of the run: up, or STALL with the VA rails (the LM1084s held in fold-back, the console never powers up)
+"flat 6 A" = the LM1084 without its fold-back (as sim/psu.cir): what the clamp would leave if the regulators could start from the parked state
+
+-- power-up, 0-1.4 s
+case                                                                             state  diff mV    CM mV   leg mV imbal V
+as built          both SMPS together                                                up     5.07    15.03    17.57    0.12
+2a clamp          both SMPS together                                                up     5.07    15.03    17.57    0.13
+2a clamp, flat 6 A both SMPS together                                               up     5.08    16.73    19.27    0.05
+as built          SMPS B 30 ms late                                                 up   854.34     3178     3220    6.35
+2a clamp          SMPS B 30 ms late                                    STALL +0.8/-1.9    39.35   809.47   809.94    0.00
+2a clamp, flat 6 A SMPS B 30 ms late                                                up     9.25     2071     2075    0.56
+as built          SMPS B 100 ms late                                                up   752.34     4350     4414   13.03
+2a clamp          SMPS B 100 ms late                                   STALL +0.8/-1.9    38.15     1106     1109    0.00
+2a clamp, flat 6 A SMPS B 100 ms late                                               up    39.65     2742     2761    0.62
+as built          SMPS B 300 ms late                                                up   752.34     4584     4648   16.79
+2a clamp          SMPS B 300 ms late                                   STALL +0.8/-1.9    35.21     1200     1206    0.00
+2a clamp, flat 6 A SMPS B 300 ms late                                               up   120.90     2869     2928    0.62
+as built          SMPS A 100 ms late                                                up   778.77     4242     4299   13.08
+2a clamp          SMPS A 100 ms late                                   STALL +2.1/-0.6    48.80     1251     1252    1.56
+2a clamp, flat 6 A SMPS A 100 ms late                                               up    50.41     2667     2691    0.49
+as built          SMPS A 300 ms late                                                up   778.77     4496     4558   16.83
+2a clamp          SMPS A 300 ms late                                   STALL +2.1/-0.6    45.78     1342     1347    1.56
+2a clamp, flat 6 A SMPS A 300 ms late                                               up   133.94     2800     2866    0.49
+as built          together, ADJ caps 47u +20 % / -20 %                              up   170.28   461.51   463.15    4.28
+2a clamp          together, ADJ caps 47u +20 % / -20 %                              up   170.29   461.52   463.15    1.13
+2a clamp, flat 6 A together, ADJ caps 47u +20 % / -20 %                             up   172.42   460.52   462.32    1.11
+as built          together, SMPS rise 20 ms                            STALL +1.4/-1.3     5.07    14.27    16.80    0.02
+2a clamp          together, SMPS rise 20 ms                            STALL +1.4/-1.3     5.07    14.24    16.78    0.02
+2a clamp, flat 6 A together, SMPS rise 20 ms                                        up     5.07    15.85    18.39    0.05
+as built          together, SMPS rise 10 ms                            STALL +2.9/+0.1    55.19   415.60   438.60    3.00
+2a clamp          together, SMPS rise 10 ms                            STALL +2.1/-0.6    48.62   204.48   224.12    0.08
+2a clamp, flat 6 A together, SMPS rise 10 ms                                        up     5.08    19.09    21.63    0.05
+as built          together, LM1084 limits x0.8                         STALL -0.2/-2.7   333.54   518.10   681.30    2.91
+2a clamp          together, LM1084 limits x0.8                         STALL +0.7/-1.8   327.69   512.91   676.76    1.09
+2a clamp, flat 6 A together, LM1084 limits x0.8                                     up     5.08    19.13    21.67    0.06
+as built          together, LM1084 limits x0.69 (the 5 V minimum)      STALL +0.3/-2.1    58.98   174.82   194.28    0.20
+2a clamp          together, LM1084 limits x0.69 (the 5 V minimum)      STALL +0.7/-1.8    55.47    91.99   119.35    0.20
+2a clamp, flat 6 A together, LM1084 limits x0.69 (the 5 V minimum)                  up     5.09    22.62    25.17    0.10
+as built          SMPS B 300 ms late, LM1084 limits x0.8               STALL -0.2/-2.7    54.31     3163     3173    5.85
+2a clamp          SMPS B 300 ms late, LM1084 limits x0.8               STALL +0.7/-1.8    35.21     1203     1210    0.00
+2a clamp, flat 6 A SMPS B 300 ms late, LM1084 limits x0.8                           up   120.78     2853     2912    0.62
+
+-- power-down and faults at 1.6 s (both SMPS up together at 0), 1.59-2.2 s
+case                                                                             state  diff mV    CM mV   leg mV imbal V  balancer peak W / J
+as built                      mains-off: SMPS A (+V) stops 16 ms before B              ok     1339     2165     2835    4.81
+2a clamp                      mains-off: SMPS A (+V) stops 16 ms before B              ok   354.40   549.96   725.31    1.14
+2a + early ADJ pull           mains-off: SMPS A (+V) stops 16 ms before B              ok   325.35   503.22   663.99    1.04
+2a + early pull + balancer    mains-off: SMPS A (+V) stops 16 ms before B              ok     7.60   198.72   199.79    0.05     5.8 /  0.11
+as built                      mains-off: SMPS A stops 7 ms before B                 ok   822.15     1301     1709    2.78
+2a clamp                      mains-off: SMPS A stops 7 ms before B                 ok   349.73   550.07   723.78    1.14
+2a + early ADJ pull           mains-off: SMPS A stops 7 ms before B                 ok   325.35   503.22   663.99    1.04
+2a + early pull + balancer    mains-off: SMPS A stops 7 ms before B                 ok     7.60   198.72   199.79    0.05     5.8 /  0.11
+as built                      mains-off: SMPS B stops 7 ms before A                 ok    95.99   152.60   200.59    1.75
+2a clamp                      mains-off: SMPS B stops 7 ms before A                 ok    99.87   152.70   200.27    1.48
+2a + early ADJ pull           mains-off: SMPS B stops 7 ms before A                 ok   325.50   503.51   666.26    1.04
+2a + early pull + balancer    mains-off: SMPS B stops 7 ms before A                 ok     7.03   197.71   197.80    0.05     5.8 /  0.11
+as built                      mains-off: both stop together                         ok   379.12   590.92   780.48    1.23
+2a clamp                      mains-off: both stop together                         ok   349.34   550.09   724.24    1.16
+2a + early ADJ pull           mains-off: both stop together                         ok   318.81   503.33   662.73    1.04
+2a + early pull + balancer    mains-off: both stop together                         ok     3.99    38.07    38.64    0.05     5.8 /  0.11
+as built                      SMPS B alone stops (A stays)                          ok     1522     2985     3573   17.03
+2a clamp                      SMPS B alone stops (A stays)                          ok   516.85   799.58     1058    1.68
+2a + early ADJ pull           SMPS B alone stops (A stays)                          ok   325.50   503.51   666.26    1.04
+2a + early pull + balancer    SMPS B alone stops (A stays)                          ok    11.90   347.56   351.03    0.05     5.8 /  0.12
+as built                      SMPS A alone stops (B stays)                          ok     1519     2989     3575   17.07
+2a clamp                      SMPS A alone stops (B stays)                          ok   351.37   550.07   725.75    1.14
+2a + early ADJ pull           SMPS A alone stops (B stays)                          ok   325.35   503.22   663.99    1.04
+2a + early pull + balancer    SMPS A alone stops (B stays)                          ok    11.96   346.07   350.21    0.05     5.8 /  0.12
+as built                      -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2774     3340   16.88
+2a clamp                      -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2774     3340   13.30
+2a + early ADJ pull           -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2776     3343   13.28
+2a + early pull + balancer    -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2767     3343   11.87    47.7 /  0.52
+as built + SCR cross-trigger  -V crowbar (SCR Q4 fires at 1.6 s)                    ok     9.81    20.22    23.44    0.47
+as built                      +V crowbar (SCR Q2 fires)                             ok     1497     2796     3366   16.93
+2a clamp                      +V crowbar (SCR Q2 fires)                             ok     1497     2796     3366   13.57
+2a + early ADJ pull           +V crowbar (SCR Q2 fires)                             ok     1497     2798     3368   13.55
+2a + early pull + balancer    +V crowbar (SCR Q2 fires)                             ok     1497     2798     3368   12.02    47.8 /  0.55
+as built + SCR cross-trigger  +V crowbar (SCR Q2 fires)                             ok     4.05    11.16    13.09    0.48
+
+=== beh, vmin 3 V: option 2a (ADJ tracking clamp) against the PSU as built; no relay ===
+peaks at the un-muted connector (Sense node + 100 pF + 10K per leg); imbal = largest |V+ - |V-|| on the DRV135 rails (master VA) while either is above 2.5 V; state at the end of the run: up, or STALL with the VA rails (the LM1084s held in fold-back, the console never powers up)
+"flat 6 A" = the LM1084 without its fold-back (as sim/psu.cir): what the clamp would leave if the regulators could start from the parked state
+
+-- power-up, 0-1.4 s
+case                                                                             state  diff mV    CM mV   leg mV imbal V
+as built          both SMPS together                                                up     5.06     8.18    10.71    0.12
+2a clamp          both SMPS together                                                up     5.06     8.18    10.71    0.13
+2a clamp, flat 6 A both SMPS together                                               up     5.07     9.24    11.77    0.05
+as built          SMPS B 30 ms late                                                 up   951.48     3103     3136    6.35
+2a clamp          SMPS B 30 ms late                                    STALL +0.8/-1.9    47.44   510.70   511.85    0.00
+2a clamp, flat 6 A SMPS B 30 ms late                                                up   145.98   656.42   659.25    0.56
+as built          SMPS B 100 ms late                                                up   821.25     4339     4406   13.03
+2a clamp          SMPS B 100 ms late                                   STALL +0.8/-1.9    47.43   511.97   513.10    0.00
+2a clamp, flat 6 A SMPS B 100 ms late                                               up   157.97   702.56   705.78    0.62
+as built          SMPS B 300 ms late                                                up   821.25     4583     4648   16.79
+2a clamp          SMPS B 300 ms late                                   STALL +0.8/-1.9    47.43   511.99   513.12    0.00
+2a clamp, flat 6 A SMPS B 300 ms late                                               up   157.15   702.34   705.52    0.62
+as built          SMPS A 100 ms late                                                up   848.51     4230     4290   13.08
+2a clamp          SMPS A 100 ms late                                   STALL +2.1/-0.6    62.04   706.64   708.91    1.56
+2a clamp, flat 6 A SMPS A 100 ms late                                               up   127.57   611.83   613.74    0.49
+as built          SMPS A 300 ms late                                                up   848.51     4495     4559   16.83
+2a clamp          SMPS A 300 ms late                                   STALL +2.1/-0.6    62.04   706.71   708.97    1.56
+2a clamp, flat 6 A SMPS A 300 ms late                                               up   129.11   614.21   616.09    0.49
+as built          together, ADJ caps 47u +20 % / -20 %                              up   170.54   461.10   462.90    4.28
+2a clamp          together, ADJ caps 47u +20 % / -20 %                              up   170.54   461.09   462.90    1.13
+2a clamp, flat 6 A together, ADJ caps 47u +20 % / -20 %                             up   171.37   458.62   460.33    1.11
+as built          together, SMPS rise 20 ms                            STALL +1.4/-1.3     5.06     7.75    10.29    0.02
+2a clamp          together, SMPS rise 20 ms                            STALL +1.4/-1.3     5.06     7.67    10.20    0.02
+2a clamp, flat 6 A together, SMPS rise 20 ms                                        up     5.06     8.59    11.12    0.05
+as built          together, SMPS rise 10 ms                            STALL +2.9/+0.1    58.86   428.54   446.95    3.00
+2a clamp          together, SMPS rise 10 ms                            STALL +2.1/-0.6    50.10   172.65   193.33    0.08
+2a clamp, flat 6 A together, SMPS rise 10 ms                                        up     5.07    10.45    12.98    0.05
+as built          together, LM1084 limits x0.8                         STALL -0.2/-2.7   333.14   518.22   681.68    2.91
+2a clamp          together, LM1084 limits x0.8                         STALL +0.7/-1.8   332.74   512.84   678.87    1.09
+2a clamp, flat 6 A together, LM1084 limits x0.8                                     up     5.07    10.72    13.25    0.06
+as built          together, LM1084 limits x0.69 (the 5 V minimum)      STALL +0.3/-2.1    57.41    92.23   118.98    0.20
+2a clamp          together, LM1084 limits x0.69 (the 5 V minimum)      STALL +0.7/-1.8    56.32    92.00   120.16    0.20
+2a clamp, flat 6 A together, LM1084 limits x0.69 (the 5 V minimum)                  up     5.07    13.02    15.56    0.10
+as built          SMPS B 300 ms late, LM1084 limits x0.8               STALL -0.2/-2.7   116.14     2927     2958    5.85
+2a clamp          SMPS B 300 ms late, LM1084 limits x0.8               STALL +0.7/-1.8    49.33   510.00   511.18    0.00
+2a clamp, flat 6 A SMPS B 300 ms late, LM1084 limits x0.8                           up   159.47   700.40   703.41    0.62
+
+-- power-down and faults at 1.6 s (both SMPS up together at 0), 1.59-2.2 s
+case                                                                             state  diff mV    CM mV   leg mV imbal V  balancer peak W / J
+as built                      mains-off: SMPS A (+V) stops 16 ms before B              ok     1338     2164     2829    4.81
+2a clamp                      mains-off: SMPS A (+V) stops 16 ms before B              ok   349.25   550.09   724.34    1.14
+2a + early ADJ pull           mains-off: SMPS A (+V) stops 16 ms before B              ok   325.09   503.46   666.01    1.04
+2a + early pull + balancer    mains-off: SMPS A (+V) stops 16 ms before B              ok     5.96    19.83    22.16    0.05     5.8 /  0.11
+as built                      mains-off: SMPS A stops 7 ms before B                 ok   826.01     1302     1715    2.78
+2a clamp                      mains-off: SMPS A stops 7 ms before B                 ok   354.72   549.96   725.97    1.14
+2a + early ADJ pull           mains-off: SMPS A stops 7 ms before B                 ok   325.09   503.46   666.01    1.04
+2a + early pull + balancer    mains-off: SMPS A stops 7 ms before B                 ok     5.96    19.83    22.16    0.05     5.8 /  0.11
+as built                      mains-off: SMPS B stops 7 ms before A                 ok    96.83   152.53   199.92    1.75
+2a clamp                      mains-off: SMPS B stops 7 ms before A                 ok    94.69   152.58   199.92    1.48
+2a + early ADJ pull           mains-off: SMPS B stops 7 ms before A                 ok   325.00   503.30   663.28    1.04
+2a + early pull + balancer    mains-off: SMPS B stops 7 ms before A                 ok     5.39    19.84    21.66    0.05     5.8 /  0.11
+as built                      mains-off: both stop together                         ok   379.50   590.95   780.70    1.23
+2a clamp                      mains-off: both stop together                         ok   349.69   550.12   724.97    1.16
+2a + early ADJ pull           mains-off: both stop together                         ok   326.55   503.19   666.46    1.04
+2a + early pull + balancer    mains-off: both stop together                         ok     3.99    16.17    17.66    0.05     5.8 /  0.11
+as built                      SMPS B alone stops (A stays)                          ok     1521     2985     3573   17.03
+2a clamp                      SMPS B alone stops (A stays)                          ok   515.23   799.53     1055    1.68
+2a + early ADJ pull           SMPS B alone stops (A stays)                          ok   325.00   503.30   663.28    1.04
+2a + early pull + balancer    SMPS B alone stops (A stays)                          ok     5.03    19.27    21.67    0.05     5.8 /  0.12
+as built                      SMPS A alone stops (B stays)                          ok     1519     2989     3575   17.07
+2a clamp                      SMPS A alone stops (B stays)                          ok   350.86   550.06   725.49    1.14
+2a + early ADJ pull           SMPS A alone stops (B stays)                          ok   325.09   503.46   666.01    1.04
+2a + early pull + balancer    SMPS A alone stops (B stays)                          ok     3.98    19.37    20.53    0.05     5.8 /  0.12
+as built                      -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2774     3340   16.88
+2a clamp                      -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2774     3340   13.30
+2a + early ADJ pull           -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2776     3343   13.28
+2a + early pull + balancer    -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1486     2767     3343   11.87    47.7 /  0.52
+as built + SCR cross-trigger  -V crowbar (SCR Q4 fires at 1.6 s)                    ok     9.41    20.28    23.57    0.47
+as built                      +V crowbar (SCR Q2 fires)                             ok     1497     2796     3366   16.93
+2a clamp                      +V crowbar (SCR Q2 fires)                             ok     1497     2796     3366   13.57
+2a + early ADJ pull           +V crowbar (SCR Q2 fires)                             ok     1497     2798     3368   13.55
+2a + early pull + balancer    +V crowbar (SCR Q2 fires)                             ok     1497     2798     3368   12.02    47.8 /  0.55
+as built + SCR cross-trigger  +V crowbar (SCR Q2 fires)                             ok     4.05     9.93    11.88    0.48
+
+=== ti (TI DRV134.LIB; the post-amp is the behavioural OPA1612): option 2a (ADJ tracking clamp) against the PSU as built; no relay ===
+peaks at the un-muted connector (Sense node + 100 pF + 10K per leg); imbal = largest |V+ - |V-|| on the DRV135 rails (master VA) while either is above 2.5 V; state at the end of the run: up, or STALL with the VA rails (the LM1084s held in fold-back, the console never powers up)
+"flat 6 A" = the LM1084 without its fold-back (as sim/psu.cir): what the clamp would leave if the regulators could start from the parked state
+
+-- power-up, 0-1.4 s
+case                                                                             state  diff mV    CM mV   leg mV imbal V
+as built          both SMPS together                                                up     3.95    28.12    30.10    0.11
+2a clamp          both SMPS together                                                up     3.95    28.14    30.11    0.11
+2a clamp, flat 6 A both SMPS together                                               up     3.94    28.52    30.49    0.05
+as built          SMPS B 30 ms late                                                 up   798.04     3098     3141    6.43
+2a clamp          SMPS B 30 ms late                                    STALL +1.3/-2.4    36.37   788.96   796.60    1.52
+2a clamp, flat 6 A SMPS B 30 ms late                                                up    23.38     1903     1912    1.52
+as built          SMPS B 100 ms late                                                up   798.04     4133     4186   13.07
+2a clamp          SMPS B 100 ms late                                   STALL +1.3/-2.4    41.47     1050     1067    1.52
+2a clamp, flat 6 A SMPS B 100 ms late                                               up    59.56     2576     2602    1.52
+as built          SMPS B 300 ms late                                                up   798.04     4382     4431   16.80
+2a clamp          SMPS B 300 ms late                                   STALL +1.3/-2.4    49.00     1125     1146    1.52
+2a clamp, flat 6 A SMPS B 300 ms late                                               up   140.48     2708     2770    1.52
+as built          SMPS A 100 ms late                                                up   802.90     3969     4033   13.11
+2a clamp          SMPS A 100 ms late                                   STALL +2.6/-1.1    49.51     1099     1111    1.56
+2a clamp, flat 6 A SMPS A 100 ms late                                               up    44.92     2239     2258    0.20
+as built          SMPS A 300 ms late                                                up   802.90     4225     4277   16.83
+2a clamp          SMPS A 300 ms late                                   STALL +2.6/-1.1    51.56     1153     1167    1.56
+2a clamp, flat 6 A SMPS A 300 ms late                                               up   115.30     2359     2410    0.20
+as built          together, ADJ caps 47u +20 % / -20 %                              up   112.56   284.23   285.42    3.35
+2a clamp          together, ADJ caps 47u +20 % / -20 %                              up   112.85   284.20   285.39    1.12
+2a clamp, flat 6 A together, ADJ caps 47u +20 % / -20 %                             up   112.26   283.73   284.92    1.11
+as built          together, SMPS rise 20 ms                            STALL +0.3/-3.5    84.19   485.65   518.36    3.23
+2a clamp          together, SMPS rise 20 ms                            STALL +1.3/-2.4    35.44   188.94   201.20    0.02
+2a clamp, flat 6 A together, SMPS rise 20 ms                                        up     3.97    25.58    27.56    0.05
+as built          together, SMPS rise 10 ms                            STALL +3.5/-0.3    85.14   453.91   487.15    3.16
+2a clamp          together, SMPS rise 10 ms                            STALL +2.6/-1.1    48.37   242.56   259.69    1.54
+2a clamp, flat 6 A together, SMPS rise 10 ms                                        up     4.00    21.77    23.77    0.05
+as built          together, LM1084 limits x0.8                         STALL +0.3/-3.4   584.74   931.69     1216    3.11
+2a clamp          together, LM1084 limits x0.8                         STALL +1.3/-2.4   320.92   540.16   694.41    1.14
+2a clamp, flat 6 A together, LM1084 limits x0.8                                     up     3.94    28.98    30.95    0.06
+as built          together, LM1084 limits x0.69 (the 5 V minimum)      STALL +0.3/-3.4    80.22   327.98   363.31    3.05
+2a clamp          together, LM1084 limits x0.69 (the 5 V minimum)      STALL +1.3/-2.4    47.12   124.36   138.87    0.24
+2a clamp, flat 6 A together, LM1084 limits x0.69 (the 5 V minimum)                  up     3.94    29.42    31.39    0.11
+as built          SMPS B 300 ms late, LM1084 limits x0.8               STALL +0.3/-3.4   561.27     3276     3533    5.92
+2a clamp          SMPS B 300 ms late, LM1084 limits x0.8               STALL +1.3/-2.4    49.00     1128     1148    1.52
+2a clamp, flat 6 A SMPS B 300 ms late, LM1084 limits x0.8                           up   140.44     2693     2754    1.52
+
+-- power-down and faults at 1.6 s (both SMPS up together at 0), 1.59-2.2 s
+case                                                                             state  diff mV    CM mV   leg mV imbal V  balancer peak W / J
+as built                      mains-off: SMPS A (+V) stops 16 ms before B              ok     1393     2132     2820    4.81
+2a clamp                      mains-off: SMPS A (+V) stops 16 ms before B              ok   345.93   540.88   707.77    1.14
+2a + early ADJ pull           mains-off: SMPS A (+V) stops 16 ms before B              ok   314.32   493.95   645.59    1.04
+2a + early pull + balancer    mains-off: SMPS A (+V) stops 16 ms before B              ok    47.39   112.75   113.84    0.05     5.8 /  0.12
+as built                      mains-off: SMPS A stops 7 ms before B                 ok   839.94     1279     1689    2.79
+2a clamp                      mains-off: SMPS A stops 7 ms before B                 ok   346.15   540.87   707.63    1.14
+2a + early ADJ pull           mains-off: SMPS A stops 7 ms before B                 ok   314.32   493.95   645.59    1.04
+2a + early pull + balancer    mains-off: SMPS A stops 7 ms before B                 ok    47.39   112.75   113.84    0.05     5.8 /  0.12
+as built                      mains-off: SMPS B stops 7 ms before A                 ok    49.26   150.76   173.82    1.76
+2a clamp                      mains-off: SMPS B stops 7 ms before A                 ok    49.31   150.90   173.95    1.48
+2a + early ADJ pull           mains-off: SMPS B stops 7 ms before A                 ok   314.04   493.99   645.50    1.04
+2a + early pull + balancer    mains-off: SMPS B stops 7 ms before A                 ok    47.40   107.13   109.42    0.05     5.8 /  0.12
+as built                      mains-off: both stop together                         ok   371.81   578.75   758.21    1.23
+2a clamp                      mains-off: both stop together                         ok   346.18   540.87   707.47    1.16
+2a + early ADJ pull           mains-off: both stop together                         ok   314.31   493.94   645.50    1.04
+2a + early pull + balancer    mains-off: both stop together                         ok    47.39    32.83    34.79    0.05     5.8 /  0.11
+as built                      SMPS B alone stops (A stays)                          ok     1407     2726     3267   17.03
+2a clamp                      SMPS B alone stops (A stays)                          ok   465.04   786.06     1010    1.68
+2a + early ADJ pull           SMPS B alone stops (A stays)                          ok   314.04   493.99   645.50    1.04
+2a + early pull + balancer    SMPS B alone stops (A stays)                          ok    47.40   114.66   117.28    0.05     5.8 /  0.15
+as built                      SMPS A alone stops (B stays)                          ok     1431     2708     3262   17.07
+2a clamp                      SMPS A alone stops (B stays)                          ok   346.02   540.78   707.59    1.14
+2a + early ADJ pull           SMPS A alone stops (B stays)                          ok   314.32   493.95   645.59    1.04
+2a + early pull + balancer    SMPS A alone stops (B stays)                          ok    47.39   119.30   120.07    0.05     5.8 /  0.15
+as built                      -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1361     2509     3025   16.88
+2a clamp                      -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1361     2509     3026   13.29
+2a + early ADJ pull           -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1361     2511     3028   13.28
+2a + early pull + balancer    -V crowbar (SCR Q4 fires at 1.6 s)                    ok     1361     2511     3028   11.87    47.7 /  0.57
+as built + SCR cross-trigger  -V crowbar (SCR Q4 fires at 1.6 s)                    ok    47.30    14.63    35.25    0.46
+as built                      +V crowbar (SCR Q2 fires)                             ok     1398     2506     3040   16.93
+2a clamp                      +V crowbar (SCR Q2 fires)                             ok     1398     2506     3040   13.56
+2a + early ADJ pull           +V crowbar (SCR Q2 fires)                             ok     1398     2508     3043   13.55
+2a + early pull + balancer    +V crowbar (SCR Q2 fires)                             ok     1398     2508     3043   12.02    47.8 /  0.60
+as built + SCR cross-trigger  +V crowbar (SCR Q2 fires)                             ok    47.27    12.15    34.68    0.48

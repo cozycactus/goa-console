@@ -1,0 +1,430 @@
+om_ctrl.py (round 3, item ctrl), ngspice ** ngspice-46 : Circuit level simulation - every run checked: no abort / timestep / singular-matrix message, time vector to tstop, no interp / linearize
+
+=== (1) control() against sim/mute.cir v5 (its own cases: rails from 0 in 50 ms, collapse 17 -> 0 V over 200 ms at 3 s,
+    20 ms dip of both rails to +/-12 V at 3 s, 2 s ramp; six coils, L = 1 H, criteria 7.3 mA close / 0.91 mA open as mute.cir).
+    om_ctrl = component-level control (master.net values), sim/mute.cir = its echo lines (scratch copy run 2026-11-13). Times in s.
+case                                    om_ctrl     mute.cir   other (om_ctrl)
+power-up: coil closes                   2.79569      2.80009   both rails past threshold at 0.0420 s -> close 2.7537 s later; MUTE_T 6.195 V at MUTE_GO's rise
+both collapse: coil opens               3.03389      3.03389   RAIL_OK low 3.03255, RLY_DRV released 3.03257, K1 NO open 3.03434, NC closed 3.03460; rails at the coil's open +14.12 / -14.12 V (mute.cir 14.1193 / -14.1193)
++V lost: coil opens                     3.04207      3.04211   RAIL_OK low 3.04077, RLY_DRV released 3.04078, K1 NO open 3.04253, NC closed 3.04279; rails at the coil's open +13.42 / -17.00 V (mute.cir 13.4207 / -17)
+-V lost: coil opens                     3.03361      3.03362   RAIL_OK low 3.03215, RLY_DRV released 3.03217, K1 NO open 3.03404, NC closed 3.03430; rails at the coil's open +17.00 / -14.14 V (mute.cir 17 / -14.1423)
+20 ms dip: coil opens                   3.00144      3.00145   RAIL_OK low 3.00000, RLY_DRV released 3.00000, K1 NO open 3.00188, NC closed 3.00213; rails at the coil's open +12.00 / -12.00 V (mute.cir - / -)
+20 ms dip: coil re-closes               5.77371      5.77718   (dip ended 3.02 s)
+2 s ramp: coil closes                   4.45259      4.45650   
+   (+V reached 14 V)                    1.64706      1.64706
+steady play state (om_ctrl): +VL 16.847 V, RAIL_OK 16.809 V, MUTE_GO 8.824 V, RLY_B 0.800 V, VREF6 6.195 V;
+  Q1 base current 1.54 mA (R59 in, R240 out) for six coils of 53.8 mA: forced beta 35 (spec section 8 says "3.3 mA base current": wrong, see caveats)
+worst coil current before 1.5 s: 0.001 uA (mute.cir: 0.001 uA)
+
+=== (2) G6K-2F-Y DC12 timing (ESTIMATES: L not published; thresholds from the catalogue figure p.4, mean line;
+    mechanics 1.3 typ / 3.0 max ms after the threshold, NO -> NC transit 0.3 ms; no bounce; commit 1)
+  (a) datasheet test circuit (12 V straight onto the coil, no diode, 23 C; p.1: operate 3 ms max, release 3 ms max;
+      p.5 histogram 1.2-1.8 ms): operate = 12 V on -> NO closed; release = 12 V off -> NO open / NC closed, ms
+      L 0.4 H, mechanics typ: operate  1.50, release NO open  1.01 / NC closed  1.31
+      L 0.4 H, mechanics max: operate  2.84, release NO open  2.71 / NC closed  3.01
+      L 1.0 H, mechanics typ: operate  1.50, release NO open  1.02 / NC closed  1.32
+      L 1.0 H, mechanics max: operate  2.60, release NO open  2.72 / NC closed  3.02
+      L 3.0 H, mechanics typ: operate  2.86, release NO open  1.05 / NC closed  1.35   <- FLAG: the coil alone needs 2.5 ms (mean pick-up) / 3.7 ms (80 %) to pick up: L = 3 H cannot meet p.1 / p.5 unless the open-armature inductance is lower
+      L 3.0 H, mechanics max: operate  2.86, release NO open  2.75 / NC closed  3.05   <- FLAG: the coil alone needs 2.5 ms (mean pick-up) / 3.7 ms (80 %) to pick up: L = 3 H cannot meet p.1 / p.5 unless the open-armature inductance is lower
+  (b) in the circuit (control() on a stiff +/-17 V bus; 560R + 1N4148 across the coil alone). Release: -VBUS stepped to
+      -12 V, times after RAIL_OK falls (V(rail_ok) < 0). Operate: MUTE_T released 50 mV under VREF6, times after
+      RLY_DRV is pulled low (< 8.5 V). Coil current before the release, thresholds (mean line at T), ms:
+        L H  T C mech  I0 mA  pu mA  do mA |  drop NO open NC closed | NC open NO closed
+        0.4    0  max   9.57   6.14   1.97 |  0.47    3.17      3.47 |    2.44      2.75
+        0.4   25  max   8.92   6.04   1.98 |  0.40    3.11      3.41 |    2.45      2.75
+        0.4   70  max   7.95   5.89   2.00 |  0.32    3.02      3.33 |    2.47      2.77
+        0.4    0  typ   9.57   6.14   1.97 |  0.47    1.47      1.77 |    1.10      1.40
+        0.4   25  typ   8.92   6.04   1.98 |  0.40    1.41      1.71 |    1.11      1.41
+        0.4   70  typ   7.95   5.89   2.00 |  0.32    1.32      1.62 |    1.12      1.42
+        1.0    0  max   9.57   6.14   1.97 |  1.17    3.87      4.17 |    2.05      2.36
+        1.0   25  max   8.92   6.04   1.98 |  1.01    3.71      4.01 |    2.07      2.37
+        1.0   70  max   7.95   5.89   2.00 |  0.80    3.50      3.80 |    2.11      2.41
+        1.0    0  typ   9.57   6.14   1.97 |  1.17    2.17      2.47 |    0.95      1.25
+        1.0   25  typ   8.92   6.04   1.98 |  1.01    2.01      2.31 |    0.97      1.27
+        1.0   70  typ   7.95   5.89   2.00 |  0.80    1.80      2.10 |    1.01      1.31
+        3.0    0  max   9.57   6.14   1.97 |  3.50    6.20      6.50 |    1.93      2.14  (operate mech floored at 0.4 ms, see (a))
+        3.0   25  max   8.92   6.04   1.98 |  3.03    5.73      6.03 |    1.98      2.18  (operate mech floored at 0.4 ms, see (a))
+        3.0   70  max   7.95   5.89   2.00 |  2.39    5.09      5.39 |    2.09      2.29  (operate mech floored at 0.4 ms, see (a))
+        3.0    0  typ   9.57   6.14   1.97 |  3.50    4.49      4.79 |    1.93      2.14  (operate mech floored at 0.4 ms, see (a))
+        3.0   25  typ   8.92   6.04   1.98 |  3.03    4.02      4.33 |    1.98      2.18  (operate mech floored at 0.4 ms, see (a))
+        3.0   70  typ   7.95   5.89   2.00 |  2.39    3.39      3.69 |    2.09      2.29  (operate mech floored at 0.4 ms, see (a))
+
+=== (3) THE DIP TABLE: control() on the master rails (ideal +/-VBUS sources; R1 / R2 1R + C1 / C2 470u, VP, VM and VL
+    networks as built), one rail dipping (20 us edges) while the other stays at 17 V, starting (a) 0.1 s or (b) 60 s after
+    un-mute. Six G6Ks at 25 C (mean thresholds), L 0.4 / 1 / 3 H, mechanics typ (1.3 ms) / max (3 ms), commit 1, no bounce.
+    Initial state: MUTE_T set by .ic (the op then holds it there, every other node at its steady value): (a) 6.4173 V = MUTE_T 0.1 s after
+    MUTE_GO's rise in the simulated power-up of (1); (b) 16.1145 V = the DC state (60 s is 13.5 x the 4.44 s time constant
+    C57 x (R55 || R57): within 2 uV of it). Levels: 12 V magnitude, and 0.1 V past this model's thresholds (+13.534 / -14.266 V,
+    found by slow ramps): +13.434 / -14.166 V.
+    Re-arm check (+VBUS 12 V for 20 ms from (b), run to 3.3 s): MUTE_GO back 2.7528 s after the dip, analytic 2.7608 s; K1 (1 H typ) NO closed 2.7539 s after.
+    Columns: RAIL_OK low (ms, V < 0); MUTE_GO low (ms; "-" = stays high); MUTE_T min (V); RLY_DRV released (ms, V > 8.5 V);
+    drive back = RLY_DRV pulled low again after the dip ends (ms) or, when the timer re-armed, "RA x.xxx s" (analytic
+    charge from MUTE_T at the window end, checked above); then per relay the NO-open and NC-closed intervals, ms from the
+    dip start ("RA" = until the re-arm; "-" = the contact never moved). Window: the dip + 20 ms.
+
+  (a) 0.1 s after un-mute, +VBUS to +12.000 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.09       -   6.23    0.09  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.19  20.06+   6.01   20.19 RA 0.104 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    0.3   0.29  20.16+   5.81   20.29 RA 0.221 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    0.5   0.49  20.36+   5.40   20.49 RA 0.443 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    1.0   0.99  20.86+   4.40   20.99 RA 0.937 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    2.0   1.99  21.86+   2.56   21.99 RA 1.732 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    3.0   2.99  22.86+   0.88   22.99 RA 2.349 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    4.0   3.99  23.86+  -0.61   23.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    5.0   4.99  24.86+  -0.64   24.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    7.0   6.99  26.86+  -0.64   26.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   10.0   9.99  29.86+  -0.64   29.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   20.0  19.99  39.86+  -0.64   39.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.04-RA
+
+  (a) 0.1 s after un-mute, +VBUS to +13.434 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.08       -   6.25    0.08  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.18  20.06+   6.04   20.18 RA 0.090 s | 1.43-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.05-RA
+    0.3   0.28  20.16+   5.83   20.28 RA 0.208 s | 1.43-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    0.5   0.48  20.36+   5.42   20.48 RA 0.431 s | 1.43-RA / 1.72-RA | 3.12-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.05-RA
+    1.0   0.98  20.86+   4.43   20.98 RA 0.927 s | 1.43-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    2.0   1.98  21.86+   2.58   21.98 RA 1.724 s | 1.43-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.05-RA
+    3.0   2.98  22.86+   0.90   22.98 RA 2.342 s | 1.43-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.74-RA / 6.05-RA
+    4.0   3.98  23.86+  -0.60   23.98 RA 2.761 s | 1.43-RA / 1.72-RA | 3.12-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    5.0   4.98  24.86+  -0.64   24.98 RA 2.761 s | 1.43-RA / 1.72-RA | 3.12-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    7.0   6.98  26.86+  -0.64   26.98 RA 2.761 s | 1.43-RA / 1.72-RA | 3.12-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   10.0   9.98  29.86+  -0.64   29.98 RA 2.761 s | 1.43-RA / 1.72-RA | 3.12-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   20.0  19.98  39.86+  -0.64   39.98 RA 2.761 s | 1.43-RA / 1.72-RA | 3.12-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+
+  (a) 0.1 s after un-mute, -VBUS to -12.000 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.10       -   6.22    0.10  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.20  20.08+   6.02   20.19 RA 0.101 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    0.3   0.30  20.18+   5.83   20.29 RA 0.208 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.33-RA | 5.74-RA / 6.04-RA
+    0.5   0.50  20.38+   5.47   20.49 RA 0.403 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.02-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    1.0   1.00  20.88+   4.66   20.99 RA 0.817 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.33-RA | 5.74-RA / 6.04-RA
+    2.0   2.00  21.88+   3.21   21.99 RA 1.467 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    3.0   3.00  22.88+   1.92   22.99 RA 1.979 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    4.0   4.00  23.88+   0.74   23.99 RA 2.397 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    5.0   5.00  24.88+  -0.32   24.99 RA 2.742 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    7.0   7.00  26.88+  -0.62   26.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   10.0  10.00  29.88+  -0.62   29.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   20.0  20.00  39.88+  -0.62   39.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+
+  (a) 0.1 s after un-mute, -VBUS to -14.166 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.08       -   6.25    0.08  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.18  20.07+   6.05   20.18 RA 0.086 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    0.3   0.28  20.17+   5.85   20.28 RA 0.198 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    0.5   0.48  20.37+   5.47   20.48 RA 0.405 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    1.0   0.98  20.87+   4.57   20.98 RA 0.857 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    2.0   1.98  21.87+   2.95   21.98 RA 1.574 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    3.0   2.98  22.87+   1.49   22.98 RA 2.134 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    4.0   3.98  23.87+   0.17   23.98 RA 2.588 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    5.0   4.98  24.87+  -0.63   24.98 RA 2.761 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    7.0   6.98  26.87+  -0.63   26.98 RA 2.761 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   10.0   9.98  29.87+  -0.63   29.98 RA 2.761 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   20.0  19.98  39.87+  -0.63   39.98 RA 2.761 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+
+  (b) 60 s after un-mute, +VBUS to +12.000 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.09       -  15.83    0.09  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.19       -  15.53    0.19  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.3   0.29       -  15.23    0.29  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.5   0.49       -  14.65    0.49  +0.01 ms | 1.42-2.89 / 1.72-2.59 | 3.12-5.94 / 3.42-5.64 | - / - | - / - | - / - | - / -
+    1.0   0.99       -  13.23    0.99  +0.01 ms | 1.42-2.89 / 1.72-2.59 | 3.12-5.94 / 3.42-5.64 | - / - | - / - | - / - | - / -
+    2.0   1.99       -  10.58    1.99  +0.01 ms | 1.42-3.42 / 1.72-3.13 | 3.12-5.94 / 3.42-5.64 | 2.02-3.26 / 2.32-2.97 | 3.72-5.81 / 4.03-5.50 | - / - | - / -
+    3.0   2.99       -   8.17    2.99  +0.01 ms | 1.42-4.42 / 1.72-4.12 | 3.12-5.94 / 3.42-5.64 | 2.02-4.28 / 2.32-3.99 | 3.73-5.80 / 4.03-5.51 | - / - | - / -
+    4.0   3.99  20.08+   5.98   23.99 RA 0.126 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    5.0   4.99  21.08+   3.99   24.99 RA 1.130 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    7.0   6.99  23.08+   0.54   26.99 RA 2.466 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   10.0   9.99  26.08+  -0.64   29.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   20.0  19.99  36.08+  -0.64   39.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.73-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+
+  (b) 60 s after un-mute, +VBUS to +13.434 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.08       -  15.87    0.08  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.18       -  15.57    0.18  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.3   0.28       -  15.27    0.28  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.5   0.48       -  14.68    0.48  +0.00 ms | 1.42-2.89 / 1.72-2.60 | 3.13-5.94 / 3.43-5.64 | - / - | - / - | - / - | - / -
+    1.0   0.98       -  13.26    0.98  +0.00 ms | 1.42-2.89 / 1.72-2.60 | 3.13-5.94 / 3.43-5.64 | - / - | - / - | - / - | - / -
+    2.0   1.98       -  10.61    1.98  +0.00 ms | 1.42-3.42 / 1.72-3.12 | 3.13-5.94 / 3.43-5.64 | 2.03-3.26 / 2.33-2.96 | 3.73-5.81 / 4.03-5.51 | - / - | - / -
+    3.0   2.98       -   8.20    2.98  +0.00 ms | 1.42-4.42 / 1.72-4.12 | 3.13-5.94 / 3.43-5.64 | 2.03-4.28 / 2.33-3.98 | 3.73-5.81 / 4.03-5.51 | - / - | - / -
+    4.0   3.98  20.08+   6.00   23.98 RA 0.110 s | 1.42-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    5.0   4.98  21.08+   4.01   24.98 RA 1.118 s | 1.42-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    7.0   6.98  23.08+   0.56   26.98 RA 2.458 s | 1.42-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   10.0   9.98  26.08+  -0.64   29.98 RA 2.761 s | 1.42-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   20.0  19.98  36.08+  -0.64   39.98 RA 2.761 s | 1.42-RA / 1.72-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+
+  (b) 60 s after un-mute, -VBUS to -12.000 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.10       -  15.82    0.10  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.20       -  15.53    0.20  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.3   0.30       -  15.25    0.30  +0.01 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.5   0.50       -  14.72    0.50  +0.01 ms | 1.42-2.89 / 1.72-2.59 | 3.12-5.94 / 3.42-5.64 | - / - | - / - | - / - | - / -
+    1.0   1.00       -  13.47    1.00  +0.01 ms | 1.42-2.89 / 1.72-2.59 | 3.12-5.94 / 3.42-5.63 | - / - | - / - | - / - | - / -
+    2.0   2.00       -  11.22    2.00  +0.01 ms | 1.42-3.42 / 1.72-3.13 | 3.12-5.94 / 3.42-5.63 | 2.02-3.26 / 2.32-2.97 | 3.72-5.80 / 4.03-5.50 | - / - | - / -
+    3.0   3.00       -   9.19    3.00  +0.01 ms | 1.42-4.42 / 1.72-4.12 | 3.12-5.94 / 3.42-5.64 | 2.02-4.29 / 2.32-3.99 | 3.72-5.80 / 4.03-5.51 | - / - | - / -
+    4.0   4.00       -   7.35    4.00  +0.01 ms | 1.42-5.42 / 1.72-5.12 | 3.12-6.77 / 3.42-6.47 | 2.02-5.29 / 2.32-4.99 | 3.72-6.39 / 4.03-6.09 | 4.03-5.97 / 4.34-5.77 | 5.74-6.44 / 6.04-6.24
+    5.0   5.00  20.31+   5.68   24.99 RA 0.291 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+    7.0   7.00  22.31+   2.78   26.99 RA 1.642 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   10.0  10.00  25.31+  -0.60   29.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+   20.0  20.00  35.31+  -0.62   39.99 RA 2.761 s | 1.42-RA / 1.72-RA | 3.12-RA / 3.42-RA | 2.02-RA / 2.32-RA | 3.72-RA / 4.03-RA | 4.03-RA / 4.34-RA | 5.74-RA / 6.04-RA
+
+  (b) 60 s after un-mute, -VBUS to -14.166 V
+     ms    ROK  GO low MT min DRV rel      back | 0.4 H typ: NO open / NC closed | 0.4 H max: NO open / NC closed | 1.0 H typ: NO open / NC closed | 1.0 H max: NO open / NC closed | 3.0 H typ: NO open / NC closed | 3.0 H max: NO open / NC closed
+    0.1   0.08       -  15.87    0.08  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.2   0.18       -  15.57    0.18  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.3   0.28       -  15.29    0.28  +0.00 ms | - / - | - / - | - / - | - / - | - / - | - / -
+    0.5   0.48       -  14.73    0.48  +0.00 ms | 1.42-2.90 / 1.73-2.60 | 3.13-5.94 / 3.43-5.64 | - / - | - / - | - / - | - / -
+    1.0   0.98       -  13.40    0.98  +0.00 ms | 1.43-2.90 / 1.73-2.60 | 3.13-5.94 / 3.43-5.64 | - / - | - / - | - / - | - / -
+    2.0   1.98       -  10.98    1.98  +0.00 ms | 1.43-3.42 / 1.73-3.12 | 3.13-5.94 / 3.43-5.65 | 2.03-3.25 / 2.33-2.95 | 3.73-5.81 / 4.03-5.51 | - / - | - / -
+    3.0   2.98       -   8.78    2.98  +0.00 ms | 1.43-4.41 / 1.73-4.12 | 3.13-5.94 / 3.43-5.64 | 2.03-4.28 / 2.33-3.98 | 3.73-5.81 / 4.03-5.51 | - / - | - / -
+    4.0   3.98       -   6.79    3.98  +0.00 ms | 1.43-5.41 / 1.73-5.11 | 3.13-6.76 / 3.43-6.46 | 2.03-5.28 / 2.33-4.98 | 3.73-6.38 / 4.03-6.08 | 4.04-5.96 / 4.34-5.76 | 5.75-6.45 / 6.05-6.25
+    5.0   4.98  20.68+   4.98   24.98 RA 0.658 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+    7.0   6.98  22.68+   1.84   26.98 RA 2.007 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   10.0   9.98  25.68+  -0.63   29.98 RA 2.761 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+   20.0  19.98  35.68+  -0.63   39.98 RA 2.761 s | 1.43-RA / 1.73-RA | 3.13-RA / 3.43-RA | 2.03-RA / 2.33-RA | 3.73-RA / 4.03-RA | 4.04-RA / 4.34-RA | 5.75-RA / 6.05-RA
+
+=== (3b) sensitivity, start (b) (60 s after un-mute): commit 0 (a coil current back past the other threshold before the
+    leaving contact moves cancels the transfer) against commit 1 (the table above). NC closed intervals, ms from the dip
+    start, per relay; only the dips whose drive returned at once (no re-arm).
+  n  -12.000 V   0.1 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  n  -12.000 V   0.2 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  n  -12.000 V   0.3 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  n  -12.000 V   0.5 ms | - (1.72-2.59) | - (3.42-5.64) | - (-) | - (-) | - (-) | - (-)
+  n  -12.000 V   1.0 ms | - (1.72-2.59) | - (3.42-5.63) | - (-) | - (-) | - (-) | - (-)
+  n  -12.000 V   2.0 ms | 1.72-3.13 (1.72-3.13) | - (3.42-5.63) | 2.32-2.97 (2.32-2.97) | - (4.03-5.50) | - (-) | - (-)
+  n  -12.000 V   3.0 ms | 1.72-4.12 (1.72-4.12) | 3.42-5.64 (3.42-5.64) | 2.32-3.99 (2.32-3.99) | - (4.03-5.51) | - (-) | - (-)
+  n  -12.000 V   4.0 ms | 1.72-5.13 (1.72-5.12) | 3.42-6.47 (3.42-6.47) | 2.32-4.99 (2.32-4.99) | 4.03-6.10 (4.03-6.09) | 4.34-5.78 (4.34-5.77) | - (6.04-6.24)
+  n  -14.166 V   0.1 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  n  -14.166 V   0.2 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  n  -14.166 V   0.3 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  n  -14.166 V   0.5 ms | - (1.73-2.60) | - (3.43-5.64) | - (-) | - (-) | - (-) | - (-)
+  n  -14.166 V   1.0 ms | - (1.73-2.60) | - (3.43-5.64) | - (-) | - (-) | - (-) | - (-)
+  n  -14.166 V   2.0 ms | 1.73-3.12 (1.73-3.12) | - (3.43-5.65) | 2.33-2.96 (2.33-2.95) | - (4.03-5.51) | - (-) | - (-)
+  n  -14.166 V   3.0 ms | 1.73-4.12 (1.73-4.12) | 3.43-5.65 (3.43-5.64) | 2.33-3.98 (2.33-3.98) | - (4.03-5.51) | - (-) | - (-)
+  n  -14.166 V   4.0 ms | 1.73-5.12 (1.73-5.11) | 3.43-6.46 (3.43-6.46) | 2.33-4.98 (2.33-4.98) | 4.04-6.08 (4.03-6.08) | 4.35-5.77 (4.34-5.76) | - (6.05-6.25)
+  p  +12.000 V   0.1 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  p  +12.000 V   0.2 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  p  +12.000 V   0.3 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  p  +12.000 V   0.5 ms | - (1.72-2.59) | - (3.42-5.64) | - (-) | - (-) | - (-) | - (-)
+  p  +12.000 V   1.0 ms | - (1.72-2.59) | - (3.42-5.64) | - (-) | - (-) | - (-) | - (-)
+  p  +12.000 V   2.0 ms | 1.72-3.13 (1.72-3.13) | - (3.42-5.64) | 2.32-2.97 (2.32-2.97) | - (4.03-5.50) | - (-) | - (-)
+  p  +12.000 V   3.0 ms | 1.72-4.13 (1.72-4.12) | 3.42-5.64 (3.42-5.64) | 2.32-3.99 (2.32-3.99) | - (4.03-5.51) | - (-) | - (-)
+  p  +13.434 V   0.1 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  p  +13.434 V   0.2 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  p  +13.434 V   0.3 ms | - (-) | - (-) | - (-) | - (-) | - (-) | - (-)
+  p  +13.434 V   0.5 ms | - (1.72-2.60) | - (3.43-5.64) | - (-) | - (-) | - (-) | - (-)
+  p  +13.434 V   1.0 ms | - (1.72-2.60) | - (3.43-5.64) | - (-) | - (-) | - (-) | - (-)
+  p  +13.434 V   2.0 ms | 1.72-3.12 (1.72-3.12) | - (3.43-5.64) | 2.33-2.96 (2.33-2.96) | - (4.03-5.51) | - (-) | - (-)
+  p  +13.434 V   3.0 ms | 1.72-4.12 (1.72-4.12) | 3.43-5.64 (3.43-5.64) | 2.33-3.99 (2.33-3.98) | - (4.03-5.51) | - (-) | - (-)
+  (each cell: commit 0 (commit 1); columns L 0.4 typ, 0.4 max, 1 typ, 1 max, 3 typ, 3 max)
+
+=== (5) the bus: om_rails.py's full PSU + 2 m cable + console (beh0 DUT; as built, no relay), each event once from power-up,
+    the event at 1.6 s (power-up events from 0); +/-VBUS at J1 after D1 / D2 cached in raw/om_ctrl_bus/<event>.npz (decimated to 1 mV)
+    and replayed by bus_pwl() as PWL sources (the reduction). Validation, main L Sense first move > 10 mV after the -V crowbar:
+    full model (this run, beh0) 1.98 ms; reduction beh0 1.98 ms, bds0 3.45 ms; crow_realbus.log +1.98 / +3.45 ms (asserted within 0.1 ms).
+    Events (bus minimum after the event, V):
+      crow_n         -V crowbar (SCR Q4 fires)                        +VBUS min +16.72 V, -VBUS max  +0.15 V
+      crow_p         +V crowbar (SCR Q2 fires)                        +VBUS min  -0.16 V, -VBUS max -16.76 V
+      off_pfirst     mains-off, +V unit stops 16 ms first             +VBUS min  -0.30 V, -VBUS max  -1.44 V
+      off_nfirst     mains-off, -V unit stops 16 ms first             +VBUS min  +1.42 V, -VBUS max  +0.23 V
+      off_tog        mains-off, both units stop together              +VBUS min  -0.05 V, -VBUS max  -1.10 V
+      lrs_a          one LRS stops: A (+V); B stays                   +VBUS min  -0.31 V, -VBUS max -16.76 V
+      lrs_b          one LRS stops: B (-V); A stays                   +VBUS min +16.72 V, -VBUS max  +0.31 V
+      sag_13.8_20    +V SMPS sag for 20 ms aimed at +VBUS 13.8 V      +VBUS min +13.74 V, -VBUS max -16.76 V
+      sag_13.8_50    +V SMPS sag for 50 ms aimed at +VBUS 13.8 V      +VBUS min +13.72 V, -VBUS max -16.76 V
+      sag_13.8_100   +V SMPS sag for 100 ms aimed at +VBUS 13.8 V     +VBUS min +13.72 V, -VBUS max -16.76 V
+      sag_14.0_20    +V SMPS sag for 20 ms aimed at +VBUS 14.0 V      +VBUS min +13.93 V, -VBUS max -16.76 V
+      sag_14.0_50    +V SMPS sag for 50 ms aimed at +VBUS 14.0 V      +VBUS min +13.92 V, -VBUS max -16.76 V
+      sag_14.0_100   +V SMPS sag for 100 ms aimed at +VBUS 14.0 V     +VBUS min +13.92 V, -VBUS max -16.76 V
+      sag_14.3_20    +V SMPS sag for 20 ms aimed at +VBUS 14.3 V      +VBUS min +14.23 V, -VBUS max -16.76 V
+      sag_14.3_50    +V SMPS sag for 50 ms aimed at +VBUS 14.3 V      +VBUS min +14.22 V, -VBUS max -16.76 V
+      sag_14.3_100   +V SMPS sag for 100 ms aimed at +VBUS 14.3 V     +VBUS min +14.22 V, -VBUS max -16.76 V
+      sag_14.6_20    +V SMPS sag for 20 ms aimed at +VBUS 14.6 V      +VBUS min +14.53 V, -VBUS max -16.76 V
+      sag_14.6_50    +V SMPS sag for 50 ms aimed at +VBUS 14.6 V      +VBUS min +14.52 V, -VBUS max -16.76 V
+      sag_14.6_100   +V SMPS sag for 100 ms aimed at +VBUS 14.6 V     +VBUS min +14.52 V, -VBUS max -16.76 V
+      open_p_2       +V conductor open at J1 for 2 ms                 +VBUS min +15.28 V, -VBUS max -16.76 V
+      open_p_5       +V conductor open at J1 for 5 ms                 +VBUS min +14.20 V, -VBUS max -16.76 V
+      open_p_10      +V conductor open at J1 for 10 ms                +VBUS min +12.47 V, -VBUS max -16.76 V
+      open_p_20      +V conductor open at J1 for 20 ms                +VBUS min  +9.10 V, -VBUS max -16.76 V
+      open_p_50      +V conductor open at J1 for 50 ms                +VBUS min  -0.16 V, -VBUS max -16.76 V
+      open_n_2       -V conductor open at J1 for 2 ms                 +VBUS min +16.72 V, -VBUS max -15.50 V
+      open_n_5       -V conductor open at J1 for 5 ms                 +VBUS min +16.72 V, -VBUS max -14.56 V
+      open_n_10      -V conductor open at J1 for 10 ms                +VBUS min +16.72 V, -VBUS max -13.03 V
+      open_n_20      -V conductor open at J1 for 20 ms                +VBUS min +16.72 V, -VBUS max  -9.97 V
+      open_n_50      -V conductor open at J1 for 50 ms                +VBUS min +16.72 V, -VBUS max  +0.15 V
+      ramp2s         power-up, both LRS ramping over 2 s              (power-up: cached from t = 0, 52 points)
+      late_p_10      power-up, +V 10 ms late                          (power-up: cached from t = 0, 190 points)
+      late_n_10      power-up, -V 10 ms late                          (power-up: cached from t = 0, 187 points)
+      late_p_100     power-up, +V 100 ms late                         (power-up: cached from t = 0, 252 points)
+      late_n_100     power-up, -V 100 ms late                         (power-up: cached from t = 0, 249 points)
+      late_p_300     power-up, +V 300 ms late                         (power-up: cached from t = 0, 293 points)
+      late_n_300     power-up, -V 300 ms late                         (power-up: cached from t = 0, 292 points)
+
+=== (6) THE COMMON TIMING TABLE (intervals in ms after the event starts: the SCR firing, the SMPS output starting to
+    fall, the sag or the J1 opening starting; "end" = until the window ends: crowbar, sag, J1 the event + 60 ms, mains-off
+    and LRS + 300 ms). Component-level control (om_ctrl) on the replayed bus, MUTE_T at its 60 s state; G6K at 25 C mean
+    thresholds, commit 1, no bounce (ESTIMATES: L not published). RAIL_OK low = V < 0; MUTE_GO low = V < 0; Q1 off =
+    RLY_DRV above half of +VBUS. PhotoMOS: photomos()'s state machine (pm_track) on the LED current of a c1 string
+    (+VBUS - 1120R - 4 LEDs - RLY_DRV, 10.8 mA) or a c3 A string (1360R, 8.7 mA; c3's bbm network NOT modelled); B and
+    the phones part on the c3 current. "A open" / "B closed" / "phones open" intervals; outside them A conducts.
+    crow_n         RAIL_OK low 0.01-12.27; MUTE_GO low from 8.89; Q1 off 0.01-0.69,8.89-end
+                     G6K 0.4 H: NO open typ 1.41-2.88,10.30-end, max 3.11-5.93,12.00-end; NC closed typ 1.71-2.58,10.59-end, max 3.41-5.63,12.30-end
+                     G6K 1.0 H: NO open typ 10.90-end, max 12.60-end; NC closed typ 11.19-end, max 12.89-end
+                     G6K 3.0 H: NO open typ 12.88-end, max 14.59-end; NC closed typ 13.18-end, max 14.88-end
+                     A c1 AQW212S open: typ 0 C 0.12-0.86,9.00-end; typ 25 C 0.09-0.88,8.97-end; typ 85 C 0.07-1.05,8.96-end; max 0 C 0.28-1.17,9.16-end; max 25 C 0.21-1.26,9.10-end; max 85 C 0.17-1.77,9.06-end
+                     A c3 AQW212S open: typ 0 C 0.12-0.92,9.00-end; typ 25 C 0.09-0.96,8.97-end; typ 85 C 0.07-1.19,8.96-end; max 0 C 0.28-1.37,9.16-end; max 25 C 0.21-1.49,9.10-end; max 85 C 0.17-2.20,9.06-end
+                     B closed: TLP4176A typ 0.31-1.11,9.20-end, max 9.89-end; AQY412S typ 0.22-1.06,9.11-end, max 9.89-end; phones AQV252G3S open typ 0.16-1.41,9.05-end, max 0.51-2.65,9.39-end
+    crow_p         RAIL_OK low 0.01-2.35; MUTE_GO low from 13.41; Q1 off 0.01-11.27
+                     G6K 0.4 H: NO open typ 1.41-end, max 3.12-end; NC closed typ 1.71-end, max 3.41-end
+                     G6K 1.0 H: NO open typ 2.01-end, max 3.71-end; NC closed typ 2.31-end, max 4.01-end
+                     G6K 3.0 H: NO open typ 4.00-end, max 5.70-end; NC closed typ 4.30-end, max 6.00-end
+                     A c1 AQW212S open: typ 0 C 0.12-end; typ 25 C 0.09-end; typ 85 C 0.08-end; max 0 C 0.29-end; max 25 C 0.21-end; max 85 C 0.17-end
+                     A c3 AQW212S open: typ 0 C 0.12-end; typ 25 C 0.09-end; typ 85 C 0.08-end; max 0 C 0.29-end; max 25 C 0.21-end; max 85 C 0.17-end
+                     B closed: TLP4176A typ 0.32-end, max 1.01-end; AQY412S typ 0.22-end, max 1.01-end; phones AQV252G3S open typ 0.16-end, max 0.51-end
+    off_pfirst     RAIL_OK low 13.19-66.01,69.19-end; MUTE_GO low from 17.04; Q1 off 13.19-67.61
+                     G6K 0.4 H: NO open typ 14.54-end, max 16.24-end; NC closed typ 14.83-end, max 16.53-end
+                     G6K 1.0 H: NO open typ 15.05-end, max 16.75-end; NC closed typ 15.34-end, max 17.05-end
+                     G6K 3.0 H: NO open typ 16.80-end, max 18.49-end; NC closed typ 17.09-end, max 18.79-end
+                     A c1 AQW212S open: typ 0 C 13.30-end; typ 25 C 13.28-end; typ 85 C 13.26-end; max 0 C 13.46-end; max 25 C 13.40-end; max 85 C 13.36-end
+                     A c3 AQW212S open: typ 0 C 13.30-end; typ 25 C 13.28-end; typ 85 C 13.26-end; max 0 C 13.46-end; max 25 C 13.40-end; max 85 C 13.36-end
+                     B closed: TLP4176A typ 13.50-end, max 14.20-end; AQY412S typ 13.41-end, max 14.20-end; phones AQV252G3S open typ 13.35-end, max 13.69-end
+    off_nfirst     RAIL_OK low 12.50-77.04; MUTE_GO low from 16.90; Q1 off 12.50-end
+                     G6K 0.4 H: NO open typ 13.90-end, max 15.61-end; NC closed typ 14.20-end, max 15.91-end
+                     G6K 1.0 H: NO open typ 14.50-end, max 16.20-end; NC closed typ 14.80-end, max 16.50-end
+                     G6K 3.0 H: NO open typ 16.49-end, max 18.19-end; NC closed typ 16.79-end, max 18.49-end
+                     A c1 AQW212S open: typ 0 C 12.61-end; typ 25 C 12.59-end; typ 85 C 12.57-end; max 0 C 12.77-end; max 25 C 12.71-end; max 85 C 12.67-end
+                     A c3 AQW212S open: typ 0 C 12.61-end; typ 25 C 12.59-end; typ 85 C 12.57-end; max 0 C 12.77-end; max 25 C 12.71-end; max 85 C 12.67-end
+                     B closed: TLP4176A typ 12.81-end, max 13.50-end; AQY412S typ 12.72-end, max 13.50-end; phones AQV252G3S open typ 12.66-end, max 13.01-end
+    off_tog        RAIL_OK low 12.66-113.19,215.07-end; MUTE_GO low from 16.94; Q1 off 12.67-90.00
+                     G6K 0.4 H: NO open typ 14.02-end, max 15.72-end; NC closed typ 14.31-end, max 16.02-end
+                     G6K 1.0 H: NO open typ 14.53-end, max 16.23-end; NC closed typ 14.83-end, max 16.53-end
+                     G6K 3.0 H: NO open typ 16.29-end, max 17.99-end; NC closed typ 16.59-end, max 18.29-end
+                     A c1 AQW212S open: typ 0 C 12.78-end; typ 25 C 12.75-end; typ 85 C 12.74-end; max 0 C 12.94-end; max 25 C 12.87-end; max 85 C 12.83-end
+                     A c3 AQW212S open: typ 0 C 12.78-end; typ 25 C 12.75-end; typ 85 C 12.74-end; max 0 C 12.94-end; max 25 C 12.87-end; max 85 C 12.83-end
+                     B closed: TLP4176A typ 12.97-end, max 13.67-end; AQY412S typ 12.88-end, max 13.67-end; phones AQV252G3S open typ 12.82-end, max 13.18-end
+    lrs_a          RAIL_OK low 13.19-60.55,69.25-end; MUTE_GO low from 17.04; Q1 off 13.19-67.60
+                     G6K 0.4 H: NO open typ 14.54-end, max 16.24-end; NC closed typ 14.83-end, max 16.53-end
+                     G6K 1.0 H: NO open typ 15.05-end, max 16.75-end; NC closed typ 15.34-end, max 17.05-end
+                     G6K 3.0 H: NO open typ 16.80-end, max 18.50-end; NC closed typ 17.09-end, max 18.79-end
+                     A c1 AQW212S open: typ 0 C 13.30-end; typ 25 C 13.28-end; typ 85 C 13.26-end; max 0 C 13.46-end; max 25 C 13.40-end; max 85 C 13.36-end
+                     A c3 AQW212S open: typ 0 C 13.30-end; typ 25 C 13.28-end; typ 85 C 13.26-end; max 0 C 13.46-end; max 25 C 13.40-end; max 85 C 13.36-end
+                     B closed: TLP4176A typ 13.50-end, max 14.20-end; AQY412S typ 13.41-end, max 14.20-end; phones AQV252G3S open typ 13.35-end, max 13.69-end
+    lrs_b          RAIL_OK low 12.50-73.96; MUTE_GO low from 16.90; Q1 off 12.50-end
+                     G6K 0.4 H: NO open typ 13.90-end, max 15.61-end; NC closed typ 14.20-end, max 15.91-end
+                     G6K 1.0 H: NO open typ 14.50-end, max 16.20-end; NC closed typ 14.80-end, max 16.50-end
+                     G6K 3.0 H: NO open typ 16.49-end, max 18.20-end; NC closed typ 16.79-end, max 18.49-end
+                     A c1 AQW212S open: typ 0 C 12.62-end; typ 25 C 12.59-end; typ 85 C 12.57-end; max 0 C 12.77-end; max 25 C 12.71-end; max 85 C 12.67-end
+                     A c3 AQW212S open: typ 0 C 12.62-end; typ 25 C 12.59-end; typ 85 C 12.57-end; max 0 C 12.77-end; max 25 C 12.71-end; max 85 C 12.67-end
+                     B closed: TLP4176A typ 12.81-end, max 13.50-end; AQY412S typ 12.72-end, max 13.50-end; phones AQV252G3S open typ 12.66-end, max 13.01-end
+    sag_13.8_20    RAIL_OK never low: nothing moves
+    sag_13.8_50    RAIL_OK never low: nothing moves
+    sag_13.8_100   RAIL_OK never low: nothing moves
+    sag_14.0_20    RAIL_OK never low: nothing moves
+    sag_14.0_50    RAIL_OK never low: nothing moves
+    sag_14.0_100   RAIL_OK never low: nothing moves
+    sag_14.3_20    RAIL_OK never low: nothing moves
+    sag_14.3_50    RAIL_OK never low: nothing moves
+    sag_14.3_100   RAIL_OK never low: nothing moves
+    sag_14.6_20    RAIL_OK never low: nothing moves
+    sag_14.6_50    RAIL_OK never low: nothing moves
+    sag_14.6_100   RAIL_OK never low: nothing moves
+    open_p_2       RAIL_OK never low: nothing moves
+    open_p_5       RAIL_OK never low: nothing moves
+    open_p_10      RAIL_OK low 7.29-10.52; MUTE_GO low from -; Q1 off 7.29-10.52
+                     G6K 0.4 H: NO open typ 8.64-12.05, max 10.34-13.39; NC closed typ 8.93-11.75, max 10.64-13.09
+                     G6K 1.0 H: NO open typ 9.15-12.05, max 10.85-13.15; NC closed typ 9.45-11.76, max 11.15-12.86
+                     G6K 3.0 H: NO open typ 10.91-12.95, max 12.62-13.32; NC closed typ 11.21-12.75, max 12.92-13.12
+                     A c1 AQW212S open: typ 0 C 7.41-10.75; typ 25 C 7.38-10.79; typ 85 C 7.36-11.03; max 0 C 7.57-11.21; max 25 C 7.50-11.32; max 85 C 7.46-12.01
+                     A c3 AQW212S open: typ 0 C 7.41-10.84; typ 25 C 7.38-10.89; typ 85 C 7.36-11.23; max 0 C 7.57-11.48; max 25 C 7.50-11.64; max 85 C 7.46-12.56
+                     B closed: TLP4176A typ 7.60-11.03, max 8.29-12.59; AQY412S typ 7.51-11.04, max 8.29-12.15; phones AQV252G3S open typ 7.45-11.54, max 7.80-13.10
+    open_p_20      RAIL_OK low 7.29-40.45; MUTE_GO low from 11.17; Q1 off 7.29-end
+                     G6K 0.4 H: NO open typ 8.64-end, max 10.34-end; NC closed typ 8.93-end, max 10.64-end
+                     G6K 1.0 H: NO open typ 9.15-end, max 10.85-end; NC closed typ 9.45-end, max 11.15-end
+                     G6K 3.0 H: NO open typ 10.91-end, max 12.62-end; NC closed typ 11.21-end, max 12.92-end
+                     A c1 AQW212S open: typ 0 C 7.41-end; typ 25 C 7.38-end; typ 85 C 7.36-end; max 0 C 7.57-end; max 25 C 7.50-end; max 85 C 7.46-end
+                     A c3 AQW212S open: typ 0 C 7.41-end; typ 25 C 7.38-end; typ 85 C 7.36-end; max 0 C 7.57-end; max 25 C 7.50-end; max 85 C 7.46-end
+                     B closed: TLP4176A typ 7.60-end, max 8.29-end; AQY412S typ 7.51-end, max 8.29-end; phones AQV252G3S open typ 7.45-end, max 7.80-end
+    open_p_50      RAIL_OK low 7.29-43.34,49.96-50.70,54.33-end; MUTE_GO low from 11.17; Q1 off 7.29-48.69,50.46-52.32
+                     G6K 0.4 H: NO open typ 8.64-end, max 10.34-end; NC closed typ 8.93-end, max 10.64-end
+                     G6K 1.0 H: NO open typ 9.15-end, max 10.85-end; NC closed typ 9.45-end, max 11.15-end
+                     G6K 3.0 H: NO open typ 10.91-end, max 12.62-end; NC closed typ 11.21-end, max 12.92-end
+                     A c1 AQW212S open: typ 0 C 7.41-end; typ 25 C 7.38-end; typ 85 C 7.36-end; max 0 C 7.57-end; max 25 C 7.50-end; max 85 C 7.46-end
+                     A c3 AQW212S open: typ 0 C 7.41-end; typ 25 C 7.38-end; typ 85 C 7.36-end; max 0 C 7.57-end; max 25 C 7.50-end; max 85 C 7.46-end
+                     B closed: TLP4176A typ 7.60-end, max 8.29-end; AQY412S typ 7.51-end, max 8.29-end; phones AQV252G3S open typ 7.45-end, max 7.80-end
+    open_n_2       RAIL_OK never low: nothing moves
+    open_n_5       RAIL_OK never low: nothing moves
+    open_n_10      RAIL_OK low 6.34-10.53; MUTE_GO low from -; Q1 off 6.34-10.53
+                     G6K 0.4 H: NO open typ 7.74-11.95, max 9.45-13.29; NC closed typ 8.04-11.66, max 9.75-12.99
+                     G6K 1.0 H: NO open typ 8.34-11.83, max 10.04-12.93; NC closed typ 8.64-11.54, max 10.34-12.64
+                     G6K 3.0 H: NO open typ 10.33-12.58, max 12.04-12.74; NC closed typ 10.63-12.38, max 12.33-12.54
+                     A c1 AQW212S open: typ 0 C 6.45-10.68; typ 25 C 6.42-10.71; typ 85 C 6.41-10.88; max 0 C 6.62-11.00; max 25 C 6.55-11.09; max 85 C 6.50-11.58
+                     A c3 AQW212S open: typ 0 C 6.45-10.74; typ 25 C 6.42-10.78; typ 85 C 6.41-11.02; max 0 C 6.62-11.19; max 25 C 6.55-11.31; max 85 C 6.50-12.02
+                     B closed: TLP4176A typ 6.65-10.93, max 7.34-12.26; AQY412S typ 6.56-10.89, max 7.34-11.70; phones AQV252G3S open typ 6.49-11.23, max 6.84-12.47
+    open_n_20      RAIL_OK low 6.34-34.63; MUTE_GO low from 10.77; Q1 off 6.34-end
+                     G6K 0.4 H: NO open typ 7.74-end, max 9.45-end; NC closed typ 8.04-end, max 9.75-end
+                     G6K 1.0 H: NO open typ 8.34-end, max 10.05-end; NC closed typ 8.64-end, max 10.34-end
+                     G6K 3.0 H: NO open typ 10.34-end, max 12.03-end; NC closed typ 10.63-end, max 12.33-end
+                     A c1 AQW212S open: typ 0 C 6.45-end; typ 25 C 6.42-end; typ 85 C 6.41-end; max 0 C 6.62-end; max 25 C 6.55-end; max 85 C 6.50-end
+                     A c3 AQW212S open: typ 0 C 6.45-end; typ 25 C 6.42-end; typ 85 C 6.41-end; max 0 C 6.62-end; max 25 C 6.55-end; max 85 C 6.50-end
+                     B closed: TLP4176A typ 6.65-end, max 7.34-end; AQY412S typ 6.56-end, max 7.34-end; phones AQV252G3S open typ 6.49-end, max 6.84-end
+    open_n_50      RAIL_OK low 6.34-57.40; MUTE_GO low from 10.77; Q1 off 6.34-end
+                     G6K 0.4 H: NO open typ 7.74-end, max 9.45-end; NC closed typ 8.04-end, max 9.75-end
+                     G6K 1.0 H: NO open typ 8.34-end, max 10.05-end; NC closed typ 8.64-end, max 10.34-end
+                     G6K 3.0 H: NO open typ 10.34-end, max 12.03-end; NC closed typ 10.63-end, max 12.33-end
+                     A c1 AQW212S open: typ 0 C 6.45-end; typ 25 C 6.42-end; typ 85 C 6.41-end; max 0 C 6.62-end; max 25 C 6.55-end; max 85 C 6.50-end
+                     A c3 AQW212S open: typ 0 C 6.45-end; typ 25 C 6.42-end; typ 85 C 6.41-end; max 0 C 6.62-end; max 25 C 6.55-end; max 85 C 6.50-end
+                     B closed: TLP4176A typ 6.65-end, max 7.34-end; AQY412S typ 6.56-end, max 7.34-end; phones AQV252G3S open typ 6.49-end, max 6.84-end
+
+    Main L Sense node first move (diff or CM, un-muted, no output switch: what any switch must beat), > 10 mV / > 100 mV:
+    event                   beh0          beh3          bds0          bdm0
+    crow_n           1.98/2.04     1.98/2.03     3.45/3.61     2.51/2.60  
+    crow_p           1.98/2.04     1.98/2.04     1.98/2.04     1.66/1.69  
+    off_pfirst      57.64/57.91   57.64/57.90   57.64/57.90   55.48/55.74 
+    off_nfirst      63.05/63.32   63.06/63.33   67.40/67.67   65.23/65.50 
+    off_tog         57.63/57.90   57.64/57.90   57.64/57.90   55.47/55.73 
+    lrs_a           57.63/57.90   57.63/57.90   57.63/57.90   55.47/55.73 
+    lrs_b           63.06/63.33   63.06/63.33   67.41/67.68   65.24/65.51 
+    sag_13.8_20         -/-                                               
+    sag_13.8_50         -/-                                               
+    sag_13.8_100        -/-                                               
+    sag_14.0_20         -/-                                               
+    sag_14.0_50         -/-                                               
+    sag_14.0_100        -/-                                               
+    sag_14.3_20         -/-                                               
+    sag_14.3_50         -/-                                               
+    sag_14.3_100        -/-                                               
+    sag_14.6_20         -/-                                               
+    sag_14.6_50         -/-                                               
+    sag_14.6_100        -/-                                               
+    open_p_2            -/-                                               
+    open_p_5            -/-                                               
+    open_p_10           -/-                                               
+    open_p_20           -/-                                               
+    open_p_50       41.23/41.43                                           
+    open_n_2            -/-                                               
+    open_n_5            -/-                                               
+    open_n_10           -/-                                               
+    open_n_20           -/-                                               
+    open_n_50       44.87/45.08                                           
+    PHO (phones amp output; not in this deck): om_phones2.out section (d) / round-1 checker: first move > 10 mV 6.5 ms (ti) /
+    7.8-8.2 ms (beh) after a 1 ms crowbar, 6.8-9.0 ms with the console capacitance holding the bus up.
+
+=== (4) PhotoMOS elements in their datasheet test circuits (IF 5 mA step; Panasonic VL 10 V / RL 100R, Toshiba 20 V / 200R;
+    25 C): times to the datasheet point (form A: 10 % on / 90 % off; form B: 90 % open / 10 % closed), model vs datasheet, ms
+    AQW212S     typ: lit  0.650 (ds  0.650), dark  0.081 (ds  0.080)
+    AQW212S     max: lit  2.002 (ds  2.000), dark  0.201 (ds  0.200)
+    TLP4176A    typ: lit  0.700 (ds  0.700), dark  0.301 (ds  0.300)
+    TLP4176A    max: lit  3.004 (ds  3.000), dark  1.001 (ds  1.000)
+    AQY412S     typ: lit  0.900 (ds  0.900), dark  0.211 (ds  0.210)
+    AQY412S     max: lit  3.004 (ds  3.000), dark  1.001 (ds  1.000)
+    AQV252G3S   typ: lit  1.801 (ds  1.800), dark  0.151 (ds  0.150)
+    AQV252G3S   max: lit  5.012 (ds  5.000), dark  0.501 (ds  0.500)
+    AQY212G3HS  typ: lit  1.000 (ds  1.000), dark  0.121 (ds  0.120)
+    AQY212G3HS  max: lit  3.004 (ds  3.000), dark  0.501 (ds  0.500)
+    Sources and ESTIMATES per part:
+      AQW212S: ASCTB141E p.2 table; fig. 3 / 4 / 10 per om_ssr (ton 1.25 ms at 85 C, toff 0.15 ms at -40 C, ton ~0.2 ms at 10 mA); 0 C and 85 C toff ratios: straight lines, ESTIMATE
+      TLP4176A: Rev.3.0.A p.3: tOFF (lit -> open) 0.7 / 3 ms, tON (dark -> closed) 0.3 / 1 ms, RL 200R, 20 V, IF 5 mA; no time-temperature figure read (fig. 12.7 not on disk): T ratios ESTIMATE (AQW61xS)
+      AQY412S: ASCTB140E table values as quoted by om_ssr (unverified there); T ratios ESTIMATE (AQW61xS)
+      AQV252G3S: ASCTB388E 201703-T p.2 (read here): Ron 0.033 / 0.06 ohm (A connection), Ton 1.8 / 5 ms, Toff 0.15 / 0.5 ms at IF 5 mA, IL 100 mA, VL 10 V; IFon 0.5 / 3 mA, IFoff 0.2 min / 0.4 typ; Coff ~210 pF at 0 V per round 1; IF and T shapes as AQW212S: ESTIMATE
+      AQY212G3HS: placeholder: ASCTB133E 202204 AQY212G2S values (G3HS not in that copy); Coff 150-230 pF (phones2 checker, fig. 12)
+
+rejected runs: 0 []; wall 233 s

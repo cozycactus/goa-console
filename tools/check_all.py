@@ -28,6 +28,16 @@ def partition(path):
             if isinstance(nd, list) and nd[0] == 'node': by[field(n, 'name')].add((field(nd, 'ref'), field(nd, 'pin')))
     return frozenset(p for s in by.values() for p in s), frozenset(frozenset(s) for s in by.values() if len(s) > 1)
 
+def links(path):
+    """Each symbol's link: its sheet's tstamps and the set of its unit uuids, what check_links pairs a footprint by.
+    The order KiCad lists the units in follows the page's drawing (check_links.py), so it is not compared."""
+    tree = sexp(open(path).read()); out = {}
+    for c in next(x for x in tree[1:] if isinstance(x, list) and x[0] == 'components')[1:]:
+        ts = next((x for x in c[1:] if isinstance(x, list) and x[0] == 'tstamps'), None)
+        sp = next((x for x in c[1:] if isinstance(x, list) and x[0] == 'sheetpath'), None)
+        out[field(c, 'ref')] = (field(sp, 'tstamps') if sp else '/', frozenset(ts[1:]) if ts else frozenset())
+    return out
+
 results = []
 def run(cmd, timeout=1800):
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=timeout)
@@ -48,7 +58,10 @@ def main():
         committed = os.path.join(ROOT, 'boards', b, b + '.net')
         if os.path.exists(committed):
             same = partition(committed) == partition(net)
-            report(f'{b}: committed .net is the schematic', same, 'same pins and nets' if same else 'STALE: re-export it')
+            lc, ln = links(committed), links(net); relinked = sorted(r for r in set(lc) | set(ln) if lc.get(r) != ln.get(r))
+            report(f'{b}: committed .net is the schematic', same and not relinked,
+                   'same pins, nets and links' if same and not relinked else
+                   'STALE: re-export it' + (f' (sheet or units of {relinked[:8]})' if relinked else ''))
         else: report(f'{b}: committed .net is the schematic', False, 'no committed .net')
         if os.path.exists(intended):
             code, out = run([VPY, os.path.join(TOOLS, 'verify.py'), net, intended])
@@ -72,8 +85,9 @@ def main():
                f'{len(d.get("violations", []))} violations ({len(d.get("violations", [])) - len(other)} known), {len(par)} parity, '
                f'{len(d.get("unconnected_items", []))} unrouted')
         code, out = run([KPY, os.path.join(TOOLS, 'check_links.py'), b])
-        m = re.search(r'(\d+) / (\d+) symbols linked', out)
-        report(f'{b}: footprint links', bool(m) and m.group(1) == m.group(2), m.group(0) if m else out.strip()[-120:])
+        m = re.search(r'(\d+) / (\d+) symbols linked', out); mv = re.search(r'first unit moved[^:]*: (\[[^]]*\])', out)
+        report(f'{b}: footprint links', bool(m) and m.group(1) == m.group(2),
+               (m.group(0) + (f'; first unit moved {mv.group(1)}' if mv else '')) if m else out.strip()[-120:])
         code, out = run([KPY, os.path.join(TOOLS, 'route_check.py'), pcb])
         m = re.findall(r'(\d+) ERR, (\d+) WARN', out)
         report(f'{b}: route_check', bool(m) and m[-1][0] == '0', f'{m[-1][0]} ERR, {m[-1][1]} WARN' if m else out.strip()[-120:])
