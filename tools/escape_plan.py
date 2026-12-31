@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ratsnest import Rats, cross, signal
 
 mm = pcbnew.ToMM
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs', 'escape')   # the repository's, not the board folder's
 SENS = ('HighZ', 'Entry', 'Bus')
 
 def clip(e, y0, y1):
@@ -76,9 +77,9 @@ def plan(path, windows=3, height=30.0):
     print(f'{name}: whole board {total_x} crossings, {total_left} left on one layer after the plan, '
           f'{sum(vias(n, layer[n]) for n in nets)} layer changes; {sum(1 for n in nets if layer[n] == "F")} nets on F.Cu, '
           f'{sum(1 for n in nets if layer[n] == "B")} on B.Cu')
-    os.makedirs(os.path.join(os.path.dirname(os.path.abspath(path)), 'docs', 'escape'), exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
     import csv                                        # the whole-board plan, one row per signal net
-    with open(os.path.join(os.path.dirname(os.path.abspath(path)), 'docs', 'escape', f'{name}_layers.csv'), 'w', newline='') as fh:
+    with open(os.path.join(OUT, f'{name}_layers.csv'), 'w', newline='') as fh:
         w = csv.writer(fh); w.writerow(['net', 'class', 'layer', 'pads top', 'pads bottom', 'through-hole pads', 'ratsnest crossings', 'left on its layer'])
         for n in nets:
             s_ = side.get(n, [])
@@ -128,7 +129,7 @@ def plan(path, windows=3, height=30.0):
                                         ('pad, top', '#444'), ('pad, bottom', '#bbb'), ('through-hole pad', '#b8860b'), ('O crossing left on one layer', '#000'))):
             svg.append(f'<text x="{lx}" y="{40 + 16 * i}" fill="{col}">{txt}</text>')
         svg.append('</svg>')
-        fn = os.path.join(os.path.dirname(os.path.abspath(path)), 'docs', 'escape', f'{name}_{k + 1}.svg')
+        fn = os.path.join(OUT, f'{name}_{k + 1}.svg')
         open(fn, 'w').write('\n'.join(svg))
         out.append(dict(window=k + 1, y0=y0, y1=y1, nets=len(wnets), crossings=len(pairs), left=len(left), vias=nvias,
                         F=sorted(n for n in wnets if layer[n] == 'F'), B=sorted(n for n in wnets if layer[n] == 'B'), svg=fn))
