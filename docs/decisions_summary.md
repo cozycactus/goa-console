@@ -13,7 +13,7 @@ Do not silently change a decision.**
 - Ground cancel: 10R from module AGND to pin 26, master summers reference it, each followed by a unity differential re-inverter; no master-end tie, a 100K keeper only (2026-10-19 / 23). SSL-style impedance-balanced bus dropped.
 - Summing resistors 4K7 MIX / SUB (master feedback 4K7), 22K AUX / PFL; master sums invert and re-invert once; channel path non-inverting (tip = hot).
 - Routing (2026-10-22): PVA2 keys carry logic only, DG413 U9-U11 at the bus header move each 4K7's bus end between bus and AGND; off = clean ground; yellow LED per key; +5VL from +VA via 4K7 + BZX84C5V1 (+ BAT54W D10).
-- 4 subs with inserts, 6 aux (AFL), 8 stereo returns (two per group, RET1 2026-10-26), PFL only (no SIP), relay mute on the mains; C/Room DIM −20 dB (CS7, 2026-10-28, reverses the architecture's exclusion).
+- 4 subs with inserts, 6 aux (AFL), 8 stereo returns (two per group, RET1 2026-10-26), PFL only (no SIP), PhotoMOS + relay mute on the mains; C/Room DIM −20 dB (CS7, 2026-10-28, reverses the architecture's exclusion).
 - Insert jacks tip = send, ring = return console-wide (D1, 2026-10-28; the Delta is ring = send).
 - SSL bus compressor (Gyraf clone) external on the master insert; VCAs SSI2162 (THAT 2180 EOL), also the strip's plug-in VCA option (2026-10-19).
 
@@ -29,10 +29,11 @@ Do not silently change a decision.**
 - Ground and hum G1-G3, G2b / G3b (2026-10-25): one 14 AWG wire per module to the master's copper bar under the M4 star (G1); balanced-input and DRV135 TRS sleeves on CHASSIS through plated standoffs, inserts / phones on GNDA (G2); receivers buffered by OPA1656 followers, 1M / 220R / 100 pF / 100R (G3); XLR shells on CHASSIS (2026-10-28).
 
 **Master and group (spec `master_section_spec.md`)**
-- Balanced outputs TI DRV135UA (DRV134 family, SO-8; THAT1646 EOL 2026-09-01), 10 µF NP per leg inside the Sense loop, 22R in-loop (CS4c), coupler pairs sorted within 2 % (CS11b), mute relay after; no phantom on any balanced output.
-- Master parts S1-S8 (2026-10-23): six G6K-2F-Y mute relays (COM = connector, NO = driver, NC = ground), LM393B, one DG413 PFL switcher, OPA1656 CRS followers, PFLDET clamp (2 × 1N4148, 330K reference, 1 µF debounce), LM2901B meters with BCP53-16 / 120R current sources and Kingbright GaP / GaAsP LEDs, sub AFL kept, GCANCEL buffer kept.
+- Balanced outputs TI DRV135UA (DRV134 family, SO-8; THAT1646 EOL 2026-09-01), 10 µF NP per leg inside the Sense loop, 22R in-loop (CS4c), coupler pairs sorted within 2 % (CS11b), PhotoMOS mute after (v0.15); no phantom on any balanced output.
+- Master parts S1-S8 (2026-10-23): six G6K-2F-Y mute relays (contacts and count changed by v0.15, below), LM393B, one DG413 PFL switcher, OPA1656 CRS followers, PFLDET clamp (2 × 1N4148, 330K reference, 1 µF debounce), LM2901B meters with BCP53-16 / 120R current sources and Kingbright GaP / GaAsP LEDs, sub AFL kept, GCANCEL buffer kept.
 - MG1-MG20 (2026-10-24): EXT_BL / BR + 100R; build-outs at the op-amp pins (solo 100R, post-amps 47R, CRS 100R, insert return 75R, meter DET 470R); C0G at the + inputs; insert returns 1K + 100p; TL072HIDR meter detector reading the diode cathode; 50 V X7R / C0G, anti-surge where rated; one SUB and one AUX bus jumper per group board.
 - Master v0.13 RV7-RV9 (2026-10-28): 2.2 µF films ahead of the AFL 22Ks (master C194 / C195, group C98), phones gain-set 33 µF NP C196 / C197 (DC gain 1), U10B's + input on +1.0 V (R238 / R239) with R53 64K9 (trip −14.3 V); v0.14 RV9b (2026-10-29): R240 4K7 base-emitter on the relay driver Q1, so a closed relay releases with −V lost at the LM393B's V_OL corner.
+- Master v0.15 output mute (2026-12-31, signed off 2026-11-13): AQW212S in series with each main / mono / C/R leg, K1-K5 only as shunts to ground (NO open, 390R coil resistors), break before make; phones on 2 × TLP3555A with a latched DC / ±VP guard, K6 not fitted; QG in Q1's emitter; timer R55 4M7 provisional; no coil monitor.
 - Jack-link clamps CS4b (group 14, master 24 BAV199) and loop resistors CS4c (group R119-R122, master R222-R235), made last (2026-10-27).
 - Pan pot RV8 and group RV2: ALPS RK09L1240015 (M9 bushing, 6 mm D shaft, Ø9.5 hole, centre detent), 2026-10-25.
 

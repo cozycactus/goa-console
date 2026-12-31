@@ -409,10 +409,10 @@ def down(d, r, x, y, top, g='GNDD', text=None):
     d.w((x, y), (x, y + 1)); d.v(r, x, y + 2.5, top=top, text=text); d.gnd((x, y + 4), g)
 
 
-def power_on_mute(d, m):
+def power_on_mute(d, m, rails):
     """The master's power-on mute, one drawing: dividers -> window comparator (wired-AND) -> RAIL_OK -> 2M2 / 2.2u with its
     fast reset -> Schmitt -> relay driver; the fast release runs back under it. No wires cross; VREF6 reaches the Schmitt
-    by its label. m: the parts by role, filled as they are created.  104 x 30"""
+    by its label. Under it the switch of the PhotoMOS strings and the supplies. m: the parts by role, filled as they are created.  104 x 53"""
     ua, ub, us = m['ua'], m['ub'], m['us']; (ap, an, ao), (bp, bn, bo), (sp, sn, so) = pins(ua), pins(ub), pins(us)
     d.at(ua[0], 30, 8, unit=ua[1]); d.at(ub[0], 30, 21, unit=ub[1], mirror='x'); d.at(us[0], 69, 14, unit=us[1])
     # +V: divider to U-A's +
@@ -441,12 +441,25 @@ def power_on_mute(d, m):
     # relay driver, and the fast release back to RAIL_OK
     q = m['q']; d.at(q, 97, 14); d.h(m['rb'], 81, 14, left='MUTE_GO', text='U'); d.w((82.5, 14), (q, 1))
     down(d, m['db'], 86, 14, 'RLY_B'); down(d, m['rbe'], 91.5, 14, 'RLY_B')
-    d.w((q, 3), (98, 11)); d.port('RLY_DRV', (98, 11), 'U'); d.w((q, 2), (98, 17)); d.gnd((98, 17), 'GNDD')
+    d.w((q, 3), (98, 11)); d.port('RLY_DRV', (98, 11), 'U')
+    # QG in its emitter, from RAIL_OK directly
+    d.at(m['qg'], 97, 20); d.fld(m['qg'], (2.3, -.5, 'left'), (2.3, .8, 'left')); d.w((q, 2), (m['qg'], 3)); d.w((m['qg'], 2), (98, 23)); d.gnd((98, 23), 'GNDD')
+    d.w((36, 25), (36, 31), (84.5, 31)); d.h(m['rg1'], 86, 31, left='RAIL_OK', text='U'); d.w((87.5, 31), (93, 31)); d.w((93, 31), (93, 20), (m['qg'], 1))
+    down(d, m['rg2'], 93, 31, 'QG_G'); d.w((90, 31), (90, 30)); d.port('QG_G', (90, 30), 'U')
     d.w((84, 14), (84, 25), (65.5, 25)); d.w((84, 21), (85, 21)); d.port('RLY_B', (85, 21), 'R')
     d.h(m['drl'], 64, 25, left=d.nets(m['drl'])['1']); d.h(m['rrl'], 56, 25, left='RAIL_OK', text='U'); d.w((57.5, 25), (62.5, 25))
     for text, x, y in (('Window: both rails up', 25, 2), ('Delay, fast reset', 41, 5), ('Schmitt', 67, 5), ('Relay driver', 86, 5),
                        ('Fast release', 57, 28.5)):
         d.note(text, (x, y))
+    # the strings' switch: break before make through Qr and the 2M2 / 47n
+    stage(d, 2, 37, rails); x, y = 32, 45
+    d.port('RLY_DRV', (x, y), 'L'); d.w((x, y), (x + 3, y)); d.port('+VBUS', (x + 3, y - 6), 'U'); d.w((x + 3, y - 6), (x + 3, y - 5)); d.v(m['rp'], x + 3, y - 3.5, top='+VBUS'); d.w((x + 3, y - 2), (x + 3, y))
+    d.w((x + 3, y), (x + 6, y)); d.h(m['rqb'], x + 7.5, y, left='RLY_DRV', text='U'); d.w((x + 9, y), (x + 12, y)); down(d, m['rqe'], x + 12, y, 'QR_B')
+    qr, q2 = m['qr'], m['q2']; d.at(qr, x + 19, y); d.w((x + 12, y), (qr, 1)); d.w((qr, 2), (x + 20, y + 3)); d.gnd((x + 20, y + 3), 'GNDD')
+    d.port('VREF6', (x + 11, y - 4)); d.w((x + 11, y - 4), (x + 13, y - 4)); d.h(m['rbb'], x + 14.5, y - 4, left='VREF6', text='U'); d.w((x + 16, y - 4), (x + 20, y - 4)); d.w((x + 20, y - 4), (qr, 3))
+    d.w((x + 20, y - 4), (x + 25, y - 4)); down(d, m['cbb'], x + 25, y - 4, 'BBM_G'); d.port('BBM_G', (x + 28, y - 4), 'U'); d.at(q2, x + 34, y - 4); d.fld(q2, (2.3, -.5, 'left'), (2.3, .8, 'left')); d.w((x + 25, y - 4), (x + 28, y - 4)); d.w((x + 28, y - 4), (q2, 1))
+    d.w((q2, 3), (x + 35, y - 7)); d.port('STR_K', (x + 35, y - 7), 'U'); d.w((q2, 2), (x + 35, y - 1)); d.gnd((x + 35, y - 1), 'GNDD')
+    d.note('Lines: the PhotoMOS strings close ~25 ms after the relays pull, open at once', (x - 2, y - 9.5))
 
 
 def pfl_detect(d, m):
@@ -919,26 +932,44 @@ def fader_mono(d, rails, spare_unit):
 
 
 def mute_relay(d, x, y, a, b, xa, xb, g):
-    """The G6K mute relay at (x, y), turned so the driver's upper line (a) takes the far contact: a enters at (x - 1, y - 3), b at
-    (x - 5, y - 3), the normally closed contacts on one ground symbol; the coil, its 560R and diode at the right, the
-    connector side xa, xb on labels.  17 x 15"""
-    f = Find(d); k = f.pin('RELAY', 3, xa)[0]; coil = k + '_COIL'
+    """The phones' G6K (not fitted: the way back from the PhotoMOS) at (x, y): the drivers' sides a, b on labels above, the normally
+    closed contacts on one ground symbol, the coil, its 560R and diode at the right, the connector side xa, xb on labels.  17 x 15"""
+    f = Find(d); k = relay_coil(d, x, y, xa, g)
     assert d.nets(k)['4'] == a and d.nets(k)['5'] == b and d.nets(k)['6'] == xb
+    d.w((k, 4), (x - 1, y - 6)); d.port(a, (x - 1, y - 6), 'U'); d.w((k, 5), (x - 5, y - 6)); d.port(b, (x - 5, y - 6), 'U')
+    d.w((k, 3), (x, y + 6), (x + 12, y + 6)); d.port(xa, (x + 12, y + 6), 'R'); d.w((k, 6), (x - 4, y + 8), (x + 12, y + 8)); d.port(xb, (x + 12, y + 8), 'R')
+
+
+def relay_coil(d, x, y, xa, g):
+    """A G6K with its connector-side pin 3 on xa, turned contacts left: the grounded contacts, the coil with its resistor and diode."""
+    f = Find(d); k = f.pin('RELAY', 3, xa)[0]; coil = k + '_COIL'
     d.at(k, x, y, mirror='y'); d.fld(k, (-6.2, 2, 'right'), (-6.2, 3.5, 'right'))
     d.w((k, 7), (x - 3, y - 4), (x + 1, y - 4), (k, 2)); d.gnd((x + 1, y - 4), g, 'U')
     d.w((k, 1), (x + 4, y - 4), (x + 9, y - 4)); d.v(f.r('+VBUS', coil), x + 9, y - 5.5, top='+VBUS'); d.port('+VBUS', (x + 9, y - 7), 'R')
     d.v(f.two(('D',), 'RLY_DRV', coil), x + 9, y, top=coil); d.w((x + 9, y - 4), (x + 9, y - 1.5)); d.w((x + 9, y + 1.5), (x + 9, y + 4))
     d.w((k, 8), (x + 4, y + 4), (x + 9, y + 4)); d.w((x + 9, y + 4), (x + 12, y + 4)); d.port('RLY_DRV', (x + 12, y + 4), 'R')
-    d.w((k, 3), (x, y + 6), (x + 12, y + 6)); d.port(xa, (x + 12, y + 6), 'R'); d.w((k, 6), (x - 4, y + 8), (x + 12, y + 8)); d.port(xb, (x + 12, y + 8), 'R')
+    return k
 
 
-def line_outs(d, chans, pitch, rails=None):
-    """Balanced outputs as identical rows: DRV135, mute relay, connector. chans: (source, + net, - net, + out, - out)."""
+def line_outs(d, chans, pitch, rails=None, starts=(0,)):
+    """Balanced outputs as identical rows: DRV135, PhotoMOS in each leg, the relay that grounds the muted line, connector. The LEDs of the
+    rows from one of 'starts' to the next are one string. chans: (source, + net, - net, + out, - out)."""
+    f = Find(d); two = lambda key, pin, net: f.pin(key, pin, net)[0]
     for i, (src, p, n, xp, xn) in enumerate(chans):
-        y = -1 + pitch * i; drv_stage(d, 0, y, src, p, n, wired=(p, n))
-        d.port(p, (26, y + 7), 'U'); d.port(n, (26, y + 9), 'D')
-        d.w((26, y + 9), (28, y + 9), (28, y + 11)); d.w((26, y + 7), (32, y + 7), (32, y + 11)); mute_relay(d, 33, y + 14, p, n, xp, xn, 'GNDA')
-    if rails: stage(d, 66, 2, rails)
+        y = -1 + pitch * i; drv_stage(d, 0, y, src, p, n, wired=(p, n)); d.port(p, (26, y + 7), 'U'); d.port(n, (26, y + 9), 'D')
+        u = two('PM2', 8, p); top = d.nets(u)['1']; end = d.nets(u)['4']
+        d.at(u, 38, y + 4, rot=90, mirror='x', unit=1); d.at(u, 38, y + 12, rot=90, mirror='y', unit=2)
+        d.fld(u, (2.6, -.4, 'left'), (2.6, .9, 'left'), unit=1); d.fld(u, (2.6, -.4, 'left'), (2.6, .9, 'left'), unit=2)
+        d.w((26, y + 7), (u, 8)); d.w((26, y + 9), (u, 5)); d.w((u, 2), (45, y + 1), (45, y + 15), (u, 3))
+        if i in starts:                                             # a string's top: +VBUS through its resistor
+            d.port('+VBUS', (29, y + 1)); d.w((29, y + 1), (31.5, y + 1)); d.h(f.r('+VBUS', top), 33, y + 1, left='+VBUS', text='U'); d.w((34.5, y + 1), (u, 1))
+        else: d.w((33, y + 15 - pitch), (33, y + 1), (u, 1))
+        d.w((u, 4), (33, y + 15))
+        if end == 'STR_K': d.port(end, (33, y + 15))
+        x = 55; k = relay_coil(d, x, y + 1, xp, 'GNDA'); d.fld(k, (-6.2, -3.2, 'right'), (-6.2, -1.9, 'right')); assert d.nets(k)['6'] == xn
+        d.w((u, 7), (x, y + 7), (k, 3)); d.w((x, y + 7), (x + 12, y + 7)); d.port(xp, (x + 12, y + 7), 'R')
+        d.w((u, 6), (x - 4, y + 9), (k, 6)); d.w((x - 4, y + 9), (x + 12, y + 9)); d.port(xn, (x + 12, y + 9), 'R')
+    if rails: stage(d, 75, 2, rails)
 
 
 def control_room(d, rails):
@@ -954,16 +985,80 @@ def control_room(d, rails):
 
 
 def headphones(d, bufs, rails):
-    """The headphone amplifier: the dual pot, two identical composite rows, the mute relay. bufs: {side: the LME49600's four supply
-    capacitors}.  98 x 60"""
+    """The headphone amplifier: the dual pot, two identical composite rows, a PhotoMOS each. bufs: {side: the LME49600's four supply
+    capacitors}.  98 x 53"""
     f = Find(d); G = 'GNDA'; p = pot_dual(d, 11, 50, f.pin('POT2', 2, 'PHW_L')[0])
     for sd, y, wp, tp, ty in (('L', 1, 2, 3, 55), ('R', 25, 5, 6, 57)):
         w, i, n, drv, buf, out, g = (t + sd for t in ('PHW_', 'PH_IN', 'PH_N', 'PH_DRV', 'PH_BUF', 'PHO_', 'PH_G'))
         d.w(p[wp], (p[wp][0], y + 3), (20, y + 3)); d.port(w, (20, y + 3), 'U'); d.w(p[tp], (p[tp][0], ty), (4, ty)); d.port('CRSB_' + sd, (4, ty))
         stage(d, 20, y, phones, w, f.amp(drv), f.c(w, i), f.r(i, G), f.c(i, G), f.pin('LME49600', 4, buf)[0], f.r(buf, out), f.r(out, n), f.c(drv, n),
               f.r(n, g), f.c(g, G), bufs[sd], out, wired=(w, out)); d.port(out, (59, y + 4), 'U')
-    d.w((59, 29), (72, 29), (72, 33)); d.w((59, 5), (76, 5), (76, 33)); mute_relay(d, 77, 36, 'PHO_L', 'PHO_R', 'PHJ_L', 'PHJ_R', 'PHONESGND')
-    stage(d, 86, 4, rails)
+    us = [f.pin('PM1', 4, 'PHO_' + sd)[0] for sd in 'LR']
+    for sd, u, y in zip('LR', us, (5, 29)):                          # the switch, outside the loop, and the jack's bleed
+        out = 'PHJ_' + sd; d.at(u, 76, y - 3, rot=90, mirror='x'); d.fld(u, (2.6, -.4, 'left'), (2.6, .9, 'left')); d.w((59, y), (u, 4)); d.w((u, 3), (82, y))
+        d.w((82, y), (85, y)); d.port(out, (85, y), 'R'); down(d, f.r(out, 'PHONESGND'), 82, y, out, 'PHONESGND', text='L')
+    # the LED string: +VBUS, 1K5, L, R, the series diode into RLY_DRV, its other half back over the LEDs
+    d.port('+VBUS', (66.5, -1)); d.w((66.5, -1), (67.5, -1)); d.h(f.r('+VBUS', 'PH_LED'), 69, -1, left='+VBUS', text='U'); d.w((70.5, -1), (73, -1)); d.w((73, -1), (us[0], 1)); d.port('PH_LED', (73, -1), 'U')
+    d.w((us[0], 2), (80, -1), (80, 15), (74, 15), (74, 23), (us[1], 1)); dd = f.pin('KKA', 3, 'PH_K')[0]; d.at(dd, 85, 23); d.w((us[1], 2), (dd, 3))
+    d.w((dd, 1), (90, 22)); d.port('RLY_DRV', (90, 22), 'R'); d.w((dd, 2), (90, 24)); d.port('PH_LED', (90, 24), 'R')
+    c = f.pin('SCH2', 3, 'GNDD')[0]; d.at(c, 96, 28); d.fld(c, (0, -3.2), (0, -1.9)); d.w((92, 28), (c, 1)); d.port('-VP', (92, 28)); d.w((c, 2), (100, 28)); d.port('+VP', (100, 28), 'R'); d.w((c, 3), (96, 31)); d.gnd((96, 31), 'GNDD')
+    stage(d, 93, 6, rails)
+
+
+def phones_guard(d):
+    """What opens the phones' PhotoMOS besides the mute: a DC detector per side, a window on +VP and -VP, all wired-AND onto FLT_N; its
+    shunt over the LED string and the latch MUTE_GO releases. The reference ladder and the two supplies at the right.  100 x 58"""
+    f = Find(d); D = 'GNDD'; r = f.r; B = 33                         # B: the FLT_N line
+    def cmpr(x, y, plus, minus):
+        for key, tab in (('LM2901', CPP), ('CMP', PP)):
+            for p in d.parts:
+                t = tab.get(p['unit'])
+                if p['key'] == key and t and p['pins'].get(str(t[2])) == 'FLT_N' and p['pins'][str(t[0])] == plus and p['pins'][str(t[1])] == minus:
+                    u = (p['ref'], t); d.at(p['ref'], x, y, unit=p['unit']); d.w((p['ref'], t[2]), (B, y)); return [(p['ref'], q) for q in t[:2]]
+        raise SystemExit(f'no comparator {plus} / {minus}')
+    for sd, y in (('L', 0), ('R', 15)):                              # DC detector: +-2 V at PHO, 0.67 s
+        a, n = 'PHO_' + sd, 'DET_' + sd
+        d.port(a, (0, y + 6)); d.w((0, y + 6), (1.5, y + 6)); d.h(r(a, n), 3, y + 6, left=a, text='U'); d.w((4.5, y + 6), (8, y + 6))
+        d.w((8, y + 6), (8, y + 5)); d.v(r('VREF6', n), 8, y + 3.5, top='VREF6'); d.w((8, y + 2), (8, y + 1)); d.port('VREF6', (8, y + 1), 'L')
+        d.w((8, y + 1), (13, y + 1), (13, y + 2)); d.v(f.c('VREF6', n), 13, y + 3.5, top='VREF6'); d.w((13, y + 5), (13, y + 6)); d.w((8, y + 6), (13, y + 6))
+        down(d, f.c(n, D), 10, y + 6, n); d.w((13, y + 6), (16, y + 6)); d.w((16, y + 6), (19, y + 6)); d.port(n, (16, y + 6), 'D')
+        p, q = cmpr(26, y + 4, 'VH_D', n); d.w((19, y + 6), (19, y + 5), q); d.w((22, y + 3), p); d.port('VH_D', (22, y + 3))
+        p, q = cmpr(26, y + 11, n, 'VL_D'); d.w((19, y + 6), (19, y + 10), p); d.w((22, y + 12), q); d.port('VL_D', (22, y + 12))
+    y = 30                                                           # +VP: S_P against REF_P
+    d.port('+VP', (4, y), 'U'); d.v(r('+VP', 'S_P'), 4, y + 2.5, top='+VP'); d.w((4, y), (4, y + 1)); d.w((4, y + 4), (4, y + 5)); down(d, r('S_P', D), 4, y + 5, 'S_P', text='L')
+    p, q = cmpr(26, y + 6, 'S_P', 'REF_P'); d.w((4, y + 5), (8, y + 5)); down(d, f.c('S_P', D), 8, y + 5, 'S_P'); d.w((8, y + 5), (20, y + 5)); d.w((20, y + 5), p); d.port('S_P', (20, y + 5), 'U')
+    d.port('VREF6', (13, y + 9)); d.h(r('VREF6', 'REF_P'), 14.5, y + 9, left='VREF6', text='U'); d.w((16, y + 9), (18, y + 9)); down(d, r('REF_P', D), 18, y + 9, 'REF_P', text='L')
+    def hyst(y, n, q):
+        d.w((18, y + 9), (21, y + 9)); d.w((21, y + 9), (21, y + 7), q); d.w((21, y + 9), (21, y + 12), (23, y + 12)); d.h(r('DRV_H', n), 24.5, y + 12, left=n, text='U')
+        d.w((26, y + 12), (28, y + 12)); d.port('DRV_H', (28, y + 12), 'R'); d.port(n, (21, y + 12), 'D')
+    hyst(y, 'REF_P', q)
+    y = 45                                                           # -VP: S_N, lifted by VREF6, against REF_N
+    d.port('VREF6', (4, y), 'U'); d.v(r('VREF6', 'REF_N'), 4, y + 2.5, top='VREF6'); d.w((4, y), (4, y + 1)); d.w((4, y + 4), (4, y + 5)); down(d, r('REF_N', D), 4, y + 5, 'REF_N', text='L')
+    p, q = cmpr(26, y + 6, 'REF_N', 'S_N'); d.w((4, y + 5), (20, y + 5)); d.w((20, y + 5), p); d.port('REF_N', (20, y + 5), 'U')
+    d.port('VREF6', (9, y + 9)); d.h(r('VREF6', 'S_N'), 10.5, y + 9, left='VREF6', text='U'); d.w((12, y + 9), (14, y + 9)); d.w((14, y + 9), (18, y + 9)); down(d, f.c('S_N', D), 18, y + 9, 'S_N')
+    d.w((14, y + 9), (14, y + 10)); d.v(r('S_N', '-VP'), 14, y + 11.5, top='S_N', text='L'); d.w((14, y + 13), (14, y + 14)); d.port('-VP', (14, y + 14), 'D'); hyst(y, 'S_N', q)
+    # FLT_N, the shunt over the string
+    for a, b in zip((4, 9, 11, 19, 26, 36), (9, 11, 19, 26, 36, 51)): d.w((B, a), (B, b))
+    qd, qs, ql = f.pin('PNPS', 1, 'QD_B')[0], f.pin('NPN', 1, 'SH_B')[0], f.pin('NPN', 1, 'QL_B')[0]
+    d.w((B, 9), (38, 9)); d.port('FLT_N', (38, 9), 'U'); d.w((38, 9), (39.5, 9)); d.h(r('QD_B', 'FLT_N'), 41, 9, left='FLT_N', text='D'); d.w((42.5, 9), (45, 9))
+    d.at(qd, 50, 9, mirror='x'); d.fld(qd, (2.3, -.5, 'left'), (2.3, .8, 'left')); d.w((45, 9), (qd, 1)); d.w((45, 9), (45, 8)); d.v(r('+VL', 'QD_B'), 45, 6.5, top='+VL', text='L'); d.w((45, 5), (45, 4), (51, 4)); d.w((51, 4), (qd, 2)); d.port('+VL', (51, 4), 'U')
+    d.w((qd, 3), (51, 13)); d.w((51, 13), (55, 13)); d.port('DRV_H', (55, 13), 'U'); d.w((55, 13), (58, 13)); d.h(r('DRV_H', 'SH_B'), 59.5, 13, left='DRV_H', text='U'); d.w((61, 13), (64, 13)); down(d, r('SH_B', D), 64, 13, 'SH_B')
+    d.at(qs, 70, 13); d.w((64, 13), (qs, 1)); d.w((qs, 3), (71, 9)); d.port('PH_LED', (71, 9), 'U'); d.w((qs, 2), (71, 16)); d.gnd((71, 16), D)
+    # the latch
+    d.at(ql, 40, 28, mirror='y'); d.w((ql, 3), (39, 19), (B, 19)); d.w((ql, 2), (39, 31)); d.gnd((39, 31), D)
+    d.w((51, 13), (51, 21)); d.v(r('DRV_H', 'QL_B'), 51, 22.5, top='DRV_H'); d.w((51, 24), (51, 28)); d.w((ql, 1), (46, 28)); d.w((46, 28), (51, 28)); down(d, r('QL_B', D), 46, 28, 'QL_B')
+    c = f.pin('DD', 3, 'QL_B')[0]; d.at(c, 61, 24); d.w((51, 28), (61, 28), (c, 3)); d.w((c, 1), (57, 24), (57, 25)); d.gnd((57, 25), D)
+    d.w((c, 2), (66, 24)); d.h(r('QL_R', 'MUTE_GO'), 67.5, 24, left='QL_R', text='U'); d.w((69, 24), (72, 24)); d.port('MUTE_GO', (72, 24), 'R')
+    mute_relay(d, 79, 39, 'PHO_L', 'PHO_R', 'PHJ_L', 'PHJ_R', 'PHONESGND'); d.note('Not fitted (the way back): a relay in place of the PhotoMOS', (71, 28))
+    # thresholds and supplies
+    x = 84; d.port('VREF6', (x, 3), 'U'); d.w((x, 3), (x, 4)); d.v(r('VREF6', 'VH_D'), x, 5.5, top='VREF6'); d.w((x, 7), (x, 8)); d.w((x, 8), (x + 3, 8)); d.port('VH_D', (x + 3, 8), 'R'); d.w((x, 8), (x, 9))
+    d.v(r('VH_D', 'VL_D'), x, 10.5, top='VH_D'); d.w((x, 12), (x, 13)); d.w((x, 13), (x + 3, 13)); d.port('VL_D', (x + 3, 13), 'R'); down(d, r('VL_D', D), x, 13, 'VL_D')
+    caps = sorted(p['ref'] for p in d.parts if p['key'] == 'C' and set(p['pins'].values()) == {'+VL', D})
+    X, y = 42, 38; d.port('+VL', (X, y), 'U'); d.w((X, y), (X + 18, y)); d.w((X, y + 10), (X + 18, y + 10)); d.gnd((X, y + 10), D)
+    for i, (key, un, a, b) in enumerate((('LM2901', 5, 3, 12), ('CMP', 3, 8, 4))):
+        u = next(p['ref'] for p in d.parts if p['key'] == key and p['unit'] == un and p['pins'] == {str(a): '+VL', str(b): D}); xx = X + 3 + 11 * i
+        d.at(u, xx, y + 5, unit=un); d.w((u, a), (xx - 1, y)); d.w((u, b), (xx - 1, y + 10)); d.v(caps[i], xx + 4, y + 5, top='+VL'); d.w((xx + 4, y + 3.5), (xx + 4, y)); d.w((xx + 4, y + 6.5), (xx + 4, y + 10))
+    for t, xy in (('DC detector: 2 V at an output', (0, -2)), ('+VP and -VP window: an open R3 / R4', (0, 27)), ('Shunt over the LED string', (57, 5.5)), ('Latch, released by MUTE_GO', (54, 18.5)), ('Detector thresholds', (86, 3)), ('Supplies', (42, 35))): d.note(t, xy)
 
 
 def pfl_switch(d, dg, caps, rails):

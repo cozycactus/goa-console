@@ -1,0 +1,373 @@
+om_e2e.py, ngspice checked runs, 2026-12-31, drive plain
+=== (lines) POWER EVENTS, NO PROGRAMME: all five line outputs at the receiver
+    crow_p_ret: return current -43.3 / +0.0 A, ground shift -0.74 / +0.00 V
+    crow_n_ret: return current +0.0 / +44.0 A, ground shift +0.00 / +0.75 V
+    pass_p_ret: return current -47.6 / +10.7 A, ground shift -0.81 / +0.18 V
+    pass_n_ret: return current -10.7 / +47.6 A, ground shift -0.18 / +0.81 V
+    crow_n      beh0  25 C relay nom   Q1 hFE typ
+        main L diff    1.056  CM    1.577  leg    2.105 | A open   0.22  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.056  CM    1.577  leg    2.105 | A open   0.06  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    1.076  CM    1.576  leg    2.113 | A open   0.10  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    1.943  CM    1.579  leg    2.550 | A open   0.22  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.944  CM    1.579  leg    2.551 | A open   0.06  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+    crow_p      beh0  25 C relay nom   Q1 hFE typ
+        main L diff    1.025  CM    1.602  leg    2.114 | A open   0.23  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.025  CM    1.602  leg    2.114 | A open   0.07  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    0.998  CM    1.599  leg    2.098 | A open   0.11  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.916  CM    1.583  leg    1.649 | A open   0.23  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.908  CM    1.583  leg    1.649 | A open   0.07  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+    pass_p      beh0  25 C relay nom   Q1 hFE typ
+        main L diff    0.995  CM    1.559  leg    2.056 | A open   0.25  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    0.995  CM    1.559  leg    2.056 | A open   0.08  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    0.967  CM    1.556  leg    2.040 | A open   0.12  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    0.917  CM    1.561  leg    1.618 | A open   0.25  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.908  CM    1.561  leg    1.618 | A open   0.08  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.4
+    pass_n      beh0  25 C relay nom   Q1 hFE typ
+        main L diff    1.041  CM    1.559  leg    2.079 | A open   0.24  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    1.041  CM    1.559  leg    2.079 | A open   0.08  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    1.061  CM    1.557  leg    2.087 | A open   0.12  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    1.930  CM    1.561  leg    2.525 | A open   0.24  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.930  CM    1.561  leg    2.526 | A open   0.08  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.4
+    crow_n_ret  beh0  25 C relay nom   Q1 hFE typ
+        main L diff    1.089  CM  402.021  leg  402.563 | A open   0.22  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    0.985  CM  383.731  leg  383.742 | A open   0.06  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    1.988  CM  399.757  leg  400.298 | A open   0.10  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    1.763  CM  402.020  leg  402.021 | A open   0.22  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.763  CM  383.731  leg  384.185 | A open   0.06  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+    crow_p_ret  beh0  25 C relay nom   Q1 hFE typ
+        main L diff    1.076  CM  396.361  leg  396.895 | A open   0.23  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    0.987  CM  384.145  leg  384.157 | A open   0.07  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    1.990  CM  394.511  leg  395.046 | A open   0.11  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.986  CM  396.360  leg  396.360 | A open   0.23  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.986  CM  384.145  leg  384.599 | A open   0.07  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+    pass_p_ret  beh0  25 C relay nom   Q1 hFE typ
+        main L diff    1.032  CM  379.921  leg  380.437 | A open   0.24  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    0.755  CM  370.484  leg  370.496 | A open   0.08  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    1.494  CM  370.484  leg  370.507 | A open   0.12  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    1.015  CM  379.920  leg  379.921 | A open   0.24  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        C/R R  diff    1.015  CM  370.484  leg  370.938 | A open   0.08  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+    pass_n_ret  beh0  25 C relay nom   Q1 hFE typ
+        main L diff    1.025  CM  377.429  leg  377.941 | A open   0.24  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    0.718  CM  372.906  leg  372.918 | A open   0.08  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    1.456  CM  372.906  leg  372.929 | A open   0.12  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    1.592  CM  377.428  leg  377.429 | A open   0.24  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.592  CM  372.908  leg  373.361 | A open   0.08  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.4
+    off_pfirst  beh0  25 C relay nom   Q1 hFE typ
+        main L diff    0.023  CM    0.002  leg    0.014 | A open  13.40  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    0.023  CM    0.002  leg    0.013 | A open  13.24  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    0.047  CM    0.002  leg    0.025 | A open  13.28  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.914  CM    0.002  leg    0.459 | A open  13.40  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.909  CM    0.002  leg    0.457 | A open  13.24  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+    off_nfirst  beh0  25 C relay nom   Q1 hFE typ
+        main L diff    0.023  CM    0.002  leg    0.013 | A open  12.71  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.2
+        main R diff    0.023  CM    0.002  leg    0.013 | A open  12.55  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.2
+        mono   diff    0.047  CM    0.002  leg    0.025 | A open  12.59  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.2
+        C/R L  diff    0.916  CM    0.002  leg    0.459 | A open  12.71  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.2
+        C/R R  diff    0.909  CM    0.002  leg    0.456 | A open  12.55  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.2
+    lrs_a       beh0  25 C relay nom   Q1 hFE typ
+        main L diff    0.023  CM    0.002  leg    0.014 | A open  13.40  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.5
+        main R diff    0.023  CM    0.002  leg    0.013 | A open  13.24  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.5
+        mono   diff    0.047  CM    0.002  leg    0.025 | A open  13.28  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.5
+        C/R L  diff    0.914  CM    0.002  leg    0.459 | A open  13.40  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.5
+        C/R R  diff    0.909  CM    0.002  leg    0.457 | A open  13.24  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.5
+    lrs_b       beh0  25 C relay nom   Q1 hFE typ
+        main L diff    0.023  CM    0.002  leg    0.013 | A open  12.71  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.5
+        main R diff    0.023  CM    0.002  leg    0.013 | A open  12.55  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.5
+        mono   diff    0.047  CM    0.002  leg    0.025 | A open  12.60  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.5
+        C/R L  diff    0.914  CM    0.002  leg    0.459 | A open  12.71  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.5
+        C/R R  diff    0.910  CM    0.002  leg    0.456 | A open  12.55  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.5
+    open_p_10   beh0  25 C relay nom   Q1 hFE typ
+        main L diff    0.023  CM    0.009  leg    0.020 | A open   7.51  NC   9.52  NC re-open  11.66  A back  42.15 | overlap 0.00 | pin   0.0
+        main R diff    0.023  CM    0.009  leg    0.020 | A open   7.34  NC   9.52  NC re-open  11.66  A back  39.59 | overlap 0.00 | pin   0.0
+        mono   diff    0.047  CM    0.009  leg    0.032 | A open   7.38  NC   9.52  NC re-open  11.66  A back  38.85 | overlap 0.00 | pin   0.0
+        C/R L  diff    0.914  CM    0.009  leg    0.463 | A open   7.51  NC   9.52  NC re-open  11.66  A back  42.15 | overlap 0.00 | pin   0.0
+        C/R R  diff    0.910  CM    0.009  leg    0.463 | A open   7.34  NC   9.52  NC re-open  11.66  A back  39.59 | overlap 0.00 | pin   0.0
+    open_n_10   beh0  25 C relay nom   Q1 hFE typ
+        main L diff    0.023  CM    0.003  leg    0.014 | A open   6.55  NC   8.71  NC re-open   9.52  A back    -   | overlap 0.00 | pin   0.0
+        main R diff    0.023  CM    0.003  leg    0.014 | A open   6.39  NC   8.71  NC re-open   9.52  A back    -   | overlap 0.00 | pin   0.0
+        mono   diff    0.047  CM    0.003  leg    0.025 | A open   6.43  NC   8.71  NC re-open   9.52  A back    -   | overlap 0.00 | pin   0.0
+        C/R L  diff    0.913  CM    0.003  leg    0.459 | A open   6.55  NC   8.71  NC re-open   9.52  A back    -   | overlap 0.00 | pin   0.0
+        C/R R  diff    0.910  CM    0.003  leg    0.457 | A open   6.39  NC   8.71  NC re-open   9.52  A back    -   | overlap 0.00 | pin   0.0
+    crow_n      beh0   0 C relay L3max Q1 hFE min
+        main L diff    1.057  CM    1.577  leg    2.105 | A open   0.27  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.057  CM    1.577  leg    2.105 | A open   0.07  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    1.076  CM    1.576  leg    2.113 | A open   0.12  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    1.944  CM    1.579  leg    2.550 | A open   0.27  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.944  CM    1.579  leg    2.550 | A open   0.07  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+    crow_n      beh0  85 C relay relF  Q1 hFE min
+        main L diff    0.843  CM    1.256  leg    1.677 | A open   0.15  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    0.843  CM    1.256  leg    1.677 | A open   0.04  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    0.863  CM    1.254  leg    1.685 | A open   0.07  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    1.730  CM    1.257  leg    2.122 | A open   0.15  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.730  CM    1.257  leg    2.122 | A open   0.04  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+    crow_p      beh0   0 C relay L3max Q1 hFE min
+        main L diff    1.025  CM    1.601  leg    2.114 | A open   0.28  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.025  CM    1.601  leg    2.114 | A open   0.08  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    0.998  CM    1.599  leg    2.098 | A open   0.13  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.914  CM    1.583  leg    1.649 | A open   0.28  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.908  CM    1.583  leg    1.649 | A open   0.08  NC   6.67  NC re-open   7.48  A back    -   | overlap 0.00 | pin   0.4
+    crow_p      beh0  85 C relay relF  Q1 hFE min
+        main L diff    0.817  CM    1.288  leg    1.696 | A open   0.15  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    0.817  CM    1.288  leg    1.696 | A open   0.05  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    0.791  CM    1.286  leg    1.681 | A open   0.08  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.909  CM    1.289  leg    1.321 | A open   0.15  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.908  CM    1.289  leg    1.321 | A open   0.05  NC   1.61  NC re-open   2.41  A back    -   | overlap 0.00 | pin   0.4
+    pass_p      beh0   0 C relay L3max Q1 hFE min
+        main L diff    0.995  CM    1.558  leg    2.056 | A open   0.29  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    0.995  CM    1.558  leg    2.056 | A open   0.09  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    0.967  CM    1.556  leg    2.040 | A open   0.14  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    0.908  CM    1.561  leg    1.618 | A open   0.29  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.908  CM    1.561  leg    1.618 | A open   0.09  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.4
+    pass_p      beh0  85 C relay relF  Q1 hFE min
+        main L diff    0.896  CM    1.408  leg    1.856 | A open   0.17  NC   1.63  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    0.896  CM    1.408  leg    1.856 | A open   0.07  NC   1.63  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    0.870  CM    1.406  leg    1.841 | A open   0.09  NC   1.63  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    0.914  CM    1.319  leg    1.338 | A open   0.17  NC   1.63  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.908  CM    1.319  leg    1.338 | A open   0.07  NC   1.63  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.4
+    pass_n      beh0   0 C relay L3max Q1 hFE min
+        main L diff    1.041  CM    1.558  leg    2.079 | A open   0.28  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    1.041  CM    1.558  leg    2.079 | A open   0.09  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    1.061  CM    1.556  leg    2.087 | A open   0.14  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    1.930  CM    1.560  leg    2.525 | A open   0.28  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.930  CM    1.560  leg    2.525 | A open   0.09  NC   6.69  NC re-open   7.50  A back    -   | overlap 0.00 | pin   0.4
+    pass_n      beh0  85 C relay relF  Q1 hFE min
+        main L diff    0.791  CM    1.165  leg    1.559 | A open   0.17  NC   1.62  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    0.791  CM    1.165  leg    1.559 | A open   0.06  NC   1.62  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    0.811  CM    1.165  leg    1.570 | A open   0.09  NC   1.62  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    1.667  CM    1.162  leg    1.994 | A open   0.17  NC   1.62  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.667  CM    1.162  leg    1.994 | A open   0.06  NC   1.62  NC re-open   2.43  A back    -   | overlap 0.00 | pin   0.4
+    open_p_10   beh0   0 C relay L3max Q1 hFE min
+        main L diff    0.023  CM    0.027  leg    0.039 | A open   7.53  NC  13.55  NC re-open  13.67  A back  54.65 | overlap 0.00 | pin   0.0
+        main R diff    0.023  CM    0.027  leg    0.039 | A open   7.33  NC  13.55  NC re-open  13.67  A back  50.14 | overlap 0.00 | pin   0.0
+        mono   diff    0.047  CM    0.027  leg    0.050 | A open   7.39  NC  13.55  NC re-open  13.67  A back  47.14 | overlap 0.00 | pin   0.0
+        C/R L  diff    0.914  CM    0.027  leg    0.481 | A open   7.53  NC  13.55  NC re-open  13.67  A back  54.65 | overlap 0.00 | pin   0.0
+        C/R R  diff    0.909  CM    0.027  leg    0.481 | A open   7.33  NC  13.55  NC re-open  13.67  A back  50.14 | overlap 0.00 | pin   0.0
+    open_p_10   beh0  85 C relay relF  Q1 hFE min
+        main L diff    0.023  CM    0.005  leg    0.017 | A open   7.48  NC   8.89  NC re-open  11.84  A back  32.67 | overlap 0.00 | pin   0.0
+        main R diff    0.023  CM    0.005  leg    0.017 | A open   7.38  NC   8.89  NC re-open  11.84  A back  28.13 | overlap 0.00 | pin   0.0
+        mono   diff    0.046  CM    0.005  leg    0.028 | A open   7.40  NC   8.89  NC re-open  11.84  A back  27.96 | overlap 0.00 | pin   0.0
+        C/R L  diff    0.916  CM    0.005  leg    0.460 | A open   7.48  NC   8.89  NC re-open  11.84  A back  32.67 | overlap 0.00 | pin   0.0
+        C/R R  diff    0.909  CM    0.005  leg    0.459 | A open   7.38  NC   8.89  NC re-open  11.84  A back  28.13 | overlap 0.00 | pin   0.0
+    crow_n      tip   25 C relay nom   Q1 hFE typ
+        main L diff    1.641  CM    3.195  leg    4.012 | A open   0.22  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.641  CM    3.195  leg    4.012 | A open   0.06  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    2.710  CM    3.197  leg    4.547 | A open   0.10  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    1.435  CM    3.195  leg    3.910 | A open   0.22  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    1.435  CM    3.195  leg    3.910 | A open   0.06  NC   2.38  NC re-open   3.18  A back    -   | overlap 0.00 | pin   0.4
+    crow_p      tip   25 C relay nom   Q1 hFE typ
+        main L diff    1.003  CM    2.220  leg    2.722 | A open   0.23  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.004  CM    2.221  leg    2.722 | A open   0.07  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    2.080  CM    2.221  leg    3.261 | A open   0.11  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.794  CM    2.220  leg    2.617 | A open   0.23  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.794  CM    2.221  leg    2.618 | A open   0.07  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.4
+    pass_p      tip   25 C relay nom   Q1 hFE typ
+        main L diff    1.003  CM    2.220  leg    2.722 | A open   0.24  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    1.004  CM    2.221  leg    2.722 | A open   0.08  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    2.080  CM    2.221  leg    3.261 | A open   0.12  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    0.794  CM    2.220  leg    2.617 | A open   0.24  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+        C/R R  diff    0.794  CM    2.221  leg    2.618 | A open   0.08  NC   2.40  NC re-open   3.21  A back    -   | overlap 0.00 | pin   0.3
+    pass_n      tip   25 C relay nom   Q1 hFE typ
+        main L diff    1.648  CM    3.235  leg    4.058 | A open   0.24  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        main R diff    1.648  CM    3.235  leg    4.059 | A open   0.08  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        mono   diff    2.711  CM    3.239  leg    4.594 | A open   0.12  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        C/R L  diff    1.443  CM    3.234  leg    3.956 | A open   0.24  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+        C/R R  diff    1.443  CM    3.234  leg    3.956 | A open   0.08  NC   2.40  NC re-open   3.20  A back    -   | overlap 0.00 | pin   0.3
+    off_pfirst  tip   25 C relay nom   Q1 hFE typ
+        main L diff    1.003  CM    2.220  leg    2.722 | A open  13.40  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.004  CM    2.221  leg    2.722 | A open  13.24  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    2.080  CM    2.221  leg    3.261 | A open  13.28  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.794  CM    2.220  leg    2.617 | A open  13.40  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.794  CM    2.221  leg    2.618 | A open  13.24  NC  15.41  NC re-open  16.22  A back    -   | overlap 0.00 | pin   0.4
+    lrs_b       tip   25 C relay nom   Q1 hFE typ
+        main L diff    1.003  CM    2.222  leg    2.724 | A open  12.71  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.4
+        main R diff    1.004  CM    2.222  leg    2.724 | A open  12.55  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.4
+        mono   diff    2.080  CM    2.222  leg    3.262 | A open  12.59  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.4
+        C/R L  diff    0.794  CM    2.222  leg    2.619 | A open  12.71  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.4
+        C/R R  diff    0.794  CM    2.222  leg    2.619 | A open  12.55  NC  14.87  NC re-open  15.68  A back    -   | overlap 0.00 | pin   0.4
+    30 runs, 0 failed; rejected attempts (retried with other solver settings): 0
+    worst diff: 2.711 (pass_n, tip, mono)
+    worst cm: 402.021 (crow_n_ret, beh0, main L)
+    worst leg: 402.563 (crow_n_ret, beh0, main L)
+    worst ov: 0.000 (crow_n, beh0, main L)
+    worst pin: 0.465 (lrs_a, beh0, C/R R)
+
+    (lines) wall 131 s
+
+=== (prog) RAIL_OK DIPS WITH PROGRAMME (17 V, one rail to 12 V for ms; 60 s timer state). Deviation = the receiver's
+    differential voltage against the same run without the dip; mono carries twice the level (L = R).
+    +V  0.3 ms, 50 Hz +20 dBu, beh0, 25 C, relay nom
+        main L A open   0.22  NC    -    NC re-open    -    A back  31.89 | overlap 0.00 | pin   1.2 (playing  1.3) | after the reconnection: dev pk   234.9  5 ms mean   222.8
+        main R A open   0.06  NC    -    NC re-open    -    A back  29.34 | overlap 0.00 | pin   1.2 (playing  1.3) | after the reconnection: dev pk   272.9  5 ms mean   258.8
+        mono   A open   0.10  NC    -    NC re-open    -    A back  28.60 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk   528.9  5 ms mean   501.6
+        C/R L  A open   0.22  NC    -    NC re-open    -    A back  31.89 | overlap 0.00 | pin   1.3 (playing  1.3) | after the reconnection: dev pk   240.3  5 ms mean   227.9
+        C/R R  A open   0.06  NC    -    NC re-open    -    A back  29.34 | overlap 0.00 | pin   1.3 (playing  1.3) | after the reconnection: dev pk   277.5  5 ms mean   263.1
+    +V  1.0 ms, 1000 Hz +20 dBu, beh0, 25 C, relay nom
+        main L A open   0.22  NC    -    NC re-open    -    A back  32.59 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     8.2  5 ms mean     7.8
+        main R A open   0.06  NC    -    NC re-open    -    A back  30.04 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     6.7  5 ms mean     1.5
+        mono   A open   0.10  NC    -    NC re-open    -    A back  29.30 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk    25.4  5 ms mean    15.2
+        C/R L  A open   0.22  NC    -    NC re-open    -    A back  32.59 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     8.4  5 ms mean     8.0
+        C/R R  A open   0.06  NC    -    NC re-open    -    A back  30.04 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     6.6  5 ms mean     1.4
+    +V  4.0 ms, 50 Hz +20 dBu, beh0, 25 C, relay nom
+        main L A open   0.22  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.7 (playing  1.3) | after the reconnection: dev pk 10713.4  5 ms mean  9665.5
+        main R A open   0.06  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.7 (playing  1.3) | after the reconnection: dev pk 10715.2  5 ms mean  9667.1
+        mono   A open   0.10  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   1.4 (playing  2.5) | after the reconnection: dev pk 21429.4  5 ms mean 19333.2
+        C/R L  A open   0.22  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.7 (playing  1.3) | after the reconnection: dev pk 10775.1  5 ms mean  9719.2
+        C/R R  A open   0.06  NC   2.38  NC re-open   3.19  A back    -   | overlap 0.00 | pin   0.7 (playing  1.3) | after the reconnection: dev pk 10776.9  5 ms mean  9720.8
+    -V  1.0 ms, 50 Hz +20 dBu, beh0, 25 C, relay nom
+        main L A open   0.21  NC    -    NC re-open    -    A back  32.59 | overlap 0.00 | pin   1.2 (playing  1.3) | after the reconnection: dev pk   209.0  5 ms mean   198.3
+        main R A open   0.05  NC    -    NC re-open    -    A back  30.04 | overlap 0.00 | pin   1.2 (playing  1.3) | after the reconnection: dev pk   272.8  5 ms mean   258.7
+        mono   A open   0.09  NC    -    NC re-open    -    A back  29.30 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk   545.0  5 ms mean   516.9
+        C/R L  A open   0.21  NC    -    NC re-open    -    A back  32.59 | overlap 0.00 | pin   1.3 (playing  1.3) | after the reconnection: dev pk   214.4  5 ms mean   203.4
+        C/R R  A open   0.05  NC    -    NC re-open    -    A back  30.04 | overlap 0.00 | pin   1.3 (playing  1.3) | after the reconnection: dev pk   277.6  5 ms mean   263.3
+    -V  4.0 ms, 1000 Hz +20 dBu, beh0, 25 C, relay nom
+        main L A open   0.21  NC   2.38  NC re-open   4.94  A back  35.59 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     8.6  5 ms mean     8.0
+        main R A open   0.05  NC   2.38  NC re-open   4.94  A back  33.04 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     5.1  5 ms mean     1.6
+        mono   A open   0.09  NC   2.38  NC re-open   4.94  A back  32.29 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk    26.2  5 ms mean    16.2
+        C/R L  A open   0.21  NC   2.38  NC re-open   4.94  A back  35.59 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     8.8  5 ms mean     8.2
+        C/R R  A open   0.05  NC   2.38  NC re-open   4.94  A back  33.04 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     5.0  5 ms mean     1.5
+    +V  0.5 ms, 1000 Hz +20 dBu, beh0, 0 C, relay opS04
+        main L A open   0.27  NC   3.47  NC re-open   5.69  A back  22.20 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     7.9  5 ms mean     3.4
+        main R A open   0.07  NC   3.47  NC re-open   5.69  A back  20.12 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     5.2  5 ms mean     0.4
+        mono   A open   0.12  NC   3.47  NC re-open   5.69  A back  19.31 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk    25.0  5 ms mean    14.9
+        C/R L  A open   0.27  NC   3.47  NC re-open   5.69  A back  22.20 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     7.8  5 ms mean     3.3
+        C/R R  A open   0.07  NC   3.47  NC re-open   5.69  A back  20.12 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     5.4  5 ms mean     0.5
+    +V  0.5 ms, 1000 Hz +20 dBu, beh0, 85 C, relay relF
+        main L A open   0.14  NC   1.60  NC re-open   2.41  A back  22.60 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk    13.7  5 ms mean    10.6
+        main R A open   0.04  NC   1.60  NC re-open   2.41  A back  18.08 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     5.1  5 ms mean     0.3
+        mono   A open   0.06  NC   1.60  NC re-open   2.41  A back  17.91 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk     9.8  5 ms mean     0.2
+        C/R L  A open   0.14  NC   1.60  NC re-open   2.41  A back  22.60 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk    13.8  5 ms mean    10.7
+        C/R R  A open   0.04  NC   1.60  NC re-open   2.41  A back  18.08 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     5.1  5 ms mean     0.2
+    +V  2.0 ms, 1000 Hz +20 dBu, beh0, 0 C, relay opS04
+        main L A open   0.27  NC   3.47  NC re-open   5.69  A back  23.70 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     2.5  5 ms mean     1.6
+        main R A open   0.07  NC   3.47  NC re-open   5.69  A back  21.62 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk    15.3  5 ms mean    12.0
+        mono   A open   0.12  NC   3.47  NC re-open   5.69  A back  20.81 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk    13.6  5 ms mean     4.3
+        C/R L  A open   0.27  NC   3.47  NC re-open   5.69  A back  23.70 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     2.6  5 ms mean     1.7
+        C/R R  A open   0.07  NC   3.47  NC re-open   5.69  A back  21.62 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk    15.5  5 ms mean    12.1
+    +V  2.0 ms, 1000 Hz +20 dBu, beh0, 85 C, relay relF
+        main L A open   0.14  NC   1.60  NC re-open   3.16  A back  24.10 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     6.9  5 ms mean     2.4
+        main R A open   0.04  NC   1.60  NC re-open   3.16  A back  19.58 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk    18.9  5 ms mean    13.6
+        mono   A open   0.06  NC   1.60  NC re-open   3.16  A back  19.41 | overlap 0.00 | pin   2.5 (playing  2.5) | after the reconnection: dev pk    34.9  5 ms mean    24.4
+        C/R L  A open   0.14  NC   1.60  NC re-open   3.16  A back  24.10 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk     6.9  5 ms mean     2.3
+        C/R R  A open   0.04  NC   1.60  NC re-open   3.16  A back  19.58 | overlap 0.00 | pin   1.2 (playing  1.2) | after the reconnection: dev pk    19.1  5 ms mean    13.8
+    9 runs, 0 failed; rejected attempts (retried with other solver settings): 0
+
+    (prog) wall 112 s
+
+=== (unmute) RELEASE FROM THE MUTED STATE (MUTE_GO rises ~1.5 ms in; times after it) with programme, and an open coil.
+    LF = the largest one-period mean of the differential voltage after A closes (mV); muted = peak while muted.
+    tone None, 25 C, relay nom, bus 16.72 V
+        main L NC opens   0.94  A closes  31.59 | overlap 0.00 | muted  0.0000 | LF   0.04 | pin   0.0
+        main R NC opens   0.94  A closes  29.04 | overlap 0.00 | muted  0.0000 | LF   0.04 | pin   0.0
+        mono   NC opens   0.94  A closes  28.30 | overlap 0.00 | muted  0.0000 | LF   0.08 | pin   0.0
+        C/R L  NC opens   0.94  A closes  31.59 | overlap 0.00 | muted  0.0000 | LF   1.60 | pin   0.0
+        C/R R  NC opens   0.94  A closes  29.04 | overlap 0.00 | muted  0.0000 | LF   1.60 | pin   0.0
+    tone (20, 50.0, 90), 25 C, relay nom, bus 16.72 V
+        main L NC opens   0.94  A closes  31.59 | overlap 0.00 | muted  2.8323 | LF  76.25 | pin   1.2
+        main R NC opens   0.94  A closes  29.04 | overlap 0.00 | muted  2.8323 | LF 143.16 | pin   1.3
+        mono   NC opens   0.94  A closes  28.30 | overlap 0.00 | muted  5.6643 | LF 349.98 | pin   2.5
+        C/R L  NC opens   0.94  A closes  31.59 | overlap 0.00 | muted  2.8571 | LF  48.63 | pin   1.3
+        C/R R  NC opens   0.94  A closes  29.04 | overlap 0.00 | muted  2.8571 | LF 115.45 | pin   1.3
+    tone (20, 50.0, 0), 25 C, relay nom, bus 16.72 V
+        main L NC opens   0.94  A closes  31.59 | overlap 0.00 | muted  2.8218 | LF 126.22 | pin   1.3
+        main R NC opens   0.94  A closes  29.04 | overlap 0.00 | muted  2.8218 | LF  32.22 | pin   1.2
+        mono   NC opens   0.94  A closes  28.29 | overlap 0.00 | muted  5.6433 | LF  49.39 | pin   2.5
+        C/R L  NC opens   0.94  A closes  31.59 | overlap 0.00 | muted  2.8433 | LF 105.59 | pin   1.3
+        C/R R  NC opens   0.94  A closes  29.04 | overlap 0.00 | muted  2.8433 | LF  16.14 | pin   1.3
+    tone (20, 1000.0, 90), 25 C, relay nom, bus 16.72 V
+        main L NC opens   0.94  A closes  31.59 | overlap 0.00 | muted 56.4719 | LF  10.49 | pin   1.2
+        main R NC opens   0.94  A closes  29.04 | overlap 0.00 | muted 56.4545 | LF   8.27 | pin   1.2
+        mono   NC opens   0.94  A closes  28.29 | overlap 0.00 | muted 112.9208 | LF  43.07 | pin   2.5
+        C/R L  NC opens   0.94  A closes  31.59 | overlap 0.00 | muted 56.8991 | LF  12.24 | pin   1.2
+        C/R R  NC opens   0.94  A closes  29.04 | overlap 0.00 | muted 56.8825 | LF   6.71 | pin   1.2
+    tone (20, 1000.0, 90), 0 C, relay L3max, bus 16.72 V
+        main L NC opens   1.86  A closes  21.70 | overlap 0.00 | muted 56.4726 | LF  37.05 | pin   1.2
+        main R NC opens   1.86  A closes  19.62 | overlap 0.00 | muted 56.4689 | LF  16.52 | pin   1.2
+        mono   NC opens   1.86  A closes  18.80 | overlap 0.00 | muted 112.9194 | LF  40.32 | pin   2.5
+        C/R L  NC opens   1.86  A closes  21.70 | overlap 0.00 | muted 56.8997 | LF  38.97 | pin   1.2
+        C/R R  NC opens   1.86  A closes  19.62 | overlap 0.00 | muted 56.8967 | LF  18.29 | pin   1.2
+    tone (20, 1000.0, 90), 85 C, relay relF, bus 16.72 V
+        main L NC opens   1.15  A closes  22.10 | overlap 0.00 | muted 56.4733 | LF   7.17 | pin   1.2
+        main R NC opens   1.15  A closes  17.58 | overlap 0.00 | muted 56.4731 | LF   6.53 | pin   1.2
+        mono   NC opens   1.15  A closes  17.40 | overlap 0.00 | muted 112.9327 | LF  41.59 | pin   2.5
+        C/R L  NC opens   1.15  A closes  22.10 | overlap 0.00 | muted 56.8999 | LF   8.35 | pin   1.2
+        C/R R  NC opens   1.15  A closes  17.58 | overlap 0.00 | muted 56.8999 | LF   8.21 | pin   1.2
+    tone (20, 1000.0, 90), 25 C, relay nom, bus 16.72 V, K1's COIL OPEN
+        main L NC opens    -    A closes  31.59 | overlap 165.74 | muted  0.0003 | LF   0.89 | pin  84.9
+        main R NC opens   0.94  A closes  29.04 | overlap 0.00 | muted 56.4730 | LF   7.98 | pin   1.2
+        mono   NC opens   0.94  A closes  28.29 | overlap 0.00 | muted 112.9379 | LF  42.81 | pin   2.5
+        C/R L  NC opens   0.94  A closes  31.59 | overlap 0.00 | muted 56.8999 | LF  12.57 | pin   1.2
+        C/R R  NC opens   0.94  A closes  29.04 | overlap 0.00 | muted 56.8999 | LF   6.41 | pin   1.2
+    tone (20, 1000.0, 90), 25 C, relay nom, bus 16.72 V, K4's COIL OPEN
+        main L NC opens   0.94  A closes  31.59 | overlap 0.00 | muted 56.4704 | LF   9.83 | pin   1.2
+        main R NC opens   0.94  A closes  29.04 | overlap 0.00 | muted 56.4704 | LF   8.02 | pin   1.2
+        mono   NC opens   0.94  A closes  28.29 | overlap 0.00 | muted 112.9363 | LF  43.55 | pin   2.5
+        C/R L  NC opens    -    A closes  31.59 | overlap 165.74 | muted  0.0003 | LF   0.89 | pin  84.9
+        C/R R  NC opens   0.94  A closes  29.04 | overlap 0.00 | muted 56.8979 | LF   6.46 | pin   1.2
+    tone (20, 1000.0, 90), 70 C, relay nom, bus 12.6 V
+        main L NC opens    -    A closes    -   | overlap 0.00 | muted  0.0003 | LF    -   | pin   0.7
+        main R NC opens    -    A closes    -   | overlap 0.00 | muted  0.0003 | LF    -   | pin   0.7
+        mono   NC opens    -    A closes    -   | overlap 0.00 | muted  0.0007 | LF    -   | pin   1.5
+        C/R L  NC opens    -    A closes    -   | overlap 0.00 | muted  0.0003 | LF    -   | pin   0.7
+        C/R R  NC opens    -    A closes    -   | overlap 0.00 | muted  0.0003 | LF    -   | pin   0.7
+    9 runs, 0 failed; rejected attempts (retried with other solver settings): 0
+
+    (unmute) wall 293 s
+
+=== (power) COLD POWER-UP TO THE RELEASE THROUGH THE REAL TIMER (R55 4M7). The master from the faders on (the 24 strips'
+    own settling is om_upstream_skew.py). Muted peaks and the release step at the receiver (mV); "Sense" = behind A.
+    together, beh0
+        main L muted: diff  0.0000 CM  0.0000 (Sense diff    34.2) | A closes at  7.665 s: diff  0.043 CM  0.000, standing diff +0.023
+        main R muted: diff  0.0000 CM  0.0000 (Sense diff    34.2) | A closes at  7.663 s: diff  0.043 CM  0.000, standing diff +0.023
+        mono   muted: diff  0.0000 CM  0.0000 (Sense diff    70.4) | A closes at  7.662 s: diff  0.086 CM  0.000, standing diff +0.046
+        C/R L  muted: diff  0.0000 CM  0.0000 (Sense diff     9.7) | A closes at  7.665 s: diff  1.679 CM  0.004, standing diff +0.908
+        C/R R  muted: diff  0.0000 CM  0.0000 (Sense diff     9.7) | A closes at  7.663 s: diff  1.679 CM  0.004, standing diff +0.908
+    late_p_300, beh0
+        main L muted: diff  0.0000 CM  0.0000 (Sense diff  1115.0) | A closes at  8.078 s: diff  0.043 CM  0.000, standing diff +0.023
+        main R muted: diff  0.0000 CM  0.0000 (Sense diff  1115.0) | A closes at  8.076 s: diff  0.043 CM  0.000, standing diff +0.023
+        mono   muted: diff  0.0000 CM  0.0000 (Sense diff  1129.5) | A closes at  8.075 s: diff  0.086 CM  0.000, standing diff +0.046
+        C/R L  muted: diff  0.0000 CM  0.0000 (Sense diff  1129.5) | A closes at  8.078 s: diff  1.679 CM  0.004, standing diff +0.908
+        C/R R  muted: diff  0.0000 CM  0.0000 (Sense diff  1129.5) | A closes at  8.076 s: diff  1.679 CM  0.004, standing diff +0.908
+    late_n_300, beh0
+        main L muted: diff  0.0000 CM  0.0000 (Sense diff  1089.4) | A closes at  8.081 s: diff  0.043 CM  0.000, standing diff +0.023
+        main R muted: diff  0.0000 CM  0.0000 (Sense diff  1089.4) | A closes at  8.079 s: diff  0.043 CM  0.000, standing diff +0.023
+        mono   muted: diff  0.0000 CM  0.0000 (Sense diff  1101.0) | A closes at  8.078 s: diff  0.086 CM  0.000, standing diff +0.046
+        C/R L  muted: diff  0.0000 CM  0.0000 (Sense diff  1101.0) | A closes at  8.081 s: diff  1.679 CM  0.004, standing diff +0.908
+        C/R R  muted: diff  0.0000 CM  0.0000 (Sense diff  1101.0) | A closes at  8.079 s: diff  1.679 CM  0.004, standing diff +0.908
+    late_p_100, beh0
+        main L muted: diff  0.0000 CM  0.0000 (Sense diff  1115.0) | A closes at  7.878 s: diff  0.043 CM  0.000, standing diff +0.023
+        main R muted: diff  0.0000 CM  0.0000 (Sense diff  1115.0) | A closes at  7.875 s: diff  0.043 CM  0.000, standing diff +0.023
+        mono   muted: diff  0.0000 CM  0.0000 (Sense diff  1129.5) | A closes at  7.874 s: diff  0.086 CM  0.000, standing diff +0.046
+        C/R L  muted: diff  0.0000 CM  0.0000 (Sense diff  1129.5) | A closes at  7.878 s: diff  1.679 CM  0.004, standing diff +0.908
+        C/R R  muted: diff  0.0000 CM  0.0000 (Sense diff  1129.5) | A closes at  7.875 s: diff  1.679 CM  0.004, standing diff +0.908
+    4 runs, 0 failed; rejected attempts (retried with other solver settings): 0
+
+    (power) wall 143 s
+
+=== (phones) OPTION D ON THE SAME BUSES (32 ohm): the switch opening against the amplifier's first 10 mV, the jack's
+    largest change (it holds the standing offset, which the opening removes) and the amplifier's behind the switch
+    crow_n      typ  25 C: opens    0.29 ms, amplifier moves    7.89 ms | jack    6.03 mV, amplifier   1702.4 mV | reclosed no
+    crow_p      typ  25 C: opens    0.29 ms, amplifier moves    8.11 ms | jack    6.04 mV, amplifier   1610.5 mV | reclosed no
+    pass_p      typ  25 C: opens    0.30 ms, amplifier moves    9.23 ms | jack    5.99 mV, amplifier    550.1 mV | reclosed no
+    pass_n      typ  25 C: opens    0.30 ms, amplifier moves    8.81 ms | jack    5.99 mV, amplifier    650.2 mV | reclosed no
+    crow_n_ret  typ  25 C: opens    0.29 ms, amplifier moves    8.29 ms | jack    6.03 mV, amplifier   1702.4 mV | reclosed no
+    crow_p_ret  typ  25 C: opens    0.29 ms, amplifier moves    8.52 ms | jack    6.04 mV, amplifier   1610.5 mV | reclosed no
+    pass_p_ret  typ  25 C: opens    0.31 ms, amplifier moves    9.71 ms | jack    5.99 mV, amplifier    550.1 mV | reclosed no
+    pass_n_ret  typ  25 C: opens    0.31 ms, amplifier moves    9.28 ms | jack    5.99 mV, amplifier    650.2 mV | reclosed no
+    off_pfirst  typ  25 C: opens   13.56 ms, amplifier moves   64.65 ms | jack    6.68 mV, amplifier   1715.4 mV | reclosed no
+    off_nfirst  typ  25 C: opens   12.86 ms, amplifier moves   69.68 ms | jack    6.00 mV, amplifier   1222.7 mV | reclosed no
+    lrs_a       typ  25 C: opens   13.56 ms, amplifier moves   64.64 ms | jack    7.07 mV, amplifier   1730.5 mV | reclosed no
+    lrs_b       typ  25 C: opens   12.86 ms, amplifier moves   69.68 ms | jack    7.06 mV, amplifier   1830.1 mV | reclosed no
+    open_p_10   typ  25 C: opens    7.64 ms, amplifier moves     -   ms | jack    5.99 mV, amplifier      0.1 mV | reclosed YES
+    open_n_10   typ  25 C: opens    6.68 ms, amplifier moves     -   ms | jack    5.99 mV, amplifier      0.1 mV | reclosed no
+    crow_n      max   0 C: opens    1.34 ms, amplifier moves    7.89 ms | jack    5.99 mV, amplifier   1702.9 mV | reclosed no
+    crow_n      max  85 C: opens    0.88 ms, amplifier moves    7.89 ms | jack    6.94 mV, amplifier   1692.0 mV | reclosed no
+    crow_p      max   0 C: opens    1.34 ms, amplifier moves    8.11 ms | jack    5.99 mV, amplifier   1611.3 mV | reclosed no
+    crow_p      max  85 C: opens    0.88 ms, amplifier moves    8.11 ms | jack    7.09 mV, amplifier   1598.7 mV | reclosed no
+    pass_p      max   0 C: opens    1.36 ms, amplifier moves    9.23 ms | jack    5.98 mV, amplifier    550.1 mV | reclosed no
+    pass_p      max  85 C: opens    0.90 ms, amplifier moves    9.23 ms | jack    5.98 mV, amplifier    550.2 mV | reclosed no
+    pass_n      max   0 C: opens    1.36 ms, amplifier moves    8.81 ms | jack    5.98 mV, amplifier    650.2 mV | reclosed no
+    pass_n      max  85 C: opens    0.90 ms, amplifier moves    8.81 ms | jack    5.98 mV, amplifier    650.3 mV | reclosed no
+    22 runs, 0 failed; rejected attempts (retried with other solver settings): 0
+
+    (phones) wall 18 s
+

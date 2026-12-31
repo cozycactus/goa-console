@@ -32,6 +32,10 @@ place(net, out, layout) builds a board from a KiCad netlist and a layout:
          leads must also clear every other part's pads and courtyards on both sides.
   moves_only  refs that only `moves` places: not packed, not part of any IC's attach ring, so adding a part to a
          finished layout moves nothing else (strip v4.9: P1 / P2 / E6).
+  unseen, pack_as  a circuit change on a finished layout: refs (all in moves_only) whose pins the packer leaves out of
+         its attach links, and {(ref, pin): (ref, pin)}, pins it reads as still on that other pin's net. The packing
+         then stays as before the change (master v0.15, the output mute); the pads always carry the real nets, but the
+         decoupler / high-Z report leaves the unseen parts out.
   turns  {ref: degrees} parts turned in place about their origin after packing and the moves (docs/proposals/untangle_proposal.md:
          two-pad parts turned so their ratsnest crosses less), with the same refusal as moves.
 After placing, the report gives each decoupler's distance to its supply pin and, per local high-impedance input net
@@ -141,6 +145,7 @@ def place(NET, OUT, L):
     # a FIX part may also be listed in a zone: there it anchors its parts (attach, decouplers) but is not moved
     MOVES_ONLY = set(L.get('moves_only', ()))           # placed by `moves` alone: never packed, no attach links
     if MOVES_ONLY - set(L.get('moves', {})): raise SystemExit(f'moves_only without a move: {sorted(MOVES_ONLY - set(L.get("moves", {})))}')
+    if set(L.get('unseen', ())) - MOVES_ONLY: raise SystemExit('unseen parts must be in moves_only')
     every = list(FIX) + [r for z in ZONES for r in z[2] if r not in FIX] + sorted(MOVES_ONLY)
     placed = set(every); twice = sorted({r for r in every if every.count(r) > 1})
     missing = sorted(set(parts) - placed); extra = sorted(placed - set(parts))
@@ -289,9 +294,12 @@ def place(NET, OUT, L):
         c = courtyard(h); occupy('F', c); occupy('B', c)
 
     # ---------------------------------------------------------------- what belongs where (netlist pin types)
+    packnet = dict(padnet)                             # what the packer reads: the netlist, less the parts it must not know (`unseen`)
+    for k in [k for k in packnet if k[0] in L.get('unseen', ())]: del packnet[k]
+    for k, q in L.get('pack_as', {}).items(): packnet[k] = padnet[q]
     pins_of = collections.defaultdict(list)            # ref -> [(pin, net, pin type)]
-    for (r, pn), n in padnet.items(): pins_of[r].append((pn, n, pintype.get((r, pn), '')))
-    rails = {n for (r, pn), n in padnet.items() if pintype.get((r, pn)) == 'power_in'} - GROUNDS
+    for (r, pn), n in packnet.items(): pins_of[r].append((pn, n, pintype.get((r, pn), '')))
+    rails = {n for (r, pn), n in packnet.items() if pintype.get((r, pn)) == 'power_in'} - GROUNDS
     quiet = lambda n: n is None or n in GROUNDS or n in rails or n.startswith('unconnected')
     active = {r for r, ps in pins_of.items() if any(t in ('input', 'output', 'open_collector') for _, _, t in ps)}
     out_pins = {r: [(pn, n) for pn, n, t in pins_of[r] if t in ('output', 'open_collector') and not quiet(n)] for r in active}
@@ -299,14 +307,14 @@ def place(NET, OUT, L):
     def ohms(v):                                       # '47R' / '2R2' / '1K' -> ohms (None if not a plain value)
         m = re.fullmatch(r'(\d+)([RK])(\d*)', v.split()[0]) if v else None
         return m and float(m.group(1) + '.' + (m.group(3) or '0')) * (1e3 if m.group(2) == 'K' else 1)
-    for (r, pn), n in list(padnet.items()):            # nor one behind an output's build-out resistor (<= 100 ohm)
+    for (r, pn), n in list(packnet.items()):            # nor one behind an output's build-out resistor (<= 100 ohm)
         if r.startswith('R') and not r.startswith('RV') and n in driven and (ohms(parts[r]['value']) or 1e9) <= 100:
-            other = padnet.get((r, '2' if pn == '1' else '1'))
+            other = packnet.get((r, '2' if pn == '1' else '1'))
             if other and not quiet(other): driven.add(other)
     def coupled(net):                                  # nor one fed through a coupling cap from an output
-        for (r, pn), n in padnet.items():
+        for (r, pn), n in packnet.items():
             if n == net and r.startswith('C') and 'u' in parts[r]['value'].split()[0]:
-                if any(padnet.get((r, q)) in driven for q in ('1', '2') if q != pn): return True
+                if any(packnet.get((r, q)) in driven for q in ('1', '2') if q != pn): return True
         return False
     in_pins = {r: [(pn, n) for pn, n, t in pins_of[r] if t == 'input' and not quiet(n) and n not in driven and not coupled(n)]
                for r in active}
@@ -375,9 +383,9 @@ def place(NET, OUT, L):
         need = sum(fp_area(q) for q, (kind, t, _) in attach.items() if t == ref and zone_side.get(q) == zone_side.get(ref)) / 0.7
         return 0.0 if not need else (-(w + h) + math.sqrt((w + h) ** 2 + 4 * need)) / 4
 
-    anet = dict(padnet)                                # `wire`: two-pin parts the targets see through, so a part behind
+    anet = dict(packnet)                                # `wire`: two-pin parts the targets see through, so a part behind
     for w in L.get('wire', ()):                        # one (CS4c: a DRV135's 10u behind its loop resistor) keeps the pin
-        a, b = padnet.get((w, '1')), padnet.get((w, '2'))                      # it had before the part went in
+        a, b = packnet.get((w, '1')), packnet.get((w, '2'))                      # it had before the part went in
         for k, n in anet.items():
             if n == b: anet[k] = a
     def target_xy(ref, fp):

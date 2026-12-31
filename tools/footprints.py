@@ -25,12 +25,12 @@ def pad(num, x, y, size, drill, shape='circle'):
     return (f'\t(pad "{num}" thru_hole {shape} (at {x:.3f} {y:.3f}) (size {size} {size}) (drill {drill}) '
             f'(layers "*.Cu" "*.Mask") (uuid "{U()}"))\n')
 
-def footprint(name, descr, tags, body, ref_xy, val_xy, model=True):
+def footprint(name, descr, tags, body, ref_xy, val_xy, model=True, attr='through_hole'):
     s = (f'(footprint "{name}"\n\t(version 20240108)\n\t(generator "goa_footprints_py")\n\t(layer "F.Cu")\n'
          f'\t(descr "{descr}")\n\t(tags "{tags}")\n')
     s += text('Reference', 'REF**', *ref_xy, 'F.SilkS') + text('Value', name, *val_xy, 'F.Fab')
     s += text('Footprint', '', 0, 0, 'F.Fab', hide=True) + text('Datasheet', '', 0, 0, 'F.Fab', hide=True)
-    s += '\t(attr through_hole)\n' + body
+    s += f'\t(attr {attr})\n' + body
     if model:                         # tools/models3d/check.py --wrl writes it
         s += (f'\t(model "${{KIPRJMOD}}/../../goa-console.3dshapes/{name}.wrl"\n\t\t(offset (xyz 0 0 0))\n\t\t(scale (xyz 1 1 1))\n'
               '\t\t(rotate (xyz 0 0 0))\n\t)\n')
@@ -123,5 +123,17 @@ b += rect('F.CrtYd', -1.05, -2.4, 2 * P2 + 1.05, 2.4, 0.05)
 footprint('LED_D3.0mm-3_P2.00mm',
           'LED, 3 mm round, 3 leads at 2.0 mm (Kingbright WP3VEGW red / green bicolour, common cathode on pin 2), https://www.kingbrightusa.com/images/catalog/SPEC/WP3VEGW.pdf',
           'LED 3mm bicolor bi-color 3 pin', b, (P2, -3.2), (P2, 3.2), model=False)
+
+# ---- Panasonic AQW212S (PhotoMOS GU SOP8, 2 Form A; output mute c2, docs/proposals/output_mute_proposal.md): body 4.4 x 9.37 x 2.1 mm,
+# pitch 2.54. Land 0.8 x 1.2 mm on a 6.0 mm row, as Panasonic's SOP4 / SOP8 mounting pad (ASCTB133E p.5, ASCTB67E p.84): check a real
+# part on a 1:1 print before ordering. Pins 1-4 down the left side, 5-8 up the right. Origin = body centre.
+def smd(num, x, y, w, h): return (f'\t(pad "{num}" smd rect (at {x:.3f} {y:.3f}) (size {w} {h}) (layers "F.Cu" "F.Paste" "F.Mask") (uuid "{U()}"))\n')
+b = ''.join(smd(k + 1, -3.0, -3.81 + 2.54 * k, 1.2, 0.8) + smd(8 - k, 3.0, -3.81 + 2.54 * k, 1.2, 0.8) for k in range(4))
+b += rect('F.Fab', -2.2, -4.685, 2.2, 4.685, 0.1) + line('F.Fab', -2.2, -3.685, -1.2, -4.685, 0.1)
+b += line('F.SilkS', -2.2, -4.8, 2.2, -4.8, 0.12) + line('F.SilkS', -2.2, 4.8, 2.2, 4.8, 0.12) + line('F.SilkS', -3.6, -4.5, -2.6, -4.5, 0.12)
+b += rect('F.CrtYd', -3.85, -4.94, 3.85, 4.94, 0.05)
+footprint('SOP-8_4.4x9.37mm_P2.54mm_Panasonic_AQW21xS',
+          'Panasonic PhotoMOS SOP8 (AQW21xS), 4.4 x 9.37 mm body, 2.54 mm pitch, https://industry.panasonic.com/ap/en/products/control/relay/photomos/gu2a_aqw21_s',
+          'PhotoMOS SOP8 Panasonic AQW212S', b, (0, -6.0), (0, 6.0), model=False, attr='smd')
 
 print('wrote', sorted(os.listdir(OUT)))

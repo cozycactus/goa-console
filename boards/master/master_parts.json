@@ -154,7 +154,7 @@
    ]
   ],
   [
-   "MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> mute relay (NO; NC grounds the line) -> XLR male, pin 2 hot",
+   "MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> PhotoMOS, the relay grounds the line while muted -> XLR male, pin 2 hot",
    [
     "U7",
     "C43",
@@ -185,11 +185,16 @@
     "R224",
     "R225",
     "R226",
-    "R227"
+    "R227",
+    "R241",
+    "U45",
+    "U46",
+    "R242",
+    "U47"
    ]
   ],
   [
-   "POWER-ON MUTE: rails > ~14 V for ~2.7 s closes all six relays; either rail low opens them at once",
+   "POWER-ON MUTE: rails > ~14 V for ~7 s lift the relays off the lines, then close the PhotoMOS; either rail low opens the PhotoMOS at once",
    [
     "D7",
     "R49",
@@ -218,7 +223,17 @@
     "Q1",
     "R238",
     "R239",
-    "R240"
+    "R240",
+    "R244",
+    "R245",
+    "Q6",
+    "R246",
+    "R247",
+    "R248",
+    "R249",
+    "C198",
+    "Q7",
+    "Q8"
    ]
   ],
   [
@@ -437,7 +452,7 @@
    ]
   ],
   [
-   "CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, mute relays, TRS outs",
+   "CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, PhotoMOS + mute relays, TRS outs",
    [
     "RV5",
     "C124",
@@ -471,11 +486,14 @@
     "R235",
     "SW4",
     "R236",
-    "R237"
+    "R237",
+    "R243",
+    "U48",
+    "U49"
    ]
   ],
   [
-   "HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, mute relay, PHONESGND",
+   "HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, PhotoMOS mute, PHONESGND",
    [
     "RV6",
     "C138",
@@ -509,7 +527,52 @@
     "R137",
     "D22",
     "C196",
-    "C197"
+    "C197",
+    "U50",
+    "U51",
+    "R250",
+    "D103",
+    "R251",
+    "R252",
+    "R253",
+    "R254",
+    "C199",
+    "C200",
+    "R255",
+    "R256",
+    "C201",
+    "C202",
+    "R257",
+    "R258",
+    "R259",
+    "U52",
+    "C203",
+    "U53",
+    "C204",
+    "R260",
+    "R261",
+    "C205",
+    "R262",
+    "R263",
+    "C206",
+    "R264",
+    "R265",
+    "R266",
+    "R267",
+    "R268",
+    "R269",
+    "R270",
+    "R271",
+    "Q9",
+    "R272",
+    "R273",
+    "Q10",
+    "Q11",
+    "R274",
+    "R275",
+    "D104",
+    "R276",
+    "D105"
    ]
   ],
   [
