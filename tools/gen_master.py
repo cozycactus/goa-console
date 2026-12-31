@@ -79,13 +79,13 @@ m3, m4 = R(b, '10K', 'MONO_INV', 'MONO_N2'), R(b, '10K', 'MONO_N2', 'MONO'); c =
 near(c, amp(b, 'GNDA', 'MONO_N2', 'MONO'))              # 22p: stability against the input capacitance, at the pins
 mu2 = LAST[0]; frag(b, 24, 15, lambda d: frags.inv(d, 'MONO_INV', 'MONO', mu2, m3, m4, c, 'GNDA'))
 spares(b)       # the summer area's odd op-amp half stays a spare: a later block would pull its package to another zone
-b = BL['main'] = block('MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> PhotoMOS, the relay grounds the line while muted -> XLR male, pin 2 hot')
+b = BL['main'] = block('MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> XLR male, pin 2 hot (no mute: nothing else in the line)')
 for src, nm in (('POST_L', 'MAIN_L'), ('POST_R', 'MAIN_R'), ('MONO', 'MAIN_M')):
-    u = drv134(b, src, nm + '_P', nm + '_N')
-    relay(b, nm + '_P', nm + '_XP', nm + '_N', nm + '_XN', anchor=u, shunt=True)
-    jack(b, 'XLR3', nm.replace('_', ' ') + ' out', {1: 'CHASSIS', 2: nm + '_XP', 3: nm + '_XN', 'G': 'CHASSIS'})   # shell pad G to the panel (2026-10-28)
+    drv134(b, src, nm + '_P', nm + '_N')
+    retired(K=1, R=1, D=1)
+    jack(b, 'XLR3', nm.replace('_', ' ') + ' out', {1: 'CHASSIS', 2: nm + '_P', 3: nm + '_N', 'G': 'CHASSIS'})   # shell pad G to the panel (2026-10-28)
 
-b = BL['mute'] = block('POWER-ON MUTE: rails > ~14 V for ~7 s lift the relays off the lines, then close the PhotoMOS; either rail low opens the PhotoMOS at once')
+b = BL['mute'] = block('POWER-ON MUTE (phones only): both rails > ~14 V for ~2.8 s close the phones PhotoMOS; either rail low opens it at once')
 dz = ref('D'); P(b, dz, 'DZ', 'BZT52C6V2', {2: 'GNDD', 1: 'VREF6'}, mpn='Diodes BZT52C6V2-7-F'); rz = R(b, '4K7', '+VBUS', 'VREF6')
 sp1, sp2 = R(b, '56K', '+VBUS', 'SENSE_P'), R(b, '47K', 'SENSE_P', 'GNDD')       # +V < 13.6 V -> fault
 rn = R(b, '22K', 'VREF6', 'SENSE_N'); sn2 = R(b, '64K9', 'SENSE_N', '-VBUS')    # -V above -14.3 V -> fault (crosses +1.0 V, RV9; was -14.4 with 51K to GNDD)
@@ -101,7 +101,7 @@ MUTE['rpu'] = R(b, '10K', '+VL', 'RAIL_OK', mpn='Panasonic ERJ-P06J103V')   # ~3
 # timer and Schmitt: values from sim/mute.cir (closes 2.6-2.8 s after both rails pass threshold; contacts open
 # <= ~8.5 ms after either rail drops; any fault longer than ~8 ms re-arms the full delay). The reset and fast-release
 # resistors are 4K7, not 2K2: at a one-rail loss one LM393 output sinks ~12 mA instead of ~23 mA
-rt = R(b, '4M7', 'RAIL_OK', 'MUTE_T')      # ~7.3 s (2M2: 2.8 s), provisional: longer than the two LRS supplies' start skew, to be measured
+rt = R(b, '2M2', 'RAIL_OK', 'MUTE_T')      # 2.8 s; 4M7 (7.7 s) was for the main outputs' tails, which are no longer muted
 ct = ref('C'); P(b, ct, 'C', '2.2u film 63V', {1: 'MUTE_T', 2: 'GNDD'}, fp=FILM_2U2, mpn='KEMET MMK5225K63J06L4BULK (PET 63V; replaces the obsolete WIMA MKS2C042201K00KSSD)')
 dr, rr_, dc = D(b, 'MUTE_T', 'MUTE_TX'), R(b, '4K7', 'MUTE_TX', 'RAIL_OK'), D(b, 'GNDD', 'MUTE_T')   # reset path, clamp at -0.7 V
 near(cmp(b, 'MUTE_T', 'VREF6', 'MUTE_GO'), uc)
@@ -109,7 +109,7 @@ MUTE.update(rt=rt, ct=ct, drs=dr, rrs=rr_, dct=dc, us=LAST[0], rh=R(b, '22M', 'M
 MUTE['rgo'] = R(b, '4K7', '+VL', 'MUTE_GO', mpn='Panasonic ERJ-P06J472V')   # sinks to -VL: 230 mW per power-up (MG12)
 rb4 = R(b, '4K7', 'MUTE_GO', 'RLY_B')
 df, rf4, db_ = D(b, 'RLY_B', 'RLY_BX'), R(b, '4K7', 'RLY_BX', 'RAIL_OK'), D(b, 'GNDD', 'RLY_B')      # fast release, base clamp
-qd = ref('Q'); P(b, qd, 'NPN', 'BC817-40', {1: 'RLY_B', 2: 'Q1_E', 3: 'RLY_DRV'}, mpn='onsemi BC817-40LT1G')   # five coils + the strings, ~80 mA: hFE >= 250
+qd = ref('Q'); P(b, qd, 'NPN', 'MMBT3904', {1: 'RLY_B', 2: 'Q1_E', 3: 'RLY_DRV'})   # sinks the phones' LED string alone, ~8 mA
 MUTE.update(rb=rb4, drl=df, rrl=rf4, db=db_, q=qd)
 
 # ================================================================ PART 2: aux masters 5-6  [13]
@@ -210,7 +210,7 @@ f9 = ref('D'); P(b, f9, 'LED', 'PFL ACTIVE red 5mm', {2: 'FL_LA', 1: 'FL_OUT'}, 
 RUDE = dict(r1=f1, r2=f2, rh=f3, rt=f4, c=f5, dh=f6, u=fc, ru=f7, rl=f8, led=f9)
 WHOLE.add(id(b)); frag(b, 54, 21, lambda d: frags.flasher(d, RUDE))
 
-b = BL['cr'] = block('CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, PhotoMOS + mute relays, TRS outs')
+b = BL['cr'] = block('CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, TRS outs (no mute)')
 rvc = ref('RV'); P(b, rvc, 'POT2', 'C/Room level 10K log dual', {1: 'GNDA', 3: 'CRP_L', 2: 'CRW_L', 4: 'GNDA', 6: 'CRP_R', 5: 'CRW_R'}, mpn=POT2A_MPN)
 frag(b, 14, 8, lambda d: frags.pot2(d, rvc))
 # CS7 (docs/proposals/cs7_proposal.md): DIM, -20 dB on C/Room only (phones and the meters keep CRSB): 91K in series with each C/ROOM pot
@@ -226,9 +226,9 @@ with new_package():                     # both C/Room followers in one dual, in 
         c22 = C(b, '22p C0G', f'CR_FIN{sd}', 'GNDA'); near(c22, u)    # against the wiper's Cdiff lag (MG5)
         frag(b, 24, 10, lambda d, sd=sd, u_=cu_, a=cc_, r=cr_, c=c22: frags.wiper_follower(d, f'CRW_{sd}', f'CRO_{sd}', u_, a, r, c))
 for sd in 'LR':
-    u = drv134(b, f'CRO_{sd}', f'CR{sd}_P', f'CR{sd}_N')
-    relay(b, f'CR{sd}_P', f'CR{sd}_XP', f'CR{sd}_N', f'CR{sd}_XN', anchor=u, shunt=True)
-    jack(b, 'JACK', f'C/Room {sd} out TRS', {'T': f'CR{sd}_XP', 'R': f'CR{sd}_XN', 'S': 'CHASSIS'})   # G2b
+    drv134(b, f'CRO_{sd}', f'CR{sd}_P', f'CR{sd}_N')
+    retired(K=1, R=1, D=1)
+    jack(b, 'JACK', f'C/Room {sd} out TRS', {'T': f'CR{sd}_P', 'R': f'CR{sd}_N', 'S': 'CHASSIS'})   # G2b
 
 b = BL['ph'] = block('HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, PhotoMOS mute, PHONESGND')
 PH_CAPS = {}
@@ -343,19 +343,15 @@ MUTE.update(rr1=R(LATE_RV9, '51K', 'VREF6', 'SENSE_REF'), rr2=R(LATE_RV9, '10K',
 # comparators' low output is referenced to it: 0.65-1.0 V on Q's base through the 4K7 alone held a closed relay at 11-21 % of
 # its coil current at the LM393B's V_OL corner (sim/review/clicks/mute_rbe.cir); divided 2:1 it is 0.2 uA. Made last.
 MUTE['rbe'] = R(LATE_RV9, '4K7', 'RLY_B', 'GNDD')
-# The output mute (docs/proposals/output_mute_proposal.md, signed off 2026-11-13: c2 + D + QG), made last so every ref above stays.
-# c2: the signal passes a PhotoMOS (opens in ~0.2 ms, before the DRV135s move at a supply fault); the relay only grounds the line behind it
-STR = 'STR_K'; J1K0, J1K3 = ('1K0', 'Panasonic ERJ-P06F1001V'), ('1K3', 'Panasonic ERJ-P06F1301V')
-line_switches(BL['main'], 'S_MAIN', ('MAIN_L', 'MAIN_R'), J1K0, STR); line_switches(BL['main'], 'S_MONO', ('MAIN_M',), J1K3, STR)
-line_switches(BL['cr'], 'S_CR', ('CRL', 'CRR'), J1K0, STR)
+# The mute (docs/proposals/output_mute_proposal.md: option D + QG, signed off 2026-11-13; on the phones alone since 2026-12-31:
+# main, mono and C/R have no switch in or across the line), made last so every ref above stays. The refs of the
+# removed line parts stay unused (retired), so no other part is renumbered
+retired(U=5, R=3)                       # the lines' PhotoMOS and their string resistors
 b = BL['mute']
-# QG in Q1's emitter follows RAIL_OK directly: without it the falling -VL lifts Q1's base and re-drives the relays after a -V crowbar
+# QG in Q1's emitter follows RAIL_OK directly: without it the falling -VL lifts Q1's base and lights the string again after a -V crowbar
 MUTE.update(qg=ref('Q'), rg1=R(b, '1M', 'RAIL_OK', 'QG_G'), rg2=R(b, '1M', 'QG_G', 'GNDD'))
 P(b, MUTE['qg'], 'NMOS', 'BSS138', {1: 'QG_G', 2: 'GNDD', 3: 'Q1_E'})
-# the strings' switch Q2: on ~25 ms after RLY_DRV falls (the relays have left the lines by then), off at once through Qr
-MUTE.update(rpu=MUTE['rpu'], rp=R(b, '4K7', '+VBUS', 'RLY_DRV'), rqb=R(b, '100K', 'RLY_DRV', 'QR_B'), rqe=R(b, '100K', 'QR_B', 'GNDD'), qr=ref('Q'),
-            rbb=R(b, '2M2', 'VREF6', 'BBM_G'), cbb=C(b, '47n', 'BBM_G', 'GNDD'), q2=ref('Q'))
-P(b, MUTE['qr'], 'NPN', 'MMBT3904', {1: 'QR_B', 2: 'GNDD', 3: 'BBM_G'}); P(b, MUTE['q2'], 'NMOS', 'BSS138', {1: 'BBM_G', 2: 'GNDD', 3: STR})
+retired(Q=2, R=4, C=1)                  # the line strings' switch and its break-before-make delay
 phones_mute(BL['ph'])
 parts_sidecar(OUT)
 
@@ -369,13 +365,13 @@ merge('MIX L / MIX R: summing amps (GCANCEL-referenced), re-inverters, master in
 merge('MASTER FADER (dual 100 mm A10K, pin 1 = GNDA) + post-amps +10 dB; MONO: inverting sum of POST L+R, re-inverter', BL['fader'], BL['mono'])
 fs, fu = supplies(BL['fader'])[2], [(p['ref'], p['unit']) for p in BL['fader'] if any('_SPARE' in n for n in p['pins'].values())]
 redraw(BL['fader'], (90, 53, low(lambda d: frags.fader_mono(d, fs, fu[0] if fu else None))))
-OUT_NETS = lambda n: tuple(n + t for t in ('_P', '_N', '_XP', '_XN'))
-sheet(BL['main'], 100, 53, lambda d, s: frags.line_outs(d, [(src, *OUT_NETS(n)) for src, n in (('POST_L', 'MAIN_L'), ('POST_R', 'MAIN_R'), ('MONO', 'MAIN_M'))], 18, s, starts=(0, 2)))
+OUT_NETS = lambda n: (n + '_P', n + '_N')
+sheet(BL['main'], 90, 53, lambda d, s: frags.line_outs(d, [(src, *OUT_NETS(n)) for src, n in (('POST_L', 'MAIN_L'), ('POST_R', 'MAIN_R'), ('MONO', 'MAIN_M'))], 18, s))
 for k in (5, 6): sheet(BL[f'aux{k}'], 90, 53, lambda d, s, a=f'A{k}', bus=f'AUX{k}': frags.aux_master(d, a, bus, 'GCANCEL_BUF', s))
 sheet(BL['ext'], 90, 53, frags.ext_in); sheet(BL['pfl'], 90, 40, frags.pfl_sum)
 sheet(BL['sw'], 90, 48, frags.pfl_switch, dg, dgc)
 sheet(BL['cr'], 90, 47, frags.control_room,
-      then=[(75, 45, lambda d: frags.line_outs(d, [(f'CRO_{sd}', *OUT_NETS('CR' + sd)) for sd in 'LR'], 23))])
+      then=[(60, 45, lambda d: frags.line_outs(d, [(f'CRO_{sd}', *OUT_NETS('CR' + sd)) for sd in 'LR'], 23))])
 sheet(BL['ph'], 100, 53, frags.headphones, PH_CAPS, rail='VP', then=[(90, 53, low(frags.phones_guard))])
 for sd in 'LR':
     b = BL['met' + sd]; bars = [f[:3] for f in FRAGS[id(b)] if f[0] == 58 and f[1] > 6]
@@ -386,25 +382,25 @@ for k in ('det', 'rude'):                       # drawn whole already (SR2): the
     b = BL[k]; ics = any(p['pins'] == {'8': '+VL', '4': '-VL'} for p in b); redraw(b, *[f[:3] for f in FRAGS[id(b)] if not f[3]], *([supplies(b, 'VL')] if ics else []))
 redraw(BL['dist'], (90, 45, lambda d: frags.distribution(d, FLAGS)))
 # the root sheet's block diagram (SR4, schgen.root_diagram)
-OUTS = lambda n: ' '.join(OUT_NETS(n)[2:])
+OUTS = lambda n: ' '.join(OUT_NETS(n))
 TAPS = lambda m, a, b: dict(nets=' '.join(f'{m}_T{k}' for k in range(a, b + 1)), o=dict(text=f'{m}_T{a}-{b}'))
 ROOT = dict(cells={29: (0, 0), 2: (1, 0), 3: (2, 0), 4: (3, 0), 30: (4, 0), 25: (5, 0), 6: (0, 1), 7: (2, 1), 5: (4, 1), 8: (0, 2), 10: (1, 2), 13: (2, 2), 14: (3, 2),
                    26: (5, 2), 9: (0, 3), 11: (2, 3), 12: (3, 3), 15: (4, 3), 16: (5, 3), 17: (0, 4), 19: (1, 4), 18: (2, 4), 21: (3, 4), 23: (4, 4), 22: (5, 4),
                    20: (1, 5), 27: (0, 6), 28: (1, 6), 24: (4, 5)},
             arrows=[(29, 2, 'MIXL MIXR', 'R>L'), (2, 3, 'PRE_L PRE_R', 'R>L'), (3, 4, 'POST_L POST_R MONO', 'R>L'),
-                    (4, 30, ' '.join(OUTS(f'MAIN_{c}') for c in 'LRM'), 'R>L', dict(text='MAIN_L/R/M|_XP, _XN')),
+                    (4, 30, ' '.join(OUTS(f'MAIN_{c}') for c in 'LRM'), 'R>L', dict(text='MAIN_L/R/M|_P, _N')),
                     (2, 30, 'MIX_L_SEND MIX_L_RETRAW MIX_R_SEND MIX_R_RETRAW', 'B.2>', dict(both=1, text='MIX_L/R_SEND, _RETRAW')),
-                    (29, 6, 'AUX5', 'B.8>T.8'), (6, 30, 'A5_OP A5_ON', 'R>'), (29, 7, 'AUX6', '>L'), (7, 30, 'A6_OP A6_ON', 'R>'), (5, 4, 'RLY_DRV', 'R>', dict(text='RLY_DRV|(+ 14, 15)')),
+                    (29, 6, 'AUX5', 'B.8>T.8'), (6, 30, 'A5_OP A5_ON', 'R>'), (29, 7, 'AUX6', '>L'), (7, 30, 'A6_OP A6_ON', 'R>'), (5, 15, 'RLY_DRV', 'R>'),
                     (30, 8, 'EXT_LT EXT_LR EXT_RT EXT_RR', '>T.8', dict(text='EXT_L/R')), (3, 8, 'POST_L POST_R', '>B.2'), (8, 10, 'MON_L MON_R', 'R>L'), (9, 10, 'PFL_SIG', 'R>B.3'),
-                    (29, 9, 'PFL', '>B.8'), (10, 13, 'CRSB_L CRSB_R', 'R>L'), (13, 14, 'CRO_L CRO_R', 'R>L'), (14, 30, OUTS('CRL') + ' ' + OUTS('CRR'), 'R>', dict(text='CRL/R_XP|CRL/R_XN')),
+                    (29, 9, 'PFL', '>B.8'), (10, 13, 'CRSB_L CRSB_R', 'R>L'), (13, 14, 'CRO_L CRO_R', 'R>L'), (14, 30, OUTS('CRL') + ' ' + OUTS('CRR'), 'R>', dict(text='CRL/R_P|CRL/R_N')),
                     (11, 10, 'PFL_ON', 'L>B.8'), (29, 11, 'PFLDET', '>B.8'), (11, 12, 'FL_HOLD', 'R>L'), (10, 15, 'CRSB_L CRSB_R', '>L'), (15, 30, 'PHJ_L PHJ_R', 'R.25>'), (16, 15, 'PH_LED', 'L.7>R.7'),
                     *[a for m, c, p in (('ML', 'CRSB_L', (17, 18, 19, 20)), ('MR', 'CRSB_R', (21, 22, 23, 24))) for a in (
                         (10, p[0], c, '>L' if m == 'MR' else '>T.2'), (p[0], p[2], m + '_DET', 'R>L'), (p[0], p[3], m + '_DET', 'B.8>L'),
                         (p[1], p[2], TAPS(m, 1, 10)['nets'], 'L>R', TAPS(m, 1, 10)['o']), (p[1], p[3], TAPS(m, 11, 20)['nets'], 'B.2>R', TAPS(m, 11, 20)['o']))],
                     ])
 build(OUT, 'master', 'Master section - goa console',
-      {1: 'Generated by tools/gen_master.py from master_section_spec.md v0.15',
-       2: 'Drawn by the master_lib fragments (tools/frags.py); refs auto-assigned'}, paper='auto', perrow=30, revision='0.15',
+      {1: 'Generated by tools/gen_master.py from master_section_spec.md v0.16',
+       2: 'Drawn by the master_lib fragments (tools/frags.py); refs auto-assigned'}, paper='auto', perrow=30, revision='0.16',
       flowed=True, last=('POWER ENTRY', 'DISTRIBUTION', 'MOTHERLOOM', 'REMOTE METER', 'JACK BOARD LINK'),
       pages=dict(paper='A4', folder='master_sheets', root=ROOT))      # A4 sub-sheets under a root sheet (prints on A4)
 

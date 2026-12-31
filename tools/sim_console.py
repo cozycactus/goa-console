@@ -196,10 +196,9 @@ class Module:
                               f'(1{"+" if no else "-"}tanh(10*(V({nd(in_)},{nd(5)})-1.6)))'               # in the AC run
                               f'*0.25*(1+tanh(10*(V({nd(13)},{nd(4)})-10)))*(1+tanh(10*(V({nd(12)},{nd(5)})-3)))']
                     elif high(n_in) == no: L.append(f'R{X}_{in_} {nd(d_)} {nd(s_)} 25')
-            elif lib in ('TLP222A-2', 'TLP222A'):   # the output mute's PhotoMOS, on (mute released), typical Ron:
-                pm = (((8, 7), (6, 5)), 0.83) if lib.endswith('-2') else (((4, 3),), 0.045)      # AQW212S; phones TLP3555A
-                L += [f'R{X}_{a} {nd(a)} {nd(b_)} {pm[1]}' for a, b_ in pm[0]]
-            elif lib == 'G6K-2':          # energised (mute released): COM 3/6 to NO 4/5 (K1-K5: NO open, the line is free)
+            elif lib == 'TLP222A':        # the phones mute's PhotoMOS (TLP3555A), on (mute released), typical Ron
+                L.append(f'R{X}_4 {nd(4)} {nd(3)} 0.045')
+            elif lib == 'G6K-2':          # energised (mute released): COM 3/6 to NO 4/5 (the phones', where fitted)
                 L += [f'R{X}_3 {nd(3)} {nd(4)} 0.05', f'R{X}_6 {nd(6)} {nd(5)} 0.05']
             elif lib == 'FerriteBead':
                 L += [f'R{X}_dc {nd(1)} {X}_m 0.05', f'L{X} {X}_m {nd(2)} 0.6u', f'R{X}_p {X}_m {nd(2)} 250']
@@ -328,7 +327,7 @@ def run(body, control):
 M = lambda net: MASTER_NODE(net)
 def MASTER_NODE(net):
     return re.sub(r'[^A-Za-z0-9_]', lambda m: {'+': 'P', '-': 'M'}.get(m.group(0), '_'), net)
-XLR = {'L': ('JB_MAIN_L_XP', 'JB_MAIN_L_XN'), 'R': ('JB_MAIN_R_XP', 'JB_MAIN_R_XN'), 'M': ('JB_MAIN_M_XP', 'JB_MAIN_M_XN')}
+XLR = {'L': ('JB_MAIN_L_P', 'JB_MAIN_L_N'), 'R': ('JB_MAIN_R_P', 'JB_MAIN_R_N'), 'M': ('JB_MAIN_M_P', 'JB_MAIN_M_N')}
 def diff(pair): return f'v({pair[0]},{pair[1]})'
 def dbu(expr, name): return [f'let {name} = db(mag({expr})/0.7746 + 1e-20)', f'print {name}']
 def deg(expr, name): return [f'let {name} = ph({expr})*180/pi', f'print {name}']
@@ -362,7 +361,7 @@ def t_levels():
     """0 dBu into strip 1 (pan centre, every fader at "0") through MIX to the main XLRs, mono, C/Room and phones."""
     s, g, m = default_console(one(0))
     r, _ = run(console(s, g, m), AC1K + dbu(diff(XLR['L']), 'ml') + dbu(diff(XLR['R']), 'mr') + dbu(diff(XLR['M']), 'mm')
-               + deg(diff(XLR['L']), 'pl') + dbu('v(JB_CRL_XP,JB_CRL_XN)', 'cr') + dbu('v(JB_PHJ_L)', 'ph'))
+               + deg(diff(XLR['L']), 'pl') + dbu('v(JB_CRL_P,JB_CRL_N)', 'cr') + dbu('v(JB_PHJ_L)', 'ph'))
     check('main L (XLR differential), 0 dBu in, pan centre (-2.7 dB), faders at "0"', r.get('ml'), UNITY + PANC - 0.2, UNITY + PANC + 0.2)
     check('main R', r.get('mr'), UNITY + PANC - 0.2, UNITY + PANC + 0.2)
     check('main L polarity: XLR pin 2 in phase with the input tip', abs(r.get('pl', 99)), 0, 5, 'deg')
@@ -419,7 +418,7 @@ def t_aux():
 def t_pfl():
     """Strip 1 PFL latched: the master's switcher moves C/Room and phones from MIX to PFL; the mix is untouched."""
     s, g, m = default_console(one(0, pos={'RV1': 0.0}, sw={'SW3': True}))
-    r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_XP,JB_CRL_XN)', 'cr') + dbu('v(JB_CRR_XP,JB_CRR_XN)', 'crr')
+    r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_P,JB_CRL_N)', 'cr') + dbu('v(JB_CRR_P,JB_CRR_N)', 'crr')
                + dbu(diff(XLR['L']), 'ml') + dbu('v(JB_PHJ_L)', 'ph') + dbu('v(JB_PHJ_R)', 'phr'))
     check('PFL (fader down): C/Room L, solo level at the top (PRE + 6 dB DRV134 - 0.3 dB build-out)', r.get('cr'), 5.3, 5.9)
     check('PFL: C/Room R (PFL is mono: the same)', r.get('crr'), 5.3, 5.9)
@@ -429,7 +428,7 @@ def t_pfl():
     # rejection: the PFL'd strip silent, strip 2 playing into MIX: the monitor must not carry the mix
     f = one(1)
     s, g, m = default_console(lambda i: dict(sw={'SW3': True}) if i == 0 else f(i))
-    r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_XP,JB_CRL_XN)', 'cr') + dbu('v(JB_CRR_XP,JB_CRR_XN)', 'crr')
+    r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_P,JB_CRL_N)', 'cr') + dbu('v(JB_CRR_P,JB_CRR_N)', 'crr')
                + dbu(diff(XLR['L']), 'ml'))
     check('PFL on a silent strip, strip 2 in the mix: main L carries strip 2', r.get('ml'), UNITY + PANC - 0.2, UNITY + PANC + 0.2)
     check('PFL on a silent strip: C/Room L has no mix', r.get('cr'), -400, -75)
@@ -438,8 +437,8 @@ def t_pfl():
     # no PFL, the strip panned hard left, then hard right: a missing right monitor branch or an L / R swap shows
     for pan in (0.0, 1.0):
         s, g, m = default_console(one(0, pos={'RV8': pan}))
-        r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_XP,JB_CRL_XN)', 'cl')
-                   + dbu('v(JB_CRR_XP,JB_CRR_XN)', 'cr') + dbu('v(JB_PHJ_L)', 'pl') + dbu('v(JB_PHJ_R)', 'pr'))
+        r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_P,JB_CRL_N)', 'cl')
+                   + dbu('v(JB_CRR_P,JB_CRR_N)', 'cr') + dbu('v(JB_PHJ_L)', 'pl') + dbu('v(JB_PHJ_R)', 'pr'))
         for label, name, active, level in (('C/Room L','cl',pan == 0,6.51), ('C/Room R','cr',pan == 1,6.51),
                                             ('phones L','pl',pan == 0,10.40), ('phones R','pr',pan == 1,10.40)):
             check(f'no PFL, pan {pan}: {label}', r.get(name), level - 0.3 if active else -400,
@@ -456,8 +455,8 @@ def t_pfl():
         source = one(0, **strip) if not cfg else None
         s, g, m = (default_console(source, lambda i: {'sw': {key: True}, **cfg} if i == 0 else {})
                    if kind == 'g' else default_console(source, master_cfg={'sw': {key: True}}))
-        r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_XP,JB_CRL_XN)', 'cl')
-                   + dbu('v(JB_CRR_XP,JB_CRR_XN)', 'cr'))
+        r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_P,JB_CRL_N)', 'cl')
+                   + dbu('v(JB_CRR_P,JB_CRR_N)', 'cr'))
         for side in ('cl', 'cr'):
             check(f'{label} key latched: C/Room {"L" if side == "cl" else "R"} carries its audio', r.get(side), level - 0.3, level + 0.3)
 
@@ -610,7 +609,7 @@ def t_return2():
 
 def t_ext():
     s, g, m = default_console(master_cfg=dict(sw={'SW3': True}, plugs={'JB_J8': ('src', SRC, 50, True)}))
-    r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_XP,JB_CRL_XN)', 'cl') + dbu('v(JB_CRR_XP,JB_CRR_XN)', 'cr'))
+    r, _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_P,JB_CRL_N)', 'cl') + dbu('v(JB_CRR_P,JB_CRR_N)', 'cr'))
     check('EXT L only (0 dBu balanced, R normalled), EXT selected: C/Room L', r.get('cl'), 5.3, 5.9)
     check('EXT L only: C/Room R', r.get('cr'), 5.3, 5.9)
 
@@ -620,7 +619,7 @@ def t_dim():
     out = {}
     for dim in (False, True):
         s, g, m = default_console(master_cfg=dict(sw={'SW3': True, 'SW4': dim}, plugs={'JB_J8': ('src', SRC, 50, True)}))
-        out[dim], _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_XP,JB_CRL_XN)', 'cl') + dbu('v(JB_CRR_XP,JB_CRR_XN)', 'cr')
+        out[dim], _ = run(console(s, g, m), AC1K + dbu('v(JB_CRL_P,JB_CRL_N)', 'cl') + dbu('v(JB_CRR_P,JB_CRR_N)', 'cr')
                           + dbu('v(JB_PHJ_L)', 'ph'))
     delta = lambda k: None if k not in out[True] or k not in out[False] else out[True][k] - out[False][k]   # a missing node fails
     check('DIM latched: C/Room L against released (C/ROOM at the top)', delta('cl'), -21.1, -20.4)

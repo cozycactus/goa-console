@@ -44,8 +44,5 @@ floor about −90 dB):
 | master | U24 | C/Room L | C130 / C131 | | | | | |
 | master | U25 | C/Room R | C134 / C135 | | | | | |
 
-The master's main and C/Room outputs sit behind their mute relays (main K1-K3): measure them with the relays energised,
-after the power-on delay.
-
 The jig stub's DRV134 (MIX L) keeps an unsorted pair on purpose; jig test 13 checks the as-bought prediction against
 its measured values.

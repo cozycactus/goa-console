@@ -411,8 +411,8 @@ def down(d, r, x, y, top, g='GNDD', text=None):
 
 def power_on_mute(d, m, rails):
     """The master's power-on mute, one drawing: dividers -> window comparator (wired-AND) -> RAIL_OK -> 2M2 / 2.2u with its
-    fast reset -> Schmitt -> relay driver; the fast release runs back under it. No wires cross; VREF6 reaches the Schmitt
-    by its label. Under it the switch of the PhotoMOS strings and the supplies. m: the parts by role, filled as they are created.  104 x 53"""
+    fast reset -> Schmitt -> driver of the phones' LED string; the fast release runs back under it. No wires cross; VREF6
+    reaches the Schmitt by its label. Under it the supplies. m: the parts by role, filled as they are created.  104 x 53"""
     ua, ub, us = m['ua'], m['ub'], m['us']; (ap, an, ao), (bp, bn, bo), (sp, sn, so) = pins(ua), pins(ub), pins(us)
     d.at(ua[0], 30, 8, unit=ua[1]); d.at(ub[0], 30, 21, unit=ub[1], mirror='x'); d.at(us[0], 69, 14, unit=us[1])
     # +V: divider to U-A's +
@@ -438,7 +438,7 @@ def power_on_mute(d, m, rails):
     d.w((64, 13), (64, 9), (67.5, 9)); d.h(m['rh'], 69, 9, left='MUTE_T', text='U'); d.w((70.5, 9), (74, 9), (74, 14))
     d.w((us[0], so), (79.5, 14)); d.v(m['rgo'], 77, 10.5, top='+VL'); d.port('+VL', (77, 9), 'U'); d.w((77, 12), (77, 14))
     d.port('MUTE_GO', (76, 14), 'D')
-    # relay driver, and the fast release back to RAIL_OK
+    # the driver, and the fast release back to RAIL_OK
     q = m['q']; d.at(q, 97, 14); d.h(m['rb'], 81, 14, left='MUTE_GO', text='U'); d.w((82.5, 14), (q, 1))
     down(d, m['db'], 86, 14, 'RLY_B'); down(d, m['rbe'], 91.5, 14, 'RLY_B')
     d.w((q, 3), (98, 11)); d.port('RLY_DRV', (98, 11), 'U')
@@ -448,18 +448,10 @@ def power_on_mute(d, m, rails):
     down(d, m['rg2'], 93, 31, 'QG_G'); d.w((90, 31), (90, 30)); d.port('QG_G', (90, 30), 'U')
     d.w((84, 14), (84, 25), (65.5, 25)); d.w((84, 21), (85, 21)); d.port('RLY_B', (85, 21), 'R')
     d.h(m['drl'], 64, 25, left=d.nets(m['drl'])['1']); d.h(m['rrl'], 56, 25, left='RAIL_OK', text='U'); d.w((57.5, 25), (62.5, 25))
-    for text, x, y in (('Window: both rails up', 25, 2), ('Delay, fast reset', 41, 5), ('Schmitt', 67, 5), ('Relay driver', 86, 5),
+    for text, x, y in (('Window: both rails up', 25, 2), ('Delay, fast reset', 41, 5), ('Schmitt', 67, 5), ('Phones LED driver', 84, 5),
                        ('Fast release', 57, 28.5)):
         d.note(text, (x, y))
-    # the strings' switch: break before make through Qr and the 2M2 / 47n
-    stage(d, 2, 37, rails); x, y = 32, 45
-    d.port('RLY_DRV', (x, y), 'L'); d.w((x, y), (x + 3, y)); d.port('+VBUS', (x + 3, y - 6), 'U'); d.w((x + 3, y - 6), (x + 3, y - 5)); d.v(m['rp'], x + 3, y - 3.5, top='+VBUS'); d.w((x + 3, y - 2), (x + 3, y))
-    d.w((x + 3, y), (x + 6, y)); d.h(m['rqb'], x + 7.5, y, left='RLY_DRV', text='U'); d.w((x + 9, y), (x + 12, y)); down(d, m['rqe'], x + 12, y, 'QR_B')
-    qr, q2 = m['qr'], m['q2']; d.at(qr, x + 19, y); d.w((x + 12, y), (qr, 1)); d.w((qr, 2), (x + 20, y + 3)); d.gnd((x + 20, y + 3), 'GNDD')
-    d.port('VREF6', (x + 11, y - 4)); d.w((x + 11, y - 4), (x + 13, y - 4)); d.h(m['rbb'], x + 14.5, y - 4, left='VREF6', text='U'); d.w((x + 16, y - 4), (x + 20, y - 4)); d.w((x + 20, y - 4), (qr, 3))
-    d.w((x + 20, y - 4), (x + 25, y - 4)); down(d, m['cbb'], x + 25, y - 4, 'BBM_G'); d.port('BBM_G', (x + 28, y - 4), 'U'); d.at(q2, x + 34, y - 4); d.fld(q2, (2.3, -.5, 'left'), (2.3, .8, 'left')); d.w((x + 25, y - 4), (x + 28, y - 4)); d.w((x + 28, y - 4), (q2, 1))
-    d.w((q2, 3), (x + 35, y - 7)); d.port('STR_K', (x + 35, y - 7), 'U'); d.w((q2, 2), (x + 35, y - 1)); d.gnd((x + 35, y - 1), 'GNDD')
-    d.note('Lines: the PhotoMOS strings close ~25 ms after the relays pull, open at once', (x - 2, y - 9.5))
+    stage(d, 2, 37, rails)
 
 
 def pfl_detect(d, m):
@@ -951,25 +943,12 @@ def relay_coil(d, x, y, xa, g):
     return k
 
 
-def line_outs(d, chans, pitch, rails=None, starts=(0,)):
-    """Balanced outputs as identical rows: DRV135, PhotoMOS in each leg, the relay that grounds the muted line, connector. The LEDs of the
-    rows from one of 'starts' to the next are one string. chans: (source, + net, - net, + out, - out)."""
-    f = Find(d); two = lambda key, pin, net: f.pin(key, pin, net)[0]
-    for i, (src, p, n, xp, xn) in enumerate(chans):
-        y = -1 + pitch * i; drv_stage(d, 0, y, src, p, n, wired=(p, n)); d.port(p, (26, y + 7), 'U'); d.port(n, (26, y + 9), 'D')
-        u = two('PM2', 8, p); top = d.nets(u)['1']; end = d.nets(u)['4']
-        d.at(u, 38, y + 4, rot=90, mirror='x', unit=1); d.at(u, 38, y + 12, rot=90, mirror='y', unit=2)
-        d.fld(u, (2.6, -.4, 'left'), (2.6, .9, 'left'), unit=1); d.fld(u, (2.6, -.4, 'left'), (2.6, .9, 'left'), unit=2)
-        d.w((26, y + 7), (u, 8)); d.w((26, y + 9), (u, 5)); d.w((u, 2), (45, y + 1), (45, y + 15), (u, 3))
-        if i in starts:                                             # a string's top: +VBUS through its resistor
-            d.port('+VBUS', (29, y + 1)); d.w((29, y + 1), (31.5, y + 1)); d.h(f.r('+VBUS', top), 33, y + 1, left='+VBUS', text='U'); d.w((34.5, y + 1), (u, 1))
-        else: d.w((33, y + 15 - pitch), (33, y + 1), (u, 1))
-        d.w((u, 4), (33, y + 15))
-        if end == 'STR_K': d.port(end, (33, y + 15))
-        x = 55; k = relay_coil(d, x, y + 1, xp, 'GNDA'); d.fld(k, (-6.2, -3.2, 'right'), (-6.2, -1.9, 'right')); assert d.nets(k)['6'] == xn
-        d.w((u, 7), (x, y + 7), (k, 3)); d.w((x, y + 7), (x + 12, y + 7)); d.port(xp, (x + 12, y + 7), 'R')
-        d.w((u, 6), (x - 4, y + 9), (k, 6)); d.w((x - 4, y + 9), (x + 12, y + 9)); d.port(xn, (x + 12, y + 9), 'R')
-    if rails: stage(d, 75, 2, rails)
+def line_outs(d, chans, pitch, rails=None):
+    """Balanced outputs as identical rows: DRV135 with its Sense loop, connector. chans: (source, + net, - net)."""
+    for i, (src, p, n) in enumerate(chans):
+        y = -1 + pitch * i; drv_stage(d, 0, y, src, p, n, wired=(p, n))
+        for net, dy in ((p, 7), (n, 9)): d.w((26, y + dy), (34, y + dy)); d.port(net, (34, y + dy), 'R')
+    if rails: stage(d, 60, 2, rails)
 
 
 def control_room(d, rails):
