@@ -384,10 +384,21 @@ for _, ps in schgen.blocks:                     # ceramic MPNs by value (X7R 50 
             if mpn.startswith('KEMET C1206C') and '1206' not in (pt['fp'] or ''):    # a C0G on the default 0805 footprint
                 mpn = mpn.replace('C1206C', 'C0805C', 1)                            # (C7, C14, C37, C41, C94, C95)
             pt['mpn'] = mpn
+# the root sheet's block diagram (SR4, schgen.root_diagram)
+ROOT = dict(pitch=10, cells={2: (0, 0), 3: (1, 0), 4: (2, 0), 5: (3, 0), 7: (4, 0), 6: (3, 1), 9: (4, 1), 10: (5, 1),
+                             8: (0, 2), 11: (1, 2), 12: (2, 2), 14: (3, 2), 15: (4, 2), 18: (5, 2), 13: (2, 3), 16: (4, 3), 17: (0, 4)},
+            arrows=[(2, 3, 'RECV', 'R>L'), (3, 4, 'HIN', 'R>L'), (4, 5, 'EQIN', 'R>L'), (5, 7, 'EQ_LP EQ_WLM EQ_O6', 'R>L', dict(both=1)),
+                    (5, 6, 'EQ_MP EQ_WHM', 'B.8>T.8', dict(both=1)), (7, 4, 'EQOUT', 'T.8>T.8', dict(via=10)),
+                    (4, 8, 'BUF1 PRESRC INS_SRC', 'B.8>T.8', dict(via=20, text='BUF1, PRESRC, INS_SRC')), (8, 2, 'SEND RET_RAW', 'B.2>', dict(both=1)),
+                    (8, 11, 'PRE', 'R>L'), (11, 12, 'MUTEOUT', 'R>L'), (12, 14, 'POST', 'R>L'), (14, 15, 'PANL PANR', 'R>L'), (15, 18, 'MIXL MIXR', 'R>L'),
+                    (14, 16, 'SUBSRC_L SUBSRC_R', 'B.8>L', dict(at=(71.3, 44.6))), (16, 18, 'SUB1 SUB2 SUB3 SUB4', 'R>B.5', dict(text='SUB1-4')),
+                    (12, 13, 'MUTEOUT POST', 'B.8>T.8'), (4, 13, 'HOUT', '>L'), (13, 18, 'AUX1 AUX2 AUX3 AUX4 AUX5 AUX6', 'R>', dict(text='AUX1-6')),
+                    (13, 2, 'DO_T DO_R', 'B.2>'), (4, 9, 'PRESRC', '>L'), (9, 10, 'PK OL_HOLD', 'R>L', dict(both=1)), (8, 10, 'PRE', '>T.8'),
+                    (10, 18, 'PFL PFLDET', 'B.8>T.8')])
 build(OUT, 'channel_strip', 'Channel strip - goa console',
       {1: 'Generated from channel_strip_schematic_spec.md v5.7', 2: 'Drawn by tools/strip_draw.py; labels join the blocks',
        3: 'A Delta Theatre input without the mic stage'},
-      paper='auto', revision='5.7', pages=dict(paper='A4', folder='strip_sheets'), **strip_draw.SHEET)   # A4 sub-sheets
+      paper='auto', revision='5.7', pages=dict(paper='A4', folder='strip_sheets', root=ROOT), **strip_draw.SHEET)   # A4 sub-sheets
 if os.environ.get('PILOT'):                     # only the drawn blocks, on a sheet of their own (layout review)
     build(os.environ['PILOT'], 'pilot', 'Channel strip - drawn blocks (pilot)', {1: 'tools/strip_draw.py', 2: ''},
           paper='auto', revision='5.7', only=lambda t: strip_draw.for_title(t) is not None, **strip_draw.SHEET)

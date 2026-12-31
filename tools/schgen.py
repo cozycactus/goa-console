@@ -6,7 +6,7 @@ import copy, uuid, os, json, collections, math, re
 from kiutils.schematic import Schematic
 from kiutils.symbol import SymbolLib
 from kiutils.items.common import Position, Property, Effects, Font, PageSettings, TitleBlock, Justify
-from kiutils.items.schitems import (SchematicSymbol, LocalLabel, NoConnect, Text, Connection, Junction,
+from kiutils.items.schitems import (PolyLine, SchematicSymbol, LocalLabel, NoConnect, Text, Connection, Junction,
                                     SymbolProjectInstance, SymbolProjectPath, HierarchicalSheetInstance,
                                     GlobalLabel, HierarchicalSheet, HierarchicalSheetProjectInstance,
                                     HierarchicalSheetProjectPath)
@@ -62,9 +62,11 @@ CAP_FP = {'220u': 'Capacitor_THT:CP_Radial_D10.0mm_P5.00mm', '47u': 'Capacitor_T
 AMPS = {'OPA': 3, 'CMP': 3, 'OPA1656': 3, 'TL072': 3, 'LM2901': 5}     # op-amp / comparator keys: power unit
 DGPWR = {'DG': 5}
 POWER_SYMBOL_NETS = ('GNDA', 'GNDD', 'GNDM', 'PHONESGND')
+RAILS = ('+VA', '-VA', '+VL', '-VL', '+VM', '-VM', '+VP', '-VP', '+VBUS', '-VBUS', '+5VL')       # drawn as power symbols on the A4 pages (SR6); project library
+SYM.update({r_: (PROJLIB, r_) for r_ in RAILS})
 LOCAL_POWER = {'+V', '0V', '-V', 'CHASSIS'}     # power symbols the library marks local to their sheet: the net keeps the sheet's '/', as a label's does
 HIDE_PIN_NUMBERS = {'R', 'C', 'CP', 'POT', 'POT2', 'D', 'LED', 'ZEN', 'SCH', 'NT', 'DS', 'DSK', 'DZ', 'TAB', 'MHPAD', 'GNDA', 'GNDD', 'FLAG', 'TRIM', 'SJO',
-                    'L', 'S1G', 'TL431', '+V', '0V', '-V', 'CHASSIS'}
+                    'L', 'S1G', 'TL431', '+V', '0V', '-V', 'CHASSIS', *RAILS}
 HIDE_PIN_NAMES_ONLY = {'SJ3', 'SJ2', 'LME49600', 'JFET', 'SCR'}
 HIDE_PIN_NAMES = HIDE_PIN_NUMBERS | {'SW', 'LINK', 'HDR', 'CONN6', 'CONN2', 'TAB', 'JACK', 'JACKSW', 'HDR5', 'NPN', 'PNP', 'PWRIN',
                                      'JMP2', 'JMP3', 'TERM3', 'BNC', 'TP', 'TERM2', 'TERM7'}
@@ -343,15 +345,18 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
         """A power symbol on net `net`. ang: the way a ground symbol turns, 0 = pointing down, 180 = up, 90 = right,
         270 = left; a symbol the library draws pointing up (a positive rail) is turned half a turn more, so it points the
         same way."""
+        rail = net in RAILS
         pwr_n[0] += 1; gs = used.setdefault(('power', net), None)
         if gs is None: used[('power', net)] = gs = libsym(net); sch.libSymbols.append(gs)
         ref = f'#PWR{pwr_n[0]:03d}'
         # KiCad turns and flips a field with its symbol: these read upright, beside the symbol
         vx, vy, va, vj = {0: (ax + 1.9, ay + 2.0, 0, 'left'), 180: (ax + 1.9, ay - 2.0, 0, 'right'),
                           90: (ax + 3.8, ay, 90, 'right'), 270: (ax - 3.8, ay, 90, 'right')}[ang % 360]
+        down = ang % 360 == 0
         if any(p.position.angle == 90 for u in gs.units for p in u.pins):         # drawn pointing up in the library
             ang = (ang + 180) % 360
             if ang % 180 == 0: vj = 'left' if ang == 0 else 'right'
+        if rail: vx, vy, va, vj = ax, ay + (3.6 if down else -3.6), 0, None               # its name beyond the arrow
         sch.schematicSymbols.append(SchematicSymbol(libraryNickname=SYM[net][0], entryName=net, position=Position(ax, ay, ang), unit=1,
             inBom=True, onBoard=True, uuid=K(*key),
             properties=[Property(key='Reference', value=ref, id=0, position=Position(ax, ay + 5, 0), effects=Effects(font=Font(height=1.27, width=1.27), hide=True)),
@@ -374,13 +379,21 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
             pins={'1': K(*key, 'pin')},
             instances=[SymbolProjectInstance(name=project, paths=[SymbolProjectPath(sheetInstancePath=root, reference=ref, unit=1)])]))
 
+    def rail_ang(net, side):
+        """The way a rail's symbol points: with the wire's end when that is vertical, else a positive rail up, a negative one down."""
+        return {'U': 180, 'T': 180, 'D': 0, 'B': 0}.get(side, 0 if net[0] == '-' else 180)
+
     def attach(pt, pn, net, ax, ay, side):
         """An unwired pin: no-connect flag, power symbol or net label, pointing away from the symbol."""
         if net == 'NC':
             if pin_type(used[SYM[pt['key']]], pt['unit'], pn) == 'no_connect': return   # an NC pin by type: no flag
             sch.noConnects.append(NoConnect(position=Position(ax, ay), uuid=K('nc', pt['ref'], pt['unit'], pn)))
         elif net in POWER_SYMBOL_NETS:
-            power(net, ax, ay, PWR_ANG[side], ('pwr', pt['ref'], pt['unit'], pn))
+            ang = PWR_ANG[side]
+            if pages and side in 'LR' and not pt['key'].startswith(('HDR', 'LINK', 'SW', 'NT')): ang = 0        # a ground hangs down, also from a sideways pin (SR6)
+            power(net, ax, ay, ang, ('pwr', pt['ref'], pt['unit'], pn))
+        elif pages and net in RAILS:
+            power(net, ax, ay, rail_ang(net, side), ('pwr', pt['ref'], pt['unit'], pn))
         else:
             ang, just = LBL[side]
             eff = Effects(font=Font(height=1.0, width=1.0), justify=Justify(horizontally=just, vertically='bottom'))
@@ -431,6 +444,7 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
         for p in sorted(junctions):
             sch.junctions.append(Junction(position=Position(*p), diameter=0, uuid=S('junc')))
         for net, p, side in d.ports:
+            if pages and net in RAILS and p not in d.boxed: power(net, p[0], p[1], rail_ang(net, side), ('port', S('port'))); continue
             ang, just = LBL[{'L': 'L', 'R': 'R', 'U': 'T', 'D': 'B'}[side]]
             add_label(net, p[0], p[1], ang, Effects(font=Font(height=1.27, width=1.27), justify=Justify(horizontally=just, vertically='bottom')), S('port'))
         for net, p, dirn in d.gnds:
@@ -509,14 +523,16 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
         sch.titleBlock = TitleBlock(title=title, date=date, revision=revision, company='', comments=comments)
         sch.paper = PageSettings(paperSize=pages.get('paper', 'A4'))
         sch.sheetInstances = [HierarchicalSheetInstance(instancePath='/', page='1')]
+        diagram = pages.get('root'); G = schdraw.G
+        if diagram: root_diagram(sch, diagram, written, [f[1] for f in files], S)
         for i, (uid, pname, fname) in enumerate(files):
-            x, y_ = 17.78 + (i % 5) * 53.34, 30.48 + (i // 5) * 22.86
-            sch.sheets.append(HierarchicalSheet(position=Position(x, y_), width=45.72, height=12.7, uuid=uid,
+            x, y_ = (v * G for v in root_box(diagram, i + 2)) if diagram else (17.78 + (i % 5) * 53.34, 30.48 + (i // 5) * 22.86)
+            sch.sheets.append(HierarchicalSheet(position=Position(x, y_), width=ROOT_W * G if diagram else 45.72, height=ROOT_H * G if diagram else 12.7, uuid=uid,
                 stroke=Stroke(width=0.1524, type='solid'),
                 sheetName=Property(key='Sheetname', value=pname, id=0, position=Position(x, y_ - 0.71, 0),
-                                   effects=Effects(font=Font(height=1.27, width=1.27), justify=Justify(horizontally='left', vertically='bottom'))),
+                                   effects=Effects(font=Font(height=1.27, width=1.27), justify=Justify(horizontally='left', vertically='bottom'), hide=bool(diagram))),
                 fileName=Property(key='Sheetfile', value=fname, id=1, position=Position(x, y_ + 13.3, 0),
-                                  effects=Effects(font=Font(height=1.0, width=1.0), justify=Justify(horizontally='left', vertically='top'))),
+                                  effects=Effects(font=Font(height=1.0, width=1.0), justify=Justify(horizontally='left', vertically='top'), hide=bool(diagram))),
                 instances=[HierarchicalSheetProjectInstance(name=project, paths=[HierarchicalSheetProjectPath(sheetInstancePath='/' + root_uuid, page=str(i + 2))])]))
         sch.filePath = out; sch.to_file()
         print('parts:', sum(len(p) for _, p in blocks), 'pages:', len(files) + 1)
@@ -564,6 +580,62 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
     n = sum(len(p) for b_, p in blocks if not only or only(b_))
     print('parts:', n, 'labels:', len(sch.labels), 'sheet height used (mm):', round(y))
     write_intended(out, only)
+
+
+# ---------------------------------------------------------------- the root sheet as a block diagram (SR4)
+ROOT_W, ROOT_H = 12, 4                             # a sheet box, grid units; columns 17 apart
+def root_box(dg, page):
+    """Top left corner of a page's box, grid units: dg['cells'] gives (column, row)."""
+    c, r = dg['cells'][page]; return 10 + 17 * c, 13 + dg.get('pitch', 8) * r
+
+def root_diagram(sch, dg, written, names, S):
+    """The signal path between the sheet boxes, as graphic lines: the nets themselves are joined by the global labels, and an
+    arrow is only drawn when every net it names is on both sheets. dg: cells {page: (column, row)}, pitch (rows), arrows
+    [(from page, to page, net names, route, options)]. route: 'R>L' leaves the right side and enters the left; L, R, T, B with
+    a share of the side after them (B.8); 'R>' or '>L' draws only a stub that names the other sheet. Options: both (arrowheads
+    at both ends), via (the lane's x or y, grid units), text (what to print instead of the nets), at (x, y) of the text."""
+    G = schdraw.G; have = {i + 2: {l.text for l in s.globalLabels} for i, s in enumerate(written)}
+    if set(have) != set(dg['cells']): raise SystemExit(f"root sheet: no place for page {sorted(set(have) ^ set(dg['cells']))}")
+    def line(pts, w=0.25):
+        sch.graphicalItems.append(PolyLine(points=[Position(round(x * G, 3), round(y * G, 3)) for x, y in pts], stroke=Stroke(width=w, type='solid'), uuid=S('rootline')))
+    def text(t, x, y, just, vert='bottom'):
+        sch.texts.append(Text(text=t, position=Position(round(x * G, 3), round(y * G, 3), 0), uuid=S('roottext'),
+                              effects=Effects(font=Font(height=1.0, width=1.0), justify=Justify(horizontally=just, vertically=vert))))
+    def side(page, s):
+        x, y = root_box(dg, page); k = float(s[1:] or .5)
+        return {'L': (x, y + k * ROOT_H), 'R': (x + ROOT_W, y + k * ROOT_H), 'T': (x + k * ROOT_W, y), 'B': (x + k * ROOT_W, y + ROOT_H)}[s[0]]
+    for i, nm in enumerate(names):                 # the sheet's name in its box, broken at the commas (KiCad's own field can't wrap: hidden)
+        x, y = root_box(dg, i + 2); text(nm.replace(', ', ',\\n'), x + .5, y + ROOT_H / 2, 'left', None)
+    OUTW = {'L': (-1, 0), 'R': (1, 0), 'T': (0, -1), 'B': (0, 1)}
+    def head(p, s):                                # an arrowhead at p on side s of a box
+        dx, dy = OUTW[s]; a, b = .7, .3
+        line([(p[0] + a * dx + b * dy, p[1] + a * dy + b * dx), p, (p[0] + a * dx - b * dy, p[1] + a * dy - b * dx)])
+    for src, dst, nets, route, *opt in dg['arrows']:
+        o = opt[0] if opt else {}; a, b = route.split('>'); names = nets.split()
+        for n in names:
+            for pg in (src, dst):
+                if n not in have[pg]: raise SystemExit(f'root sheet: {n} is not on sheet {pg:02d}')
+        lines = o.get('text', nets).split('|') if 'text' in o else names
+        if not a or not b:                         # a stub, naming the other sheet
+            s = a or b; p = side(src if a else dst, s); dx, dy = OUTW[s[0]]; n = 4.2 if dx else 2.6
+            q = (p[0] + n * dx, p[1] + n * dy); line([p, q])
+            if a or o.get('both'): head((q[0], q[1]), {'L': 'R', 'R': 'L', 'T': 'B', 'B': 'T'}[s[0]])
+            if b or o.get('both'): head(p, s[0])
+            other = f"{'to' if a else 'from'} {dst if a else src:02d}" if not o.get('both') else f'sheet {dst if a else src:02d}'
+            if dx: text('\\n'.join(lines), p[0] + .4 if dx > 0 else p[0] - .8, p[1] - .3, 'left' if dx > 0 else 'right'); \
+                 text(other, p[0] + .4 if dx > 0 else p[0] - .8, p[1] + .3, 'left' if dx > 0 else 'right', 'top')
+            else: text('\\n'.join([*lines, other]), p[0] + .6, p[1] + 1.5 * dy, 'left', None)
+            continue
+        p, q = side(src, a), side(dst, b); h1, h2 = a[0] in 'LR', b[0] in 'LR'
+        if h1 and h2: m = o.get('via', (p[0] + q[0]) / 2); pts = [p, q] if p[1] == q[1] else [p, (m, p[1]), (m, q[1]), q]
+        elif not h1 and not h2: m = o.get('via', (p[1] + q[1]) / 2); pts = [p, q] if p[0] == q[0] else [p, (p[0], m), (q[0], m), q]
+        else: pts = [p, (q[0], p[1]), q] if h1 else [p, (p[0], q[1]), q]
+        line(pts); head(q, b[0])
+        if o.get('both'): head(p, a[0])
+        t = '\\n'.join(lines)
+        if 'at' in o: text(t, *o['at'], 'left')
+        elif len(pts) == 2 and p[0] == q[0]: text(t, p[0] + .6, (p[1] + q[1]) / 2, 'left', None)
+        else: k = max(range(len(pts) - 1), key=lambda i: abs(pts[i][0] - pts[i + 1][0])); text(t, min(pts[k][0], pts[k + 1][0]) + .4, pts[k][1] - .3, 'left')
 
 
 # KiCad's stroke font: advance of a character in 1/21 of the text size (capitals, digits and signs: what net names use)

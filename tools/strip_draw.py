@@ -473,8 +473,9 @@ def power_rails(d):
             ('R1', 'C1', 'C2', '+VBUS', '+VA', '#FLG01', False), ('R2', 'C3', 'C4', '-VBUS', '-VA', '#FLG02', True),
             ('R3', 'C5', None, '+VBUS', '+VL', '#FLG03', False), ('R4', 'C6', None, '-VBUS', '-VL', '#FLG04', True))):
         y = k * 8
-        d.at(r, 3.5, y, rot=90, text='U'); d.w((0, y), (r, 1)); d.port(src, (0, y))
-        d.w((r, 2), (19, y)); d.port(out, (19, y), 'R')
+        d.at(r, 3.5, y, rot=90, text='U'); d.w((0, y), (1, y), (r, 1)); d.port(src, (0, y))
+        if k < 2: e = y - 1 if neg else y + 1; d.w((1, y), (1, e)); d.flag((1, e), 'U' if neg else 'D')      # the ribbon's supply, for ERC
+        d.w((r, 2), (21, y)); d.port(out, (21, y), 'R')
         d.at(cb, 8, y + 1.5, rot=180 if neg else 0, text='L')
         if cs: d.at(cs, 11, y + 1.5, rot=180 if neg else 0)
         if k == 0: d.v('D16', 14.5, y + 1.5, top=out, text='R')               # CS10: reverse Schottky, K on +VA

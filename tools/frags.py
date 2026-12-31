@@ -496,7 +496,7 @@ def dg_supply(d, u, x, y):
     """A DG413's supply unit at (x, y): pins labelled, GND taken left on a stub, clear of the V- label beside it."""
     d.at(u, x, y, unit=5); d.w((u, 5), (x, y + 6), (x - 2, y + 6), (x - 2, y + 7)); d.gnd((x - 2, y + 7), 'GNDD')
     n = d.nets(u)                                   # short stubs: a label straight on a pin runs into its number
-    for pn, dy, side in (('13', -1, 'U'), ('12', -1, 'U'), ('4', 1, 'D')):
+    for pn, dy, side in (('13', -1, 'U'), ('12', -3, 'U'), ('4', 1, 'D')):
         px, py = d.pin(u, pn); gx, gy = (px - d.ox) / 2.54, (py - d.oy) / 2.54
         d.w((gx, gy), (gx, gy + dy)); d.port(n[pn], (gx, gy + dy), side)
 
@@ -560,8 +560,8 @@ def header(d, r, x, y, stub=3):
             ex, y0, y1 = gx(ps[0][1]), (ps[0][0] - d.oy) / G, (ps[-1][0] - d.oy) / G
             if len(ps) > 1: d.w((ex, y0), (ex, y1))
             if net in GROUNDS:
-                gx = ex - far if s == 'L' else ex + far; d.w((ex, y0), (gx, y0)); d.gnd((gx, y0), net, s)
-            else: d.port(net, (ex, y0), s)
+                gx = ex - far - 3 if s == 'L' else ex + far + 3; d.w((ex, y0), (gx, y0)); d.gnd((gx, y0), net)      # past the labels and their page numbers
+            else: d.port(net, (ex, y0), s); d.boxed.add(d.pt((ex, y0)))
 
 
 def grounds(d, nt, tab, rgc):
