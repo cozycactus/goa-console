@@ -104,14 +104,14 @@ def hpf(d):
     """Sweepable HPF: U5A summer, U15A / U15B integrators, RV16 dual as dividers into their virtual earths."""
     d.shift(0, 5)
     p = summer_top(d, ('U5', 1), 'R103', 'C86', 'R102')
-    d.at('R100', -2, 9, rot=90); d.w((-6, 9), ('R100', 1)); d.port('HIN', (-6, 9)); d.w(('R100', 2), ('U5', p[0]))
+    d.at('R100', -2, 9, rot=90); d.w((-6, 9), (-4, 9), ('R100', 1)); d.port('HIN', (-6, 9)); d.w(('R100', 2), ('U5', p[0]))
     d.at('C85', 4.5, 10.5, text='L'); d.at('R101', 11.5, 10.5, rot=180, text='L')
     svf_core(d, ('U15', 1), ('U15', 2), 'R106', 'C87', 'R109', 'C88', 'RV16', 'R104', 'R107', 'R105', 'R108',
              ('R102', 1), ('R101', 1), hp_end=54)
     d.at('SW11', 56, 23, mirror='y', unit=1); d.at('SW11', 56, 29, mirror='y', unit=2)
-    d.w(('SW11', 3), (52, 24)); d.port('HIN', (52, 24))
+    d.w((-4, 9), (-4, 26), (52, 26), (52, 24), ('SW11', 3))                 # bypass: HIN under the filter to the key
     d.w(('SW11', 2), (60, 23)); d.port('HOUT', (60, 23), 'R')
-    d.note('RV16 HPF FREQ: A10K dual, CW = higher', (21, 27), 1.27)
+    d.note('RV16 HPF FREQ: A10K dual, CW = higher', (21, 28), 1.27)
 
 
 def inv_stage(d, X, Y, u, rin, rf, cin=None, cf=None, pot=None, pot_in=1):
@@ -147,7 +147,7 @@ def eq(d):
     d.textside[('RV10', 1)] = d.textside['RV10'] = 'R'   # texts run right, clear of R53's line
     d.w((-3, Y - 1), (1, Y - 1)); d.port('EQIN', (-3, Y - 1))
     d.w(('U5', p[0]), (7, Y + 2)); d.gnd((7, Y + 2))
-    d.w((5, Y - 1), (5, Y + 13)); d.at('R53', 5, Y + 14.5, rot=180, text='L')
+    d.w((6, Y - 1), (6, Y + 4), (5, Y + 4), (5, Y + 13)); d.at('R53', 5, Y + 14.5, rot=180, text='L')
     d.at('C43', 6.5, Y + 16, rot=270, text='D'); d.at('C42', 11.5, Y + 16, rot=270, text='U')
     d.w(('C43', 1), ('C42', 2)); d.at('R52', 9, Y + 17.5)
     d.w(('RV10', 2), (7.5, Y + 13), (13, Y + 13), ('C42', 1))
@@ -157,11 +157,11 @@ def eq(d):
         p = inv_stage(d, X, Y, u, rin, rf, cin, cf, pot)
         d.w((u[0], p[0]), (X + 7, Y + 3)); d.port(bp, (X + 7, Y + 3), 'D')
         d.w((pot, 2), (X + 7.5, Y + 13)); d.port('EQ_WHM' if pot == 'RV11' else 'EQ_WLM', (X + 7.5, Y + 13), 'D')
-        d.w((X - 4, Y), (X + 1, Y))                    # previous stage's output
-    # LF: the + input network (RV15 bridge, 1K5 + 2.2u into 100n // 5K1), joined by its label
+        d.w((X - 4, Y + 1), (X + 1, Y + 1))            # previous stage's output, off the op-amp's node
+    # LF: the + input network (RV15 bridge, 1K5 + 2.2u into 100n // 5K1), its wire crosses the output line
     p = inv_stage(d, 54, Y, ('U7', 1), 'R66', 'R67', cf='C73')
-    d.w((50, Y), (55, Y)); d.w((55, Y), (55, Y + 10)); d.w((68, Y), (68, Y + 10))
-    d.w(('U7', p[0]), (61, Y + 3)); d.port('EQ_FP', (61, Y + 3), 'D')
+    d.w((50, Y + 1), (55, Y + 1)); d.w((55, Y), (55, Y + 10)); d.w((68, Y), (68, Y + 10))
+    d.w(('U7', p[0]), (61, Y + 1), (61, Y + 5), (73, Y + 5), (73, Y + 13))
     d.at('RV15', 62, Y + 10, rot=90, mirror='x')
     d.at('R62', 57.5, Y + 10, rot=90); d.w((55, Y + 10), ('R62', 1)); d.w(('R62', 2), ('RV15', 1))
     d.at('R63', 65.5, Y + 10, rot=90); d.w(('RV15', 3), ('R63', 1)); d.w(('R63', 2), (68, Y + 10))
@@ -170,7 +170,7 @@ def eq(d):
     d.at('C49', 69.5, Y + 13, rot=90, text='U'); d.w(('R64', 2), ('C49', 1))
     d.w(('C49', 2), (77, Y + 13)); d.port('EQ_FP', (77, Y + 13), 'R')
     d.w((72, Y + 13), (72, Y + 14)); d.at('C50', 72, Y + 15.5, text='L'); d.at('R65', 75, Y + 14.5)
-    d.w((68, Y), (71, Y)); d.port('EQ_O6', (71, Y), 'R')
+    d.w((68, Y + 1), (71, Y + 1)); d.port('EQ_O6', (71, Y + 1), 'R')
     for X, nm in ((0, 'HF'), (18, 'HI-MID'), (36, 'LO-MID'), (54, 'LF')): d.note(nm, (X + 1, -2), 1.5)
 
 
@@ -244,7 +244,7 @@ def overload(d):
     d.at('U4', 21, 5, mirror='x', unit=1)
     d.w(('D1', 2), (9, 4), ('U4', 2)); d.port('PK', (13, 4), 'U')
     d.at('C12', 11, 5.5, text='L'); d.at('R14', 15, 5.5, text='L')
-    d.w(('U4', 3), (16, 6), (16, 9)); d.at('R41', 16, 10.5)
+    d.w(('U4', 3), (17, 6), (17, 9)); d.at('R41', 16, 10.5)
     d.at('R40', 12.5, 9, rot=90); d.w((8, 9), ('R40', 1)); d.port('+VL', (8, 9)); d.w(('R40', 2), (16, 9))
     d.at('C100', 20, 10.5, text='R'); d.w((16, 9), (20, 9)); d.w((20, 9), (22, 9)); d.port('VREF', (22, 9), 'R')      # P2
     # hold stage (K3): U4A discharges OL_HOLD (R115 to +VL, C97 to GNDD); U4B lights D2 while it is below VREF
@@ -254,13 +254,23 @@ def overload(d):
     d.at('C97', 31, 6.5, text='L'); d.gnd(('C97', 2), 'GNDD'); d.port('OL_HOLD', (34, 5), 'U')
     d.w((15, 9), (15, 14), (35, 14), (35, 7), ('U4', 6))          # VREF to U4B's - input, under the hold network
     # MET1: U4B drives the red half of the bicolour D2 through the PNP Q3 (R116 base, R117 pull-up, R15 to the anode)
-    d.w(('U4', 7), (46, 6)); d.at('R116', 49.5, 6, rot=90); d.w((46, 6), ('R116', 1))
-    d.at('Q3', 56, 6, mirror='x'); d.w(('R116', 2), ('Q3', 1))                  # emitter up to +VL, collector down
-    d.at('R117', 53, 2.5); d.w(('R117', 2), (53, 6)); d.w(('R117', 1), (53, 0)); d.port('+VL', (53, 0), 'U')
-    d.port('+VL', ('Q3', 2), 'U')
-    d.at('C101', 53, 9.5, text='L'); d.w(('C101', 1), (53, 6)); d.port('+VL', ('C101', 2), 'D')   # E6: base to emitter
-    d.at('R15', 57, 12.5); d.w(('Q3', 3), ('R15', 1)); d.port('OL_A', ('R15', 2), 'D')
-    d.at('D2', 66, 14); d.port('OL_A', ('D2', 1), 'R'); d.gnd(('D2', 2), 'GNDD'); d.port('SIG_A', ('D2', 3), 'R')
+    # Q5 holds Q4's base at +VL while U4B lights the red (base from U4B's output, OL_K), so an overload shows red alone
+    d.at('R125', 48.5, 22, rot=90, text='U'); d.w(('U4', 7), (46, 6)); d.w((46, 6), (46, 22), ('R125', 1))
+    d.port('OL_K', (46, 12), 'R')
+    for y, rb, c, rpu, q, r, base in ((6, 'R116', 'C101', 'R117', 'Q3', 'R15', None), (26, 'R122', 'C102', 'R123', 'Q4', 'R124', 'SIG_B')):
+        d.at(rb, 49.5, y, rot=90, text='U' if y == 6 else 'D'); d.w((46, y), (rb, 1)); d.at(q, 70, y, mirror='x'); d.w((rb, 2), (q, 1))
+        rail = y - 6 if y == 6 else y - 7                                   # one +VL rail: emitters, pull-up, E6 capacitor
+        d.v(c, 61, y - 3, top='+VL', text='R'); d.v(rpu, 66, y - 3, top='+VL', text='R')
+        d.w((c, 2 if d.nets(c)['2'] == '+VL' else 1), (61, rail)); d.w((c, 1 if d.nets(c)['2'] == '+VL' else 2), (61, y))
+        d.w((rpu, 1), (66, rail)); d.w((rpu, 2), (66, y)); d.w((q, 2), (71, rail))
+        d.w((61 if y == 6 else 54, rail), (73, rail)); d.port('+VL', (73, rail), 'R')
+        d.at(r, 71, y + 4.5); d.w((q, 3), (r, 1))
+        if base: d.port(base, (57, y), 'D')
+    d.at('Q5', 53, 22, mirror='x'); d.w(('R125', 2), ('Q5', 1)); d.w(('Q5', 2), (54, 19)); d.w(('Q5', 3), (54, 26))
+    d.at('D2', 82, 15, mirror='y'); d.w(('D2', 2), (86, 15), (86, 16)); d.gnd((86, 16), 'GNDD')
+    d.w(('R15', 2), (71, 14), 'h', ('D2', 1)); d.port('OL_A', (74, 14), 'U')
+    d.w(('R124', 2), (71, 33), (77, 33), 'v', ('D2', 3)); d.port('SIG_A', (77, 30), 'R')
+    d.note('PK and OL_NN: four more taps (D12-D15) and the negative side (U18A) on the next sheet', (0, 16), 1.27)
     # the signal detector (U17, as U4 one level lower) and the green driver, in a row below
     Y = 24
     d.at('R118', 3.5, Y, rot=90); d.w((0, Y), ('R118', 1)); d.port('PRESRC', (0, Y))
@@ -275,17 +285,7 @@ def overload(d):
     d.at('R121', 28, Y - 2.5, text='L'); d.w(('R121', 2), (28, Y + 1)); d.w(('R121', 1), (28, Y - 5)); d.port('+VL', (28, Y - 5), 'U')
     d.at('C99', 31, Y + 2.5, text='L'); d.gnd(('C99', 2), 'GNDD')
     d.port('VREF', ('U17', 6), 'L')
-    d.w(('U17', 7), (46, Y + 2)); d.at('R122', 49.5, Y + 2, rot=90); d.w((46, Y + 2), ('R122', 1))
-    d.at('Q4', 56, Y + 2, mirror='x'); d.w(('R122', 2), ('Q4', 1))
-    d.at('R123', 53, Y - 1.5); d.w(('R123', 2), (53, Y + 2)); d.w(('R123', 1), (53, Y - 4)); d.port('+VL', (53, Y - 4), 'U')
-    d.port('+VL', ('Q4', 2), 'U')
-    d.at('C102', 51, Y + 5.5, text='L'); d.w(('C102', 1), (51, Y + 2)); d.port('+VL', ('C102', 2), 'D')   # E6
-    d.at('R124', 57, Y + 8.5); d.w(('Q4', 3), ('R124', 1)); d.port('SIG_A', ('R124', 2), 'D')
-    # Q5 holds Q4's base at +VL while U4B lights the red (base from U4B's output, OL_K), so an overload shows red alone
-    d.port('SIG_B', (53, Y + 2), 'D')
-    d.at('Q5', 70, Y + 2, mirror='x'); d.port('+VL', ('Q5', 2), 'U'); d.port('SIG_B', ('Q5', 3), 'D')
-    d.at('R125', 64.5, Y + 2, rot=90); d.w(('R125', 2), ('Q5', 1)); d.w(('R125', 1), (63, Y - 2)); d.port('OL_K', (63, Y - 2), 'U')
-    d.port('OL_K', (46, 6), 'D')
+    d.w(('U17', 7), (46, Y + 2))
 
 
 def overload_cs1(d):
@@ -374,8 +374,8 @@ def aux(d):
             d.at(pot, x, 12, mirror='x', text='L'); d.w((x, 8), (pot, 3))
             if pot == 'RV7':
                 d.at('SW13', x + 6, 12, unit=1); d.w((pot, 2), ('SW13', 2))
-                d.at(r, x + 9, 15.5); d.w(('SW13', 3), 'h', (x + 9, 14)); d.w((x + 9, 13), (x + 11, 13)); d.port('A6R', (x + 11, 13), 'R'); d.w((r, 2), (x + 9, 18)); d.port('AUX6', (x + 9, 18), 'D')
-                d.at('SW13', x + 6, 24, unit=2)
+                d.at(r, x + 10, 15.5); d.w(('SW13', 3), (x + 9, 13), (x + 10, 13), (r, 1)); d.w((x + 10, 13), (x + 12, 13)); d.port('A6R', (x + 12, 13), 'R'); d.w((r, 2), (x + 10, 18)); d.port('AUX6', (x + 10, 18), 'D')
+                d.at('SW13', x + 6, 24, unit=2); d.w((x + 9, 13), (x + 9, 20), (x + 3, 20), (x + 3, 24), ('SW13', 5))
             else:
                 d.at(r, x + 2, 16.5); d.w((pot, 2), (x + 2, 12), (r, 1))
                 d.w((r, 2), (x + 2, 19)); d.port(f'AUX{2 * k + j + 1}', (x + 2, 19), 'D')
@@ -388,10 +388,9 @@ def direct_out(d):
     d.at('R71', 14.5, 5, rot=90); d.w((12, 5), ('R71', 1))
     d.at('C52', 18.5, 5, rot=90, text='U'); d.w(('R71', 2), ('C52', 1))
     d.w(('C52', 2), (25, 5)); d.port('DO_T', (25, 5), 'R'); d.at('R72', 22, 6.5)
-    d.at('R73', 22, 11.5); d.w(('R73', 1), (27, 10)); d.port('DO_R', (27, 10), 'R')
-    d.at('R143', 25, 11.5)                                                # RV3b: 47K bleed on the ring, as R72
-    d.at('C107', 22, 14.5, text='L'); d.w(('R73', 2), ('C107', 1))     # RV3
-
+    # the cold leg, a row like the hot one: ground, C107 (RV3), R73, the 47K bleed R143 (RV3b) as R72
+    node = d.h('C107', 14.5, 12, left='GNDA', text='U'); d.w((13, 12), (12, 12), (12, 13)); d.gnd((12, 13))
+    d.h('R73', 18.5, 12, left=node); d.w((16, 12), (17, 12)); d.w((20, 12), (25, 12)); d.port('DO_R', (25, 12), 'R'); d.at('R143', 22, 13.5)
 
 
 def pan(d):
@@ -406,7 +405,7 @@ def pan(d):
     d.at('R138', 2.5, 3, rot=90, text='U'); d.w(('R138', 2), (4, 3)); d.w(('R138', 1), (1, 4)); d.gnd((1, 4))
     d.at('C105', 10.5, -1, rot=90, text='U'); d.w((9, 3), (9, -1), ('C105', 1)); d.w(('C105', 2), (12, -1), (12, 3))   # room for R137's texts
     d.w(('U8', 5), (3, 7), (3, 10), (9.5, 10), ('RV8', 2)); d.at('C79', 3, 11.5, text='L')
-    d.at('R136', 12, 8.5, text='R'); d.w((12, 6), ('R136', 1)); d.w(('R136', 2), (12, 10), (9.5, 10))
+    d.at('R136', 13, 8.5, text='R'); d.w((13, 6), ('R136', 1)); d.w(('R136', 2), (13, 10), (9.5, 10))
     d.at('C16', 15.5, 6, rot=90, text='U'); d.w((12, 6), ('C16', 1))
     d.w(('C16', 2), (21, 6)); d.port('PANL', (21, 6), 'R'); d.at('R36', 18, 7.5)
     d.at('U3', 36, 6, mirror='x', unit=1)
@@ -415,7 +414,7 @@ def pan(d):
     d.at('R141', 30.5, 3, rot=90, text='U'); d.w(('R141', 2), (32, 3)); d.w(('R141', 1), (29, 4)); d.gnd((29, 4))
     d.at('C106', 38.5, -1, rot=90, text='U'); d.w((37, 3), (37, -1), ('C106', 1)); d.w(('C106', 2), (40, -1), (40, 3))
     d.w(('U3', 3), (31, 7), (31, 11), (14.5, 11), ('RV8', 5)); d.at('C80', 31, 12.5)
-    d.at('R139', 40, 8.5, text='R'); d.w((40, 6), ('R139', 1)); d.w(('R139', 2), (40, 11), (31, 11))
+    d.at('R139', 41, 8.5, text='R'); d.w((41, 6), ('R139', 1)); d.w(('R139', 2), (41, 11), (31, 11))
     d.at('C17', 43.5, 6, rot=90, text='U'); d.w((40, 6), ('C17', 1))
     d.w(('C17', 2), (49, 6)); d.port('PANR', (49, 6), 'R'); d.at('R37', 46, 7.5)
 
@@ -429,6 +428,7 @@ def pan_switch(d):
 def routing_vl(d):
     """+5VL for the DG413 logic: 4K7 from +VA, BZX84C5V1, 1u, BAT54W back to +VA."""
     d.shift(0, 10)
+    d.note('+5VL, DG413 LOGIC SUPPLY', (0, -10), 1.5)
     d.at('R80', 3.5, -4, rot=90, text='D'); d.w((0, -4), ('R80', 1)); d.port('+VA', (0, -4))
     d.w(('R80', 2), (20, -4)); d.port('+5VL', (20, -4), 'R')
     d.at('D9', 6.5, -2.5, rot=270); d.at('C62', 13.5, -2.5); d.at('#FLG07', 17, -4)
@@ -509,7 +509,7 @@ def power_vl(d):
     """The comparators' (U4, U17, U18) logic supply."""
     d.shift(0, 6); Y = YP
     X = X0 + P * len(OPS) + 2
-    for u, c, X in (('U4', 'C26', X), ('U17', 'C98', X + 9), ('U18', 'C104', X + 18)):   # U17 MET1, U18 CS1
+    for u, c, X in (('U4', 'C26', X), ('U17', 'C98', X + 11), ('U18', 'C104', X + 22)):   # U17 MET1, U18 CS1
         d.at(u, X, Y, unit=3); d.at(c, X + 3, Y)
         d.w((u, 8), (X - 1, Y - 5), (X + 3, Y - 5), (c, 1)); d.port('+VL', (X + 3, Y - 5), 'R')
         d.w((u, 4), (X - 1, Y + 5), (X + 3, Y + 5), (c, 2)); d.gnd((X + 3, Y + 5), 'GNDD')
