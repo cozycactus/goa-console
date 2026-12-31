@@ -45,7 +45,7 @@ for rail, rv, cv, g in (('VA', '1R', '470u 25V', 'GNDA'), ('VP', '2R2', '1000u 2
 rl = R(b, '4K7', '+VL', 'PWR_LA'); led = ref('D'); P(b, led, 'LED', 'Power green', {2: 'PWR_LA', 1: 'GNDD'}, mpn=LED_MPN['green'])
 chain(b, '+VL', [('s', rl), ('g', led)])
 
-b = block('MOTHERLOOM  (master in the centre: CN1 = left wing, CN2 = right wing; Delta pinout)')
+b = block('MOTHERLOOM  (master in the centre: CN2 = left wing, CN3 = right wing; Delta pinout)')
 for w in 'LR':
     hdr = {1: 'SPARE1', 3: 'SPARE3', 5: 'SPARE5', 7: 'SPARE7', 19: 'SPARE19', 9: 'SUB4', 11: 'SUB3', 13: 'SUB2', 15: 'SUB1',
            17: 'MIXR', 18: 'MIXL', 20: 'AUX6', 21: 'AUX5', 22: 'AUX4', 23: 'AUX3', 24: 'AUX1', 25: 'AUX2', 26: 'GCANCEL',
