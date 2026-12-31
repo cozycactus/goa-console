@@ -4,7 +4,7 @@ allocation with decoupling, and one function per master circuit (spec sections i
 reset() clears the reference counters so one script can build several schematics."""
 import collections
 import schgen, frags
-from schgen import frag, redraw
+from schgen import frag, redraw, merge, low, WHOLE
 from schgen import block, P, build, SYM, FP, MPN, CAP_FP, FADER_FP
 
 # ---------------------------------------------------------------- extra parts for the master
@@ -107,13 +107,19 @@ def unit_of(part, rail, b):
         frag(b, 16, 10, lambda d: frags.power_unit(d, pu, *cs), last=True)
     return free[key].pop(0)
 
-def supplies(b):
-    """(w, h, fn) of one rail pair with every +-VA IC of the block and its capacitors, the DRV135s' last (frags.rail_pair)."""
+def supplies(b, rail='VA'):
+    """(w, h, fn) of one rail pair with every IC of the block on this rail and its capacitors, the DRV135s' last (frags.rail_pair)."""
+    pos, neg, g = '+' + rail, '-' + rail, GND_OF[rail]
     of = lambda u, a, c: next(p['ref'] for p in b if decoupling.get(p['ref']) == u and p['pins'] == {'1': a, '2': c})
-    both = lambda u: (of(u, '+VA', 'GNDA'), of(u, 'GNDA', '-VA'))
-    ics = [((p['ref'], p['unit']), *both(p['ref'])) for p in b if p['unit'] == 3 and p['pins'] == {'8': '+VA', '4': '-VA'}]
-    drv = [p['ref'] for p in b if p['key'] == 'DRV134']
-    return (9 * (len(ics) + len(drv)), 16, lambda d: frags.rail_pair(d, ics, [both(u) for u in drv], at=', '.join(f'at {u}' for u in drv)))
+    both = lambda u: (of(u, pos, g), of(u, g, neg))
+    ics = [((p['ref'], p['unit']), *both(p['ref'])) for p in b if p['pins'] in ({'8': pos, '4': neg}, {'3': pos, '12': neg}) and p['key'] != 'DG']
+    drv = [p['ref'] for p in b if p['key'] == 'DRV134'] if rail == 'VA' else []
+    return (9 * (len(ics) + len(drv)), 16, lambda d: frags.rail_pair(d, ics, [both(u) for u in drv], pos, neg, g, at=', '.join(f'at {u}' for u in drv)))
+
+def spare_halves(b):
+    """(w, h, fn) per unused op-amp half that spares() tied off in this block."""
+    us = [(p['ref'], p['unit']) for p in b if any('_SPARE' in n and n.startswith(p['ref'] + '_') for n in p['pins'].values())]
+    return [(14, 8, lambda d, u=u: frags.spare(d, u)) for u in us]
 
 class new_package:
     """with new_package(): amp() calls inside start a fresh package, so a pair that belongs together on the board

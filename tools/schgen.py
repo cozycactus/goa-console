@@ -81,6 +81,18 @@ def redraw(b, *frs):
     with the first when it takes one. Any part they don't draw ends in a labelled cell, as always."""
     FRAGS[id(b)] = [(w, h, fn, False) for w, h, fn in frs]; WHOLE.add(id(b))
 
+def merge(title, first, *rest):
+    """Draw neighbouring blocks as one, under this title: the parts of the later ones join the first. After parts_sidecar(): the
+    placement keeps the blocks as they were made."""
+    k = next(i for i, (_, ps) in enumerate(blocks) if ps is first)
+    assert [id(ps) for _, ps in blocks[k + 1:k + 1 + len(rest)]] == [id(r) for r in rest], 'merge: not neighbours'
+    for r in rest: first.extend(r)
+    blocks[k:k + 1 + len(rest)] = [(title, first)]
+
+def low(fn):
+    """Mark a sheet whose lower part stands left of the title block, so it may run below the page's usable height."""
+    fn.low = True; return fn
+
 def frag_box(parts, pins_of, w, h, fn, tight=False):
     """(ox, oy, w, h) in grid units: where to put a fragment's origin so labels sticking out left / up stay inside its
     box, and the box's size; measured from what fn draws, label texts included (~0.45 grid per character).
@@ -447,6 +459,7 @@ def build(out, project, title, comments, paper='A1', perrow=22, revision='3.0', 
                 items.append((13, 11, lambda d, pt=pt: d.at(pt['ref'], 3, 5, unit=pt['unit']), True))
             seg, x, rowh, cont = None, 0, 0, False
             queue = [frag_box(parts, pinsf, w, h, fn, tight=drawn) + (fn,) for w, h, fn, _ in items]
+            queue = [(ox, oy, w, min(h, H - 4) if getattr(fn, 'low', False) else h, fn) for ox, oy, w, h, fn in queue]
             def fits(w, h):                      # where the next box goes on this page: same row, next row, or None
                 top = py + (0 if seg else 4)
                 if seg is None or not x: return 'row' if top + h <= H or not (segs or seg) else None
