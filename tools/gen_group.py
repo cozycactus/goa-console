@@ -73,7 +73,7 @@ for sd in 'LR':
 routing(b, s + '_PANL', s + '_PANR', 'MIXL', 'MIXR', 'Sub to MIX')
 chain(b, s + '_POST', [('s', R(b, '22K', s + '_POST', s + '_AFLJ'))], s + '_AFLJ'); afl(b, s + '_AFLJ', 'Sub AFL')
 
-b = block('AUX MASTER: OPA1612 sum (selected AUX bus, 22K || 100p) + re-invert, level, buffer, DRV135 out, AFL  [spec 13]')
+b = baux = block('AUX MASTER: OPA1612 sum (selected AUX bus, 22K || 100p) + re-invert, level, buffer, DRV135 out, AFL  [spec 13]')
 a = 'A'
 with new_package():                     # every strip's 22K is always on the aux bus: noise gain 25, so the OPA1612
     summer(b, 'AUX_SEL', a + '_SUM', '22K', '100p')
@@ -104,11 +104,11 @@ def stereo_return(title, r, name):
     afl(b, r + '_PFLJ', f'{name} PFL', feeds=[R(b, '43K', f'{r}_PRE{sd}', r + '_PFLJ') for sd in 'LR'])
     return b
 
-stereo_return('STEREO RETURN: receivers (R normalled to L), level, buffers, MIX / 1-2 / 3-4 onto the ribbon, PFL  [spec 16]',
+brt = stereo_return('STEREO RETURN: receivers (R normalled to L), level, buffers, MIX / 1-2 / 3-4 onto the ribbon, PFL  [spec 16]',
               'RT', 'Return')
 while DEFER: DEFER.pop(0)()                     # return 1's followers here, so every part of the board before RET1 keeps its ref
 # RET1 (docs/reviews/feature_gaps.md, signed off 2026-10-26): a second stereo return on every group module, eight in the console
-b = stereo_return('STEREO RETURN 2: as return 1 (receivers, level, buffers, MIX / 1-2 / 3-4, PFL)  [spec 16]', 'RT2', 'Return 2')
+b = brt2 = stereo_return('STEREO RETURN 2: as return 1 (receivers, level, buffers, MIX / 1-2 / 3-4, PFL)  [spec 16]', 'RT2', 'Return 2')
 spares(b)
 
 JACKS = collected(); NL, LINK = link_pins(JACKS[:5], skip=('CHASSIS',))   # CHASSIS: standoffs to the panel
@@ -143,8 +143,13 @@ for bb, sd, u, ps in LAW:
 # docs/proposals/clicks_proposal.md RV7 (signed off 2026-10-28): the aux AFL film, made last so every ref above stays
 C(LATE_AFL[0], '2.2u', LATE_AFL[1] + '_OUT', LATE_AFL[1] + '_AFLC')
 
-# SR3: the subgroup as two sheets in signal order, its supplies as one rail pair (drawn once every part exists)
+# SR3: each circuit as whole sheets in signal order, its supplies as one rail pair (drawn once every part exists)
 redraw(bsub, (100, 53, frags.subgroup), (60, 42, frags.sub_pan), supplies(bsub))
+redraw(baux, (90, 53, lambda d, s=supplies(baux)[2]: frags.aux_master(d, 'A', 'AUX_SEL', 'GC_BUF', s)))
+for bb, jn, r in ((brt, 'Return', 'RT'), (brt2, 'Return2', 'RT2')):
+    redraw(bb, (90, 53, lambda d, s=supplies(bb)[2], jn=jn, r=r: frags.return_in(d, jn, r, s)),
+           (90, 40, lambda d, r=r: frags.return_out(d, r, (('MIXL', 'MIXR'), ('SUB1', 'SUB2'), ('SUB3', 'SUB4')))), *spare_halves(bb))
+WHOLE.add(id(bpw))
 
 project_file(OUT); parts_sidecar(OUT)
 build(OUT, 'group', 'Group module - goa console (sub + return + aux master)',

@@ -51,7 +51,7 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
 | RV3b / RV9b | `docs/proposals/clicks_followup_proposal.md` | 2026-10-29 | strip v5.7, master v0.14 | — |
 | FE1 | `docs/proposals/film_eol_proposal.md` | 2026-10-29 | order code only (same footprint); FE2 not taken | film_eol_proposal.patch |
 | SS1-SS3 | `docs/proposals/second_source_proposal.md` | 2026-11-03 | order codes for stage A's backordered parts; value label MBR140SFT1G; H3 keys on phase 1's strips | second_source_proposal.patch |
-| SR1-SR7 | `docs/reviews/schematic_readability_review.md` | SR1 2026-11-12 (all five sheets); step 2 (SR7, parts of SR4-SR6) drawn and signed off 2026-12-29; step 3 (SR2: mute, PFL detect, flasher, meter current sources) drawn and merged on Ruslan's word 2026-12-30; the rest of SR2 (meter peak loop, phones gain leg, group PFL sums) drawn 2026-12-30, merged on Ruslan's word 2026-12-31; the rest of SR5 (strip) drawn and merged on Ruslan's word 2026-12-31; SR3's sample (the group's subgroup, sheets 03-04) drawn 2026-12-31, not signed off yet; the rest of SR3, SR4 and SR6 open | SR1: `psu`, `jig_load_board` and the three jack boards' `.kicad_sch`; step 2: the strip, group and master sheets; step 3: the master sheets, then the master and group sheets; SR5: the strip sheets; SR3 sample: the group sheets (drawing only, `docs/verification_log.md`) | — |
+| SR1-SR7 | `docs/reviews/schematic_readability_review.md` | SR1 2026-11-12 (all five sheets); step 2 (SR7, parts of SR4-SR6) drawn and signed off 2026-12-29; step 3 (SR2: mute, PFL detect, flasher, meter current sources) drawn and merged on Ruslan's word 2026-12-30; the rest of SR2 (meter peak loop, phones gain leg, group PFL sums) drawn 2026-12-30, merged on Ruslan's word 2026-12-31; the rest of SR5 (strip) drawn and merged on Ruslan's word 2026-12-31; SR3's sample (the group's subgroup, sheets 03-04) drawn and merged on Ruslan's word 2026-12-31; the rest of SR3 (group and master, whole sheets) drawn 2026-12-31, not merged yet; SR4 and SR6 open | SR1: `psu`, `jig_load_board` and the three jack boards' `.kicad_sch`; step 2: the strip, group and master sheets; step 3: the master sheets, then the master and group sheets; SR5: the strip sheets; SR3: the group sheets, then the group and master sheets (drawing only, `docs/verification_log.md`) | — |
 
 ## Files
 
@@ -447,6 +447,7 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
   meter current sources as wired drawings, drawn and merged on Ruslan's word 2026-12-30 (same file; `docs/img/sr_step3/`);
   the last three places of SR2, drawn 2026-12-30, merged on Ruslan's word 2026-12-31 (same file; `docs/img/sr2_rest/`);
   the rest of SR5, the strip's single spots, drawn 2026-12-31 (same file; `docs/img/sr5_rest/`), merged on Ruslan's word the same day;
-  SR3's sample, the group's subgroup as two sheets in signal order, drawn 2026-12-31 (same file; `docs/img/sr3_sample/`), not signed off yet.
+  SR3's sample, the group's subgroup as two sheets in signal order, drawn 2026-12-31 (same file; `docs/img/sr3_sample/`), merged on Ruslan's word the same day;
+  the rest of SR3, every other circuit of the group and the master as whole sheets, drawn 2026-12-31 (same file; `docs/img/sr3/`), not merged yet.
 - `channel_strip_schematic_spec.md` — strip component-level spec, v5.6. Authoritative.
 - `bom/channel_strip_BOM.csv`, `channel_strip.net`, `pdf/channel_strip.pdf` — exports.

@@ -5,7 +5,8 @@ Same builder as the strip (schgen.py). The parts, reference allocation and circu
 master_lib.py (shared with gen_jig.py); this file is the master's netlist."""
 import os, sys
 from master_lib import *
-from schgen import sibling_sch, WHOLE
+from schgen import sibling_sch, WHOLE, FRAGS
+BL = {}                          # blocks by short name, for the sheets drawn at the end (SR3)
 LATE_AFL, LATE_PH = [], []        # docs/proposals/clicks_proposal.md RV7 / RV8: parts made last (after D13)
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'boards', 'master', 'master.kicad_sch')
@@ -26,7 +27,7 @@ FLAGS = {n: f'#FLG{i + 1:02d}' for i, n in enumerate(['+VBUS', '-VBUS', '+VA', '
                                                       'GNDA', 'GNDD', 'GNDM', 'PHONESGND'])}
 for n in ('+VBUS', '-VBUS', 'GNDA', 'GNDD', 'GNDM', 'PHONESGND'): P(b, FLAGS[n], 'FLAG', 'PWR_FLAG', {1: n})
 frag(b, 58, 26, lambda d: frags.power_entry(d, pe[0], pe[1], pe[2], pe[3], pe[4:], flags=FLAGS))
-b = block('DISTRIBUTION  (PTC per wing per rail, 72 V: 2.5 A hold on +V, 1.85 A on -V; local branches VA audio, VP phones, VM meters, VL logic)')
+b = BL['dist'] = block('DISTRIBUTION  (PTC per wing per rail, 72 V: 2.5 A hold on +V, 1.85 A on -V; local branches VA audio, VP phones, VM meters, VL logic)')
 for w in 'LR':
     f1 = ref('F'); P(b, f1, 'PTC', 'MF-RX250/72', {1: '+VBUS', 2: f'+VBUS_{w}'}, **PTC250)   # +V: three conductors (W2)
     f2 = ref('F'); P(b, f2, 'PTC', 'MF-RX185/72', {1: '-VBUS', 2: f'-VBUS_{w}'}, **PTC185)
@@ -52,7 +53,7 @@ for w in 'LR':
     hdr.update({k: 'GNDA' for k in range(2, 17, 2)})
     cn = ref('CN'); P(b, cn, 'HDR', f'Bus {w} wing 2x17', hdr); frag(b, 40, 22, lambda d, r=cn: frags.header(d, r, 18, 10))
 
-b = block('GROUND CANCEL BUFFER  (feeds every re-inverter; summing amps use the raw GCANCEL line; 100K keeper)')
+b = BL['gc'] = block('GROUND CANCEL BUFFER  (feeds every re-inverter; summing amps use the raw GCANCEL line; 100K keeper)')
 amp(b, 'GCANCEL', 'GCANCEL_BUF', 'GCANCEL_BUF')     # output straight to the net: no series R outside the loop, <= 50 pF
 gcu = LAST[0]; frag(b, 16, 9, lambda d: frags.follower(d, 'GCANCEL', 'GCANCEL_BUF', gcu))
 rk = R(b, '100K', 'GCANCEL', 'GNDA')     # keeper: defines the line with no strip or group on a wing; leaks -79 dB at N = 32
@@ -60,17 +61,17 @@ chain(b, 'GCANCEL', [('g', rk)])
 
 # ================================================================ PART 1: stereo mix  [1-8]
 for side, bus in (('L', 'MIXL'), ('R', 'MIXR')):
-    b = block(f'MIX {side}: summing amp (GCANCEL-referenced), re-inverter, master insert')
+    b = BL['mix' + side] = block(f'MIX {side}: summing amp (GCANCEL-referenced), re-inverter, master insert')
     summer(b, bus, f'SUM_{side}', '4K7', '100p')
     reinv(b, f'SUM_{side}', f'MIX_{side}')
     insert(b, f'MIX_{side}', f'PRE_{side}', f'MIX_{side}')
-b = block('MASTER FADER (dual 100 mm A10K, pin 1 = GNDA) + post-amps +10 dB')
+b = BL['fader'] = block('MASTER FADER (dual 100 mm A10K, pin 1 = GNDA) + post-amps +10 dB')
 rvf = ref('RV'); P(b, rvf, 'POT2', 'Master fader 10K log 100mm dual', {1: 'GNDA', 3: 'PRE_L', 2: 'MW_L', 4: 'GNDA', 6: 'PRE_R', 5: 'MW_R'},
   fp=FADER2_FP, mpn='Bourns PTB0144-2010BPA103')
 frag(b, 14, 8, lambda d: frags.pot2(d, rvf))
 with new_package():                     # both post-amps in one OPA1612, beside the fader wiper
     post_amp(b, 'MW_L', 'POST_L', 'MST_L'); post_amp(b, 'MW_R', 'POST_R', 'MST_R')
-b = block('MONO: inverting sum of POST L+R, re-inverter')
+b = BL['mono'] = block('MONO: inverting sum of POST L+R, re-inverter')
 m1, m2 = R(b, '10K', 'POST_L', 'MONO_N'), R(b, '10K', 'POST_R', 'MONO_N')
 amp(b, 'GNDA', 'MONO_N', 'MONO_INV'); mu1 = LAST[0]; mf, mc = R(b, '10K', 'MONO_INV', 'MONO_N'), C(b, '100p C0G', 'MONO_INV', 'MONO_N')
 frag(b, 24, 15, lambda d: frags.inv(d, 'POST_L', 'MONO_INV', mu1, m1, mf, mc, 'GNDA', 'POST_R', m2))
@@ -78,13 +79,13 @@ m3, m4 = R(b, '10K', 'MONO_INV', 'MONO_N2'), R(b, '10K', 'MONO_N2', 'MONO'); c =
 near(c, amp(b, 'GNDA', 'MONO_N2', 'MONO'))              # 22p: stability against the input capacitance, at the pins
 mu2 = LAST[0]; frag(b, 24, 15, lambda d: frags.inv(d, 'MONO_INV', 'MONO', mu2, m3, m4, c, 'GNDA'))
 spares(b)       # the summer area's odd op-amp half stays a spare: a later block would pull its package to another zone
-b = block('MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> mute relay (NO; NC grounds the line) -> XLR male, pin 2 hot')
+b = BL['main'] = block('MAIN OUTPUTS: DRV135 -> 10u NP in the Sense loop -> mute relay (NO; NC grounds the line) -> XLR male, pin 2 hot')
 for src, nm in (('POST_L', 'MAIN_L'), ('POST_R', 'MAIN_R'), ('MONO', 'MAIN_M')):
     u = drv134(b, src, nm + '_P', nm + '_N')
     relay(b, nm + '_P', nm + '_XP', nm + '_N', nm + '_XN', anchor=u)
     jack(b, 'XLR3', nm.replace('_', ' ') + ' out', {1: 'CHASSIS', 2: nm + '_XP', 3: nm + '_XN', 'G': 'CHASSIS'})   # shell pad G to the panel (2026-10-28)
 
-b = block('POWER-ON MUTE: rails > ~14 V for ~2.7 s closes all six relays; either rail low opens them at once')
+b = BL['mute'] = block('POWER-ON MUTE: rails > ~14 V for ~2.7 s closes all six relays; either rail low opens them at once')
 dz = ref('D'); P(b, dz, 'DZ', 'BZT52C6V2', {2: 'GNDD', 1: 'VREF6'}, mpn='Diodes BZT52C6V2-7-F'); rz = R(b, '4K7', '+VBUS', 'VREF6')
 sp1, sp2 = R(b, '56K', '+VBUS', 'SENSE_P'), R(b, '47K', 'SENSE_P', 'GNDD')       # +V < 13.6 V -> fault
 rn = R(b, '22K', 'VREF6', 'SENSE_N'); sn2 = R(b, '64K9', 'SENSE_N', '-VBUS')    # -V above -14.3 V -> fault (crosses +1.0 V, RV9; was -14.4 with 51K to GNDD)
@@ -116,7 +117,7 @@ MUTE.update(rb=rb4, drl=df, rrl=rf4, db=db_, q=qd)
 # docs/studies/master_panel_study.md M1); they sit on the ribbon like strips and sum their own buses.
 for n in range(5, 7):
     a = f'A{n}'
-    b = block(f'AUX MASTER {n}: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV135 out, AFL')
+    b = BL[f'aux{n}'] = block(f'AUX MASTER {n}: OPA1612 sum (22K || 100p) + re-invert, level, buffer, DRV135 out, AFL')
     with new_package():                 # all 24 strips' 22K are always on an aux bus: noise gain 25, so the OPA1612
         summer(b, f'AUX{n}', a + '_SUM', '22K', '100p')
         reinv(b, a + '_SUM', a + '_MIX')
@@ -132,7 +133,7 @@ for n in range(5, 7):
     LATE_AFL.append((b, a))
 
 # ================================================================ PART 4: monitoring  [17-22]
-b = block('EXT INPUT (2-track / DAW) and MIX / EXT monitor select  (SW latched = EXT)')
+b = BL['ext'] = block('EXT INPUT (2-track / DAW) and MIX / EXT monitor select  (SW latched = EXT)')
 # outputs EXT_BL/BR (EXT_RR was the R jack's ring: docs/reviews/master_group_review.md MG1); 100R build-out at the pin, because
 # with EXT selected the receivers drive the EXT -> SW -> MON -> DG413 run
 for sd, u in zip('LR', stereo_in(b, 'EXT', 'EXT_BL', 'EXT_BR')):
@@ -143,7 +144,7 @@ P(b, sw, 'SW', 'EXT select', {2: 'MON_L', 1: 'EXT_L', 3: 'POST_L'}, unit=1)
 P(b, sw, 'SW', 'EXT select', {5: 'MON_R', 4: 'EXT_R', 6: 'POST_R'}, unit=2)
 frag(b, 14, 14, lambda d: (frags.part(d, sw, 6, 3, 1), frags.part(d, sw, 6, 10, 2)))
 
-b = block('PFL / AFL: OPA1656 sum (22K || 100p) + re-invert, SOLO LEVEL, follower')
+b = BL['pfl'] = block('PFL / AFL: OPA1656 sum (22K || 100p) + re-invert, SOLO LEVEL, follower')
 summer(b, 'PFL', 'PFL_SUM', '22K', '100p', 'OPA1656')      # switched bus, 1-4 sources: the CMOS part is quieter
 reinv(b, 'PFL_SUM', 'PFL_MIX', 'OPA1656')
 chain(b, 'PFL_MIX', [('s', C(b, '47u NP 25V', 'PFL_MIX', 'PFL_PT'))], 'PFL_PT')
@@ -156,7 +157,7 @@ u = amp(b, 'PFL_FIN', 'PFL_SIGO', 'PFL_SIGO'); su = LAST[0]
 s22, s100 = C(b, '22p C0G', 'PFL_FIN', 'GNDA'), R(b, '100R', 'PFL_SIGO', 'PFL_SIG'); near(s22, u); near(s100, u)
 frag(b, 28, 10, lambda d: frags.wiper_follower(d, 'PFL_W', 'PFL_SIGO', su, sc, sr, s22, s100, 'PFL_SIG'))
 
-b = block('PFL SWITCHER: DG413 (PFL pressed = SW1/SW4, else SW2/SW3; break-before-make) -> CRS L/R OPA1656 followers')
+b = BL['sw'] = block('PFL SWITCHER: DG413 (PFL pressed = SW1/SW4, else SW2/SW3; break-before-make) -> CRS L/R OPA1656 followers')
 # +5VL for the DG413 logic, as on the strip: from +VA so VL never exceeds V+
 net5 = [R(b, '4K7', '+VA', '+5VL'), ref('D')]
 P(b, net5[1], 'ZEN', 'BZX84C5V1', {3: '+5VL', 1: 'GNDD', 2: 'NC'}); net5.append(C(b, '1u', '+5VL', 'GNDD'))
@@ -184,7 +185,7 @@ for sd in 'LR':                 # FET-input followers: an OPA1612's bias current
     rb_ = R(b, '100R', f'CRSB_{sd}O', f'CRSB_{sd}'); near(rb_, u)    # build-out at the pin: CRSB runs ~214 mm (MG6)
     chain(b, f'CRSB_{sd}O', [('s', rb_)], f'CRSB_{sd}')
 
-b = block('PFL DETECT (0.92 V per press vs 0.50 V; 2 x 1N4148 clamp, 1u debounce) and DG413 logic, beside the switcher')
+b = BL['det'] = block('PFL DETECT (0.92 V per press vs 0.50 V; 2 x 1N4148 clamp, 1u debounce) and DG413 logic, beside the switcher')
 # The clamp keeps PFLDET from back-feeding the released keys' 100K + 4K7 + LED paths (24 presses read 1.29 V, released
 # LEDs <= 20 nA); the 1u filters the PVA2's <= 3 ms bounce (one threshold crossing per press); 10M adds ~20 mV
 # hysteresis. Both comparators sink while no key is pressed: A is the DG413 logic (MON), B holds the flasher off
@@ -197,7 +198,7 @@ r = R(b, '10K', 'PFL_ON_RAW', 'PFL_ON'); near(r, dg); near(pc, r)    # bounds IN
 PFLD = dict(rin=pd1, c=pdc, d1=pdd1, d2=pdd2, r1=pr1, r2=pr2, ua=pa, ub=pb, rpu=pu1, rh=ph1, rs=r)
 WHOLE.add(id(b)); frag(b, 60, 24, lambda d: frags.pfl_detect(d, PFLD))
 
-b = block('RUDE SOLO: ~2 Hz flasher, PFL ACTIVE LED; held off through FL_N while no key is pressed')
+b = BL['rude'] = block('RUDE SOLO: ~2 Hz flasher, PFL ACTIVE LED; held off through FL_N while no key is pressed')
 # while released, the hold comparator pulls FL_N to about -VL through the 1N4148, so FL_OUT stays high (LED off); on a
 # press it lets go, the first flash comes ~0.6 s later, then ~0.17 s on every ~0.53 s (sim/flasher.cir)
 f1, f2, f3 = R(b, '100K', '+VL', 'FL_P'), R(b, '100K', 'FL_P', 'GNDD'), R(b, '100K', 'FL_OUT', 'FL_P')
@@ -209,7 +210,7 @@ f9 = ref('D'); P(b, f9, 'LED', 'PFL ACTIVE red 5mm', {2: 'FL_LA', 1: 'FL_OUT'}, 
 RUDE = dict(r1=f1, r2=f2, rh=f3, rt=f4, c=f5, dh=f6, u=fc, ru=f7, rl=f8, led=f9)
 WHOLE.add(id(b)); frag(b, 54, 21, lambda d: frags.flasher(d, RUDE))
 
-b = block('CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, mute relays, TRS outs')
+b = BL['cr'] = block('CONTROL ROOM: C/ROOM dual A10K, followers, DRV135, mute relays, TRS outs')
 rvc = ref('RV'); P(b, rvc, 'POT2', 'C/Room level 10K log dual', {1: 'GNDA', 3: 'CRP_L', 2: 'CRW_L', 4: 'GNDA', 6: 'CRP_R', 5: 'CRW_R'}, mpn=POT2A_MPN)
 frag(b, 14, 8, lambda d: frags.pot2(d, rvc))
 # CS7 (docs/proposals/cs7_proposal.md): DIM, -20 dB on C/Room only (phones and the meters keep CRSB): 91K in series with each C/ROOM pot
@@ -229,7 +230,8 @@ for sd in 'LR':
     relay(b, f'CR{sd}_P', f'CR{sd}_XP', f'CR{sd}_N', f'CR{sd}_XN', anchor=u)
     jack(b, 'JACK', f'C/Room {sd} out TRS', {'T': f'CR{sd}_XP', 'R': f'CR{sd}_XN', 'S': 'CHASSIS'})   # G2b
 
-b = block('HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, mute relay, PHONESGND')
+b = BL['ph'] = block('HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, mute relay, PHONESGND')
+PH_CAPS = {}
 rvp = ref('RV'); P(b, rvp, 'POT2', 'Phones level 10K log dual', {1: 'GNDA', 3: 'CRSB_L', 2: 'PHW_L', 4: 'GNDA', 6: 'CRSB_R', 5: 'PHW_R'}, mpn=POT2A_MPN)
 frag(b, 14, 8, lambda d: frags.pot2(d, rvp))
 for sd in 'LR':
@@ -242,6 +244,7 @@ for sd in 'LR':
     xs = (C(b, '100n', '+VP', 'GNDA'), C(b, '100n', 'GNDA', '-VP'), C(b, '10u NP 25V', '+VP', 'GNDA'),
           C(b, '10u NP 25V', 'GNDA', '-VP'), R(b, '2R2', buf, out, fp=RES_2512, mpn='Vishay CRCW25122R20FKEGHP'))
     for x in xs: near(x, u)
+    PH_CAPS[sd] = xs[:4]
     # the 100p from the op-amp's output, not from PHO: the LME49600 stays out of the HF loop (hand-over at 339 kHz);
     # from PHO the composite was unstable (docs/reviews/master_group_review.md MG2)
     prf = R(b, '4K7', out, pn); pcf = C(b, '100p C0G', drv, pn); near(pcf, ua); prg = R(b, '2K2', pn, f'PH_G{sd}')
@@ -262,7 +265,7 @@ COLOUR = ['green'] * 11 + ['amber'] * 5 + ['red'] * 4                           
 def fmt_r(v): return f'{v}R' if v < 1000 else (f'{v // 1000}K{v % 1000 // 100}' if v % 1000 else f'{v // 1000}K')
 for sd in 'LR':
     m = f'M{sd}'
-    b = block(f'METER {sd}: full-wave rectifier, precision peak / average, follower (TL072), 2 dB ladder, 2 x 10-LED strings')
+    b = BL['met' + sd] = block(f'METER {sd}: full-wave rectifier, precision peak / average, follower (TL072), 2 dB ladder, 2 x 10-LED strings')
     chain(b, f'CRSB_{sd}', [('s', R(b, '100R', f'CRSB_{sd}', f'MTR_{sd}'))], f'MTR_{sd}')
     h1, h2 = R(b, '10K', f'MTR_{sd}', m + '_N1'), R(b, '10K', m + '_N1', m + '_HW')
     amp(b, 'GNDM', m + '_N1', m + '_U1O', 'TL072', 'VM'); hu = LAST[0]
@@ -341,6 +344,32 @@ MUTE.update(rr1=R(LATE_RV9, '51K', 'VREF6', 'SENSE_REF'), rr2=R(LATE_RV9, '10K',
 # its coil current at the LM393B's V_OL corner (sim/review/clicks/mute_rbe.cir); divided 2:1 it is 0.2 uA. Made last.
 MUTE['rbe'] = R(LATE_RV9, '4K7', 'RLY_B', 'GNDD')
 parts_sidecar(OUT)
+
+# SR3: each circuit as whole sheets in signal order, L and R as identical rows, the supplies as one rail pair. Drawn here, once every
+# part exists; the placement's block list above keeps the blocks as they were made
+def sheet(b, w, h, fn, *more, rail='VA', then=()):
+    """Redraw b: fn(d, *more, rails) with its rail pair inside, then further sheets and the spare halves."""
+    s = supplies(b, rail)[2]; redraw(b, (w, h, low(lambda d: fn(d, *more, s))), *then, *spare_halves(b))
+merge('MIX L / MIX R: summing amps (GCANCEL-referenced), re-inverters, master inserts; ground cancel buffer (feeds every re-inverter)',
+      BL['gc'], BL['mixL'], BL['mixR']); sheet(BL['gc'], 90, 53, frags.mix_sheet)
+merge('MASTER FADER (dual 100 mm A10K, pin 1 = GNDA) + post-amps +10 dB; MONO: inverting sum of POST L+R, re-inverter', BL['fader'], BL['mono'])
+fs, fu = supplies(BL['fader'])[2], [(p['ref'], p['unit']) for p in BL['fader'] if any('_SPARE' in n for n in p['pins'].values())]
+redraw(BL['fader'], (90, 53, low(lambda d: frags.fader_mono(d, fs, fu[0] if fu else None))))
+OUT_NETS = lambda n: tuple(n + t for t in ('_P', '_N', '_XP', '_XN'))
+sheet(BL['main'], 90, 53, lambda d, s: frags.line_outs(d, [(src, *OUT_NETS(n)) for src, n in (('POST_L', 'MAIN_L'), ('POST_R', 'MAIN_R'), ('MONO', 'MAIN_M'))], 21, s))
+for k in (5, 6): sheet(BL[f'aux{k}'], 90, 53, lambda d, s, a=f'A{k}', bus=f'AUX{k}': frags.aux_master(d, a, bus, 'GCANCEL_BUF', s))
+sheet(BL['ext'], 90, 53, frags.ext_in); sheet(BL['pfl'], 90, 40, frags.pfl_sum)
+sheet(BL['sw'], 90, 48, frags.pfl_switch, dg, dgc)
+sheet(BL['cr'], 90, 47, frags.control_room,
+      then=[(60, 45, lambda d: frags.line_outs(d, [(f'CRO_{sd}', *OUT_NETS('CR' + sd)) for sd in 'LR'], 23))])
+sheet(BL['ph'], 90, 53, frags.headphones, PH_CAPS, rail='VP')
+for sd in 'LR':
+    b = BL['met' + sd]; bars = [f[:3] for f in FRAGS[id(b)] if f[0] == 58 and f[1] > 6]
+    redraw(b, (70, 48, lambda d, sd=sd: frags.meter_in(d, 'M' + sd, sd)), (72, 40, lambda d, sd=sd, s=supplies(b, 'VM')[2]: frags.ladder(d, 'M' + sd, s)),
+           *bars, *spare_halves(b))
+for k in ('mute', 'det', 'rude'):               # drawn whole already (SR2): their supplies only
+    b = BL[k]; ics = any(p['pins'] == {'8': '+VL', '4': '-VL'} for p in b); redraw(b, *[f[:3] for f in FRAGS[id(b)] if not f[3]], *([supplies(b, 'VL')] if ics else []))
+redraw(BL['dist'], (90, 45, lambda d: frags.distribution(d, FLAGS)))
 build(OUT, 'master', 'Master section - goa console',
       {1: 'Generated by tools/gen_master.py from master_section_spec.md v0.14',
        2: 'Drawn by the master_lib fragments (tools/frags.py); refs auto-assigned'}, paper='auto', perrow=30, revision='0.14',

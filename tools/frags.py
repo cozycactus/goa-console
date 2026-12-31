@@ -729,7 +729,7 @@ class Find:
 
     def amp(self, out):
         """(ref, unit) of the op-amp half that drives net out."""
-        r = [(p['ref'], p['unit']) for p in self.d.parts if p['unit'] in PP and p['key'].startswith('OPA') and p['pins'].get(str(PP[p['unit']][2])) == out]
+        r = [(p['ref'], p['unit']) for p in self.d.parts if p['unit'] in PP and p['key'].startswith(('OPA', 'TL072')) and p['pins'].get(str(PP[p['unit']][2])) == out]
         if len(r) != 1: raise SystemExit(f'op-amp driving {out}: {r}')
         return r[0]
 
@@ -740,33 +740,282 @@ def stage(d, x, y, fn, *a, wired=(), **k):
     d.ports[n:] = [p for p in d.ports[n:] if p[0] not in wired]
 
 
+def sum_insert(d, y, bus, sm, mix, gref, name, pre):
+    """A bus sum up to the fader: summing amp, re-inverter, insert, one row; ends on pre at (90, y + 18).  90 x 20"""
+    f = Find(d); G = 'GNDA'; ve, dn, dp = bus + '_VE', mix + '_DN', mix + '_DP'
+    sum_reinv(d, y, bus, sm, mix, gref)
+    send, raw, ret, rin, buf = (name + t for t in ('_SEND', '_RETRAW', '_RET', '_RETIN', '_RBUF'))
+    stage(d, 52, y + 11, insert, mix, send, raw, pre, f.r(mix, send), f.c(raw, ret), f.r(ret, G), f.r(ret, rin), f.c(rin, G),
+          f.amp(buf), f.r(buf, buf + 'O'), f.c(buf + 'O', pre), f.r(pre, G), wired=(mix, pre))
+
+
+def sum_reinv(d, y, bus, sm, mix, gref):
+    """Summing amp and re-inverter, joined; ends on mix at (52, y + 12).  52 x 20"""
+    f = Find(d); G = 'GNDA'; ve, dn, dp = bus + '_VE', mix + '_DN', mix + '_DP'
+    stage(d, 0, y + 2, inv, bus, sm, f.amp(sm), f.two(('FB',), bus, ve), f.r(sm, ve), f.c(sm, ve), 'GCANCEL', wired=(sm,))
+    d.port(sm, (23, y + 11), 'U')
+    stage(d, 23, y + 3, diff, sm, gref, mix, f.amp(mix), f.r(sm, dn), f.r(dn, mix), f.r(gref, dp), f.r(dp, G),
+          f.c(mix, dn), f.c(dp, G), wired=(sm, mix))
+    d.port(mix, (52, y + 12), 'U')
+
+
+def post_amp(d, x, y, n, wiper, post, wired=()):
+    """The fader post-amp of nets n + '_FIN' ...: noninv() with its build-out and coupler, from (x, y + 3) to (x + 37, y + 4)."""
+    f = Find(d); G = 'GNDA'; fin, fn_, fo = n + '_FIN', n + '_FN', n + '_FPOST'
+    stage(d, x, y, noninv, wiper, fo, f.amp(fo), f.c(wiper, fin), f.r(fin, G), f.c(fin, G), f.r(fo, fn_), f.c(fo, fn_), f.r(fn_, G),
+          f.r(fo, fo + 'O'), f.c(fo + 'O', post), f.r(post, G), post, wired=wired)
+
+
+def level_stage(d, x, y, n, wiper, out, wired=()):
+    """A level pot's buffer of nets n + '_LIN' ...: noninv(), from (x, y + 3) to (x + 25, y + 4)."""
+    f = Find(d); G = 'GNDA'; fin, fn_ = n + '_LIN', n + '_LN'
+    stage(d, x, y, noninv, wiper, out, f.amp(out), f.c(wiper, fin), f.r(fin, G), f.c(fin, G), f.r(out, fn_), f.c(out, fn_), f.r(fn_, G), wired=wired)
+
+
+def drv_stage(d, x, y, src, op, on, wired=()):
+    """A DRV135 with its loops; its supply capacitors are in the sheet's rail pair. In at (x, y + 8), out at (x + 26, y + 7 / y + 9)."""
+    f = Find(d); u = f.pin('DRV134', 4, src)[0]
+    stage(d, x, y, drv134, src, op, on, u, f.c(op + '_VO', op), f.c(on + '_VO', on), None, None,
+          rs=(f.r(op + '_DRV', op + '_VO'), f.r(on + '_DRV', on + '_VO')), wired=wired)
+
+
+def key_stage(d, x, y, j, wired=(), feeds=()):
+    """The PFL / AFL key on junction j."""
+    f = Find(d); sw = f.pin('SW', 2, j)[0]; sn, la = sw + '_ON', sw + '_LA'
+    stage(d, x, y, afl, j, sw, f.r(sn, 'PFLDET'), f.r(sn, la), f.pin('LED', 2, la)[0], feeds, wired=wired)
+
+
+def pot_dual(d, x, y, r, up=True, text=None):
+    """A dual pot at (x, y): the wipers up (up) or down, the ground ends on symbols. Returns {pin: (x, y)}."""
+    d.at(r, x, y, mirror=None if up else 'x'); s = 1 if up else -1
+    d.fld(r, *(text or ((6, 1, 'left'), (6, 2.5, 'left'))))
+    pts = {p: (x + dx, y + s * dy) for p, dx, dy in ((1, -4, 1), (2, -2.5, -1), (3, -1, 1), (4, 1, 1), (5, 2.5, -1), (6, 4, 1))}
+    for p, net in d.nets(r).items():
+        if net in GROUNDS: px, py = pts[int(p)]; d.w((px, py), (px, py + s)); d.gnd((px, py + s), net, 'D' if up else 'U')
+    return pts
+
+
 def subgroup(d, s='S', name='SUB', bus='SUB_SEL'):
     """The subgroup up to its output, one sheet in signal order: sum, re-invert, insert, fader; back to the left for the
-    post-amp, the DRV135 and the AFL key. The pan follows on the next sheet from S_POST.  104 x 53"""
-    f = Find(d); n = lambda t: f'{s}_{t}'; G = 'GNDA'
-    ve, dn, dp = bus + '_VE', n('MIX_DN'), n('MIX_DP')
-    stage(d, 0, 2, inv, bus, n('SUM'), f.amp(n('SUM')), f.two(('FB',), bus, ve), f.r(n('SUM'), ve), f.c(n('SUM'), ve), 'GCANCEL', wired=(n('SUM'),))
-    d.port(n('SUM'), (23, 11), 'U')
-    stage(d, 23, 3, diff, n('SUM'), 'GC_BUF', n('MIX'), f.amp(n('MIX')), f.r(n('SUM'), dn), f.r(dn, n('MIX')), f.r('GC_BUF', dp), f.r(dp, G),
-          f.c(n('MIX'), dn), f.c(dp, G), wired=(n('SUM'), n('MIX')))
-    d.port(n('MIX'), (52, 12), 'U')
-    send, raw, ret, rin, buf = (name + t for t in ('_SEND', '_RETRAW', '_RET', '_RETIN', '_RBUF'))
-    stage(d, 52, 11, insert, n('MIX'), send, raw, n('PRE'), f.r(n('MIX'), send), f.c(raw, ret), f.r(ret, G), f.r(ret, rin), f.c(rin, G),
-          f.amp(buf), f.r(buf, buf + 'O'), f.c(buf + 'O', n('PRE')), f.r(n('PRE'), G), wired=(n('MIX'), n('PRE')))
+    post-amp, the DRV135 and the AFL key. The pan follows on the next sheet from S_POST.  100 x 53"""
+    f = Find(d); n = lambda t: f'{s}_{t}'; post, j = n('POST'), n('AFLJ')
+    sum_insert(d, 0, bus, n('SUM'), n('MIX'), 'GC_BUF', name, n('PRE'))
     # the fader at the end of the row, its wiper back to the left under it
     rv = f.pin('POT', 2, n('W'))[0]
     d.at(rv, 96, 22, mirror='x', text='L'); d.w((90, 18), (96, 18), (rv, 3)); d.port(n('PRE'), (90, 18), 'U')
     d.w((rv, 2), (100, 22), (100, 26), (40, 26), (0, 26), (0, 32)); d.port(n('W'), (40, 26), 'D')
-    fin, fn_, fo, post = n('FIN'), n('FN'), n('FPOST'), n('POST')
-    stage(d, 0, 29, noninv, n('W'), fo, f.amp(fo), f.c(n('W'), fin), f.r(fin, G), f.c(fin, G), f.r(fo, fn_), f.c(fo, fn_), f.r(fn_, G),
-          f.r(fo, fo + 'O'), f.c(fo + 'O', post), f.r(post, G), post, wired=(n('W'), post))
+    post_amp(d, 0, 29, s, n('W'), post, wired=(n('W'), post))
     d.port(post, (37, 33), 'U'); d.w((37, 33), (41, 33)); d.w((41, 33), (44, 33))
-    op, on = n('OP'), n('ON'); u = f.pin('DRV134', 4, post)[0]
-    stage(d, 44, 25, drv134, post, op, on, u, f.c(op + '_VO', op), f.c(on + '_VO', on), None, None,
-          rs=(f.r(op + '_DRV', op + '_VO'), f.r(on + '_DRV', on + '_VO')), wired=(post,))
-    j = n('AFLJ'); sw = f.pin('SW', 2, j)[0]; sn, la = sw + '_ON', sw + '_LA'; rj = f.r(post, j)
-    d.h(rj, 57, 40, left=post, text='U'); d.w((41, 33), (41, 40), (55.5, 40)); d.w((58.5, 40), (70, 40)); d.port(j, (70, 40), 'U')
-    stage(d, 70, 38, afl, j, sw, f.r(sn, 'PFLDET'), f.r(sn, la), f.pin('LED', 2, la)[0], wired=(j,))
+    drv_stage(d, 44, 25, post, n('OP'), n('ON'), wired=(post,))
+    d.h(f.r(post, j), 57, 40, left=post, text='U'); d.w((41, 33), (41, 40), (55.5, 40)); d.w((58.5, 40), (70, 40)); d.port(j, (70, 40), 'U')
+    key_stage(d, 70, 38, j, wired=(j,))
+
+
+def sum_level(d, a, bus, gref):
+    """Sum, re-inverter, coupler and level pot in one row; the wiper back to the left under it, to (0, 32).  70 x 32"""
+    f = Find(d); mix, pt, w = a + '_MIX', a + '_PT', a + '_W'; rv = f.pin('POT', 2, w)[0]
+    sum_reinv(d, 0, bus, a + '_SUM', mix, gref)
+    d.w((52, 12), (55.5, 12)); d.h(f.c(mix, pt), 57, 12, left=mix, text='U'); d.w((58.5, 12), (62, 12)); d.port(pt, (62, 12), 'U')
+    d.at(rv, 66, 16, mirror='x', text='L'); d.w((62, 12), (66, 12), (rv, 3))
+    d.w((rv, 2), (70, 16), (70, 26), (30, 26), (0, 26), (0, 32)); d.port(w, (30, 26), 'D')
+
+
+def aux_master(d, a, bus, gref, rails):
+    """An aux master on one sheet: sum, re-invert, level; buffer, DRV135, AFL key through its film.  103 x 53"""
+    f = Find(d); out, c, j = a + '_OUT', a + '_AFLC', a + '_AFLJ'
+    sum_level(d, a, bus, gref); level_stage(d, 0, 29, a, a + '_W', out, wired=(a + '_W', out))
+    d.port(out, (25, 33), 'U'); d.w((25, 33), (29, 33)); d.w((29, 33), (33, 33))
+    drv_stage(d, 33, 25, out, a + '_OP', a + '_ON', wired=(out,))
+    d.w((29, 33), (29, 40), (34.5, 40)); d.h(f.c(out, c), 36, 40, left=out, text='U'); d.w((37.5, 40), (42, 40)); d.port(c, (42, 40), 'D')
+    d.w((42, 40), (45.5, 40)); d.h(f.r(c, j), 47, 40, left=c, text='D'); d.w((48.5, 40), (57, 40)); d.port(j, (57, 40), 'D'); d.w((57, 40), (59, 40))
+    key_stage(d, 59, 38, j, wired=(j,)); stage(d, 76, 2, rails)
+
+
+def rx_row(d, y, tip, ring, out):
+    """A buffered balanced receiver as one drawing, the ring leg on top so no wire crosses; ends on out at (61, y + 7).  61 x 18"""
+    f = Find(d); G = 'GNDA'; ti, ri, to, ro, tb, rb, n, p = (out + t for t in ('_TI', '_RI', '_TO', '_RO', '_TB', '_RB', '_N', '_P'))
+    stage(d, 0, y, rx_buffers, ring, tip, rb, tb, f.amp(ro), f.amp(to), f.r(ring, ri), f.r(tip, ti), f.r(ring, G), f.r(tip, G),
+          f.r(ro, rb), f.r(to, tb), f.c(ri, G), f.c(ti, G), wired=(rb, tb))
+    d.port(rb, (30, y + 3), 'U'); d.w((30, y + 3), (32, y + 3), (32, y + 6)); d.port(tb, (30, y + 12), 'U'); d.w((30, y + 12), (32, y + 12))
+    stage(d, 32, y - 2, diff, rb, tb, out, f.amp(out), f.r(rb, n), f.r(n, out), f.r(tb, p), f.r(p, G), f.c(n, out), f.c(p, G), (), c0n=1, wired=(rb, tb, out))
+    d.port(out, (61, y + 7), 'U')
+
+
+def return_in(d, jn, r, rails):
+    """A stereo return up to its level pot: two identical receiver rows, couplers, the dual pot.  103 x 53"""
+    f = Find(d); rv = f.pin('POT2', 2, r + '_WL')[0]
+    for sd, y in (('L', 2), ('R', 22)):
+        out, pre = f'{r}_{sd}', f'{r}_PRE{sd}'
+        rx_row(d, y, f'{jn}_{sd}T', f'{jn}_{sd}R', out)
+        d.w((61, y + 7), (64, y + 7)); d.h(f.c(out, pre), 65.5, y + 7, left=out, text='U'); d.w((67, y + 7), (69, y + 7))
+        d.v(f.r(pre, 'GNDA'), 69, y + 8.5, top=pre); d.w((69, y + 7), (73, y + 7)); d.port(pre, (73, y + 7), 'U')
+    p = pot_dual(d, 82, 18, rv, up=False, text=((-5.5, 0, 'right'), (-5.5, 1.5, 'right')))
+    d.w((73, 9), (81, 9), p[3]); d.w((73, 29), (89, 29), (89, 14), (86, 14), p[6])
+    for pn, sd in ((2, 'L'), (5, 'R')): d.w(p[pn], (p[pn][0], 21)); d.port(f'{r}_W{sd}', (p[pn][0], 21), 'D')
+    stage(d, 63, 38, rails)
+
+
+def return_out(d, r, buses):
+    """A stereo return from its level pot to the buses, two identical rows, and its PFL key.  100 x 40"""
+    f = Find(d); G = 'GNDA'
+    for sd, y, k in (('L', 1, 0), ('R', 22, 1)):
+        w, b, rtn = f'{r}_W{sd}', f'{r}_B{sd}', f'{r}_RTN{sd}'; com, bp, gp = ((2, 1, 3), (5, 4, 6))[k]
+        level_stage(d, 0, y, r + sd, w, b, wired=(b,)); d.port(b, (25, y + 4), 'U'); d.w((25, y + 4), (28, y + 4))
+        d.h(f.c(b, rtn), 29.5, y + 4, left=b, text='U'); d.w((31, y + 4), (33, y + 4)); d.v(f.r(rtn, G), 33, y + 5.5, top=rtn, text='L')
+        d.w((33, y + 4), (36, y + 4)); d.port(rtn, (36, y + 4), 'U'); d.w((36, y + 4), (38, y + 4)); d.w((38, y + 4), (38, y + 16))
+        for i, pair in enumerate(buses):
+            t = y + 4 + 6 * i; sw = f.pin('SW', bp, pair[k])[0]; a = d.nets(sw)[str(com)]
+            d.w((38, t), (40, t)); d.h(f.r(rtn, a), 41.5, t, left=rtn, text='U'); d.at(sw, 48, t, unit=k + 1); d.w((43, t), (sw, com))
+            d.w((sw, bp), (53, t - 1)); d.port(pair[k], (53, t - 1), 'R'); d.w((sw, gp), (51, t + 1), (51, t + 2)); d.gnd((51, t + 2))
+    j = r + '_PFLJ'; key_stage(d, 67, 12, j, feeds=[f.r(f'{r}_PRE{sd}', j) for sd in 'LR'])
+
+
+def ext_in(d, rails):
+    """The EXT input and the monitor select: two identical rows, receiver, 100R, coupler, the EXT / MIX key.  97 x 53"""
+    f = Find(d)
+    for sd, y, unit, (com, ext, post) in (('L', 2, 1, (2, 1, 3)), ('R', 22, 2, (5, 4, 6))):
+        o, bo, e = f'EXT_B{sd}', f'EXT_B{sd}O', f'EXT_{sd}'; sw = f.pin('SW', com, f'MON_{sd}')[0]
+        rx_row(d, y, f'EXT_{sd}T', f'EXT_{sd}R', o); t = y + 7
+        d.w((61, t), (63, t)); d.h(f.r(o, bo), 64.5, t, left=o, text='U'); d.w((66, t), (69, t)); d.h(f.c(bo, e), 70.5, t, left=bo, text='U')
+        d.w((72, t), (74, t)); d.v(f.r(e, 'GNDA'), 74, t + 1.5, top=e); d.w((74, t), (77, t)); d.port(e, (77, t), 'U')
+        d.at(sw, 88, t + 1, mirror='y', unit=unit); d.w((77, t), (sw, ext)); d.w((sw, post), (85, t + 2)); d.port(f'POST_{sd}', (85, t + 2))
+        d.w((sw, com), (92, t + 1)); d.port(f'MON_{sd}', (92, t + 1), 'R')
+    stage(d, 68, 38, rails)
+
+
+def pfl_sum(d, rails):
+    """The PFL / AFL bus: sum, re-invert, solo level, follower.  103 x 40"""
+    f = Find(d); G = 'GNDA'; sum_level(d, 'PFL', 'PFL', 'GCANCEL_BUF')
+    stage(d, 0, 29, wiper_follower, 'PFL_W', 'PFL_SIGO', f.amp('PFL_SIGO'), f.c('PFL_W', 'PFL_FIN'), f.r('PFL_FIN', G), f.c('PFL_FIN', G),
+          f.r('PFL_SIGO', 'PFL_SIG'), 'PFL_SIG', wired=('PFL_W',)); stage(d, 76, 2, rails)
+
+
+def mix_sheet(d, rails):
+    """MIX L and R up to the master fader as two identical rows, the ground cancel buffer with its keeper under them."""
+    f = Find(d)
+    for sd, y in (('L', 0), ('R', 23)):
+        sum_insert(d, y, 'MIX' + sd, 'SUM_' + sd, 'MIX_' + sd, 'GCANCEL_BUF', 'MIX_' + sd, 'PRE_' + sd)
+        d.port('PRE_' + sd, (90, y + 18), 'R')
+    stage(d, 2, 47, rails); d.note('GROUND CANCEL BUFFER', (49, 46), 1.5)
+    d.port('GCANCEL', (44, 51), 'U'); d.v(f.r('GCANCEL', 'GNDA'), 44, 52.5, top='GCANCEL', text='L'); d.w((44, 51), (47, 51))
+    stage(d, 47, 49, follower, 'GCANCEL', 'GCANCEL_BUF', f.amp('GCANCEL_BUF'), wired=('GCANCEL',))
+
+
+def fader_mono(d, rails, spare_unit):
+    """The master fader, two identical post-amp rows, and the mono sum with its re-inverter fed from both."""
+    f = Find(d); G = 'GNDA'; p = pot_dual(d, 11, 38, f.pin('POT2', 2, 'MW_L')[0])
+    for sd, y, wp, tp, ty in (('L', 1, 2, 3, 43), ('R', 20, 5, 6, 45)):
+        w, post = 'MW_' + sd, 'POST_' + sd
+        d.w(p[wp], (p[wp][0], y + 3), (18, y + 3)); d.port(w, (18, y + 3), 'U'); post_amp(d, 18, y, 'MST_' + sd, w, post, wired=(w, post))
+        d.port(post, (55, y + 4), 'U'); d.w(p[tp], (p[tp][0], ty), (4, ty)); d.port('PRE_' + sd, (4, ty))
+    d.w((55, 5), (59, 5), (59, 18), (64, 18)); d.w((55, 24), (60, 24), (60, 22), (64, 22))
+    d.note('MONO', (64, 7), 1.5)
+    stage(d, 64, 10, inv, 'POST_L', 'MONO_INV', f.amp('MONO_INV'), f.r('POST_L', 'MONO_N'), f.r('MONO_INV', 'MONO_N'), f.c('MONO_INV', 'MONO_N'), G,
+          'POST_R', f.r('POST_R', 'MONO_N'), wired=('POST_L', 'POST_R', 'MONO_INV'))
+    d.port('MONO_INV', (87, 19), 'U'); d.w((87, 19), (90, 19), (90, 27), (62, 27), (62, 38), (64, 38))
+    stage(d, 64, 30, inv, 'MONO_INV', 'MONO', f.amp('MONO'), f.r('MONO_INV', 'MONO_N2'), f.r('MONO', 'MONO_N2'), f.c('MONO', 'MONO_N2'), G, wired=('MONO_INV',))
+    stage(d, 22, 47, rails)
+    if spare_unit: stage(d, 44, 48, spare, spare_unit)
+
+
+def mute_relay(d, x, y, a, b, xa, xb, g):
+    """The G6K mute relay at (x, y), turned so the driver's upper line (a) takes the far contact: a enters at (x - 1, y - 3), b at
+    (x - 5, y - 3), the normally closed contacts on one ground symbol; the coil, its 560R and diode at the right, the
+    connector side xa, xb on labels.  17 x 15"""
+    f = Find(d); k = f.pin('RELAY', 3, xa)[0]; coil = k + '_COIL'
+    assert d.nets(k)['4'] == a and d.nets(k)['5'] == b and d.nets(k)['6'] == xb
+    d.at(k, x, y, mirror='y'); d.fld(k, (-6.2, 2, 'right'), (-6.2, 3.5, 'right'))
+    d.w((k, 7), (x - 3, y - 4), (x + 1, y - 4), (k, 2)); d.gnd((x + 1, y - 4), g, 'U')
+    d.w((k, 1), (x + 4, y - 4), (x + 9, y - 4)); d.v(f.r('+VBUS', coil), x + 9, y - 5.5, top='+VBUS'); d.port('+VBUS', (x + 9, y - 7), 'R')
+    d.v(f.two(('D',), 'RLY_DRV', coil), x + 9, y, top=coil); d.w((x + 9, y - 4), (x + 9, y - 1.5)); d.w((x + 9, y + 1.5), (x + 9, y + 4))
+    d.w((k, 8), (x + 4, y + 4), (x + 9, y + 4)); d.w((x + 9, y + 4), (x + 12, y + 4)); d.port('RLY_DRV', (x + 12, y + 4), 'R')
+    d.w((k, 3), (x, y + 6), (x + 12, y + 6)); d.port(xa, (x + 12, y + 6), 'R'); d.w((k, 6), (x - 4, y + 8), (x + 12, y + 8)); d.port(xb, (x + 12, y + 8), 'R')
+
+
+def line_outs(d, chans, pitch, rails=None):
+    """Balanced outputs as identical rows: DRV135, mute relay, connector. chans: (source, + net, - net, + out, - out)."""
+    for i, (src, p, n, xp, xn) in enumerate(chans):
+        y = -1 + pitch * i; drv_stage(d, 0, y, src, p, n, wired=(p, n))
+        d.port(p, (26, y + 7), 'U'); d.port(n, (26, y + 9), 'D')
+        d.w((26, y + 9), (28, y + 9), (28, y + 11)); d.w((26, y + 7), (32, y + 7), (32, y + 11)); mute_relay(d, 33, y + 14, p, n, xp, xn, 'GNDA')
+    if rails: stage(d, 66, 2, rails)
+
+
+def control_room(d, rails):
+    """C/Room level: per side the DIM key and its 91K, the dual pot, the follower; the DRV135s follow on the next sheet."""
+    f = Find(d); G = 'GNDA'; p = pot_dual(d, 31, 30, f.pin('POT2', 2, 'CRW_L')[0])
+    for sd, y, wp, tp, dy, unit in (('L', 2, 2, 3, 29, 1), ('R', 14, 5, 6, 39, 2)):
+        w, fin, out, src, top = 'CRW_' + sd, 'CR_FIN' + sd, 'CRO_' + sd, 'CRSB_' + sd, 'CRP_' + sd
+        stage(d, 0, dy, dim, src, top, f.r(src, top), f.pin('SW', (2, 5)[unit - 1], src)[0], unit, wired=(top,))
+        d.port(top, (18, dy + 6), 'U'); d.w((15, dy + 6), (18, dy + 6)); d.w((18, dy + 6), (p[tp][0], dy + 6), p[tp])
+        d.w(p[wp], (p[wp][0], y + 3), (40, y + 3)); d.port(w, (40, y + 3), 'U')
+        stage(d, 40, y, wiper_follower, w, out, f.amp(out), f.c(w, fin), f.r(fin, G), f.c(fin, G), wired=(w,))
+    stage(d, 74, 2, rails)
+
+
+def headphones(d, bufs, rails):
+    """The headphone amplifier: the dual pot, two identical composite rows, the mute relay. bufs: {side: the LME49600's four supply
+    capacitors}.  98 x 60"""
+    f = Find(d); G = 'GNDA'; p = pot_dual(d, 11, 50, f.pin('POT2', 2, 'PHW_L')[0])
+    for sd, y, wp, tp, ty in (('L', 1, 2, 3, 55), ('R', 25, 5, 6, 57)):
+        w, i, n, drv, buf, out, g = (t + sd for t in ('PHW_', 'PH_IN', 'PH_N', 'PH_DRV', 'PH_BUF', 'PHO_', 'PH_G'))
+        d.w(p[wp], (p[wp][0], y + 3), (20, y + 3)); d.port(w, (20, y + 3), 'U'); d.w(p[tp], (p[tp][0], ty), (4, ty)); d.port('CRSB_' + sd, (4, ty))
+        stage(d, 20, y, phones, w, f.amp(drv), f.c(w, i), f.r(i, G), f.c(i, G), f.pin('LME49600', 4, buf)[0], f.r(buf, out), f.r(out, n), f.c(drv, n),
+              f.r(n, g), f.c(g, G), bufs[sd], out, wired=(w, out)); d.port(out, (59, y + 4), 'U')
+    d.w((59, 29), (72, 29), (72, 33)); d.w((59, 5), (76, 5), (76, 33)); mute_relay(d, 77, 36, 'PHO_L', 'PHO_R', 'PHJ_L', 'PHJ_R', 'PHONESGND')
+    stage(d, 86, 4, rails)
+
+
+def pfl_switch(d, dg, caps, rails):
+    """The PFL switcher: per side the solo and the monitor signal into one DG413 pair, the follower, its build-out; the DG413's logic
+    supply and supply unit under them.  90 x 48"""
+    f = Find(d); G = 'GNDA'
+    for sd, y, a, b in (('L', 1, (1, 3, 2, 1), (4, 14, 15, 16)), ('R', 17, (2, 6, 7, 8), (3, 11, 10, 9))):
+        crs, o, out = 'CRS_' + sd, f'CRSB_{sd}O', 'CRSB_' + sd; nodes = [f'SWP{sd}_S', f'SWM{sd}_S']
+        for src, nd, t in zip(('PFL_SIG', 'MON_' + sd), nodes, (y + 2, y + 8)):
+            d.port(src, (0, t)); d.w((0, t), (3, t)); d.h(f.c(src, nd), 4.5, t, left=src, text='U'); d.w((6, t), (10, t)); d.v(f.r(nd, G), 10, t + 1.5, top=nd)
+            d.w((10, t), (15, t)); d.port(nd, (15, t), 'U'); d.w((15, t), (22, t))
+        stage(d, 21, y, dg_pair, dg, a, b, wired=(*nodes, crs))
+        d.port(crs, (36, y + 2), 'U'); d.w((36, y + 2), (39, y + 2)); d.v(f.r(crs, G), 39, y + 3.5, top=crs, text='L'); d.w((39, y + 2), (43, y + 2))
+        stage(d, 43, y, follower, crs, o, f.amp(o), wired=(crs, o)); d.port(o, (58, y + 3), 'U'); d.w((58, y + 3), (61, y + 3))
+        d.h(f.r(o, out), 62.5, y + 3, left=o, text='U'); d.w((64, y + 3), (67, y + 3)); d.port(out, (67, y + 3), 'R')
+    stage(d, 0, 37, vl_supply, f.r('+VA', '+5VL'), f.pin('ZEN', 3, '+5VL')[0], f.c('+5VL', 'GNDD', '1u'), f.pin('SCH', 1, '+5VL')[0], '#FLG15')
+    stage(d, 40, 34, dg_power, (dg, 5), caps); stage(d, 84, 2, rails)
+
+
+def meter_in(d, m, sd):
+    """A meter's rectifier and detector, joined: 100R, half-wave, sum with the direct signal (full wave), back to the left for the peak
+    and average detector.  68 x 48"""
+    f = Find(d); n = lambda t: f'{m}_{t}'; D = ('D',); src, mtr = 'CRSB_' + sd, 'MTR_' + sd; x2, hw = n('X2'), n('HW')
+    d.port(src, (0, 9)); d.w((0, 9), (2, 9)); d.h(f.r(src, mtr), 3.5, 9, left=src, text='U'); d.w((5, 9), (9, 9)); d.port(mtr, (9, 9), 'U'); d.w((9, 9), (11, 9))
+    stage(d, 11, 2, halfwave, f.amp(n('U1O')), f.r(mtr, n('N1')), f.two(D, hw, n('U1O')), f.two(D, n('U1O'), n('N1')), f.r(n('N1'), hw), wired=(mtr, hw))
+    d.port(hw, (35, 3), 'U'); d.w((35, 3), (39, 3), (39, 11), (43, 11)); d.w((9, 9), (9, 15), (43, 15))
+    stage(d, 43, 3, meter_sum, f.amp(x2), f.r(hw, n('N2')), f.r(mtr, n('N2')), f.r(x2, n('RG')), f.pin('TRIM', 1, n('RG'))[0], f.c(x2, n('N2')), wired=(mtr, hw, x2))
+    d.port(x2, (66, 12), 'U'); d.w((66, 12), (69, 12), (69, 21), (41, 21), (0, 21), (0, 28), (4, 28)); d.w((41, 21), (41, 36), (39, 36))
+    stage(d, 4, 25, peak, f.amp(n('U3O')), f.two(D, n('U3O'), n('PK1')), f.r(n('PK1'), n('PK')), f.c(n('PK'), 'GNDM'), f.c(n('U3O'), n('N4')),
+          f.r(n('PK'), n('PKR')), f.r(n('PKR'), 'GNDM'), f.r(n('DETO'), n('N4')), f.two(D, n('N4'), n('U3O')), f.r(x2, n('AV')), f.c(n('AV'), 'GNDM'),
+          f.pin('SJ3', 2, n('JSEL'))[0], f.amp(n('DETO')), f.r(n('DETO'), n('DET')), wired=(x2,))
+
+
+def ladder(d, m, rails):
+    """The meter's threshold ladder in two rows, joined, and every supply unit of the meter.  72 x 40"""
+    f = Find(d); T = lambda k: f'{m}_T{k}'; steps = [f.r('+VM', T(20))] + [f.r(T(k), T(k - 1)) for k in range(20, 1, -1)]; end = [0]
+    stage(d, 0, 0, lambda d: end.__setitem__(0, chain(d, '+VM', [('s', r) for r in steps[:10]], T(11))), wired=(T(11),))
+    x = end[0]; d.port(T(11), (x, 2), 'U'); d.w((x, 2), (x + 2, 2), (x + 2, 9), (0, 9), (0, 14))
+    stage(d, 0, 12, chain, T(11), [('s', r) for r in steps[10:]] + [('g', f.r(T(1), 'GNDM'))], wired=(T(11),))
+    stage(d, 0, 26, rails)
+
+
+def distribution(d, fl):
+    """The master's supply branches: a PTC per wing and rail at the left, then per local branch the + and the - filter side by side."""
+    f = Find(d); y = 0
+    for w in 'LR':
+        for s in '+-':
+            a, b = s + 'VBUS', f'{s}VBUS_{w}'; stage(d, 0, y, chain, a, [('s', f.two(('PTC',), a, b))], b); y += 9
+    for i, (rail, g) in enumerate((('VA', 'GNDA'), ('VP', 'GNDA'), ('VM', 'GNDM'), ('VL', 'GNDD'))):
+        for s, x in (('+', 33), ('-', 67)):
+            a, b = s + 'VBUS', s + rail; stage(d, x, 9 * i, chain, a, [('s', f.r(a, b)), ('g', f.two(('CP',), b, g))], b, flag=fl[b])
+    stage(d, 33, 36, chain, '+VL', [('s', f.r('+VL', 'PWR_LA')), ('g', f.pin('LED', 2, 'PWR_LA')[0])])
 
 
 def sub_pan(d, s='S', busl='MIXL', busr='MIXR'):
@@ -795,7 +1044,7 @@ def rail_pair(d, ics, pairs=(), pos='+VA', neg='-VA', g='GNDA', at=''):
     d.w((0, 2), (w, 2)); d.w((0, 12), (w, 12)); d.port(pos, (0, 2)); d.port(neg, (0, 12))
     for k, (u, cp, cn) in enumerate([*ics, *((None, *p) for p in pairs)]):
         x = 2 + 9 * k
-        if u: d.at(u[0], x, 7, unit=u[1]); d.w((u[0], 8), (x - 1, 2)); d.w((u[0], 4), (x - 1, 12))
+        if u: p = (8, 4) if u[1] == 3 else (3, 12); d.at(u[0], x, 7, unit=u[1]); d.w((u[0], p[0]), (x - 1, 2)); d.w((u[0], p[1]), (x - 1, 12))
         d.v(cp, x + 3, 3.5, top=pos); d.v(cn, x + 3, 10.5, top=g); d.w((cp, 2 if d.nets(cp)['2'] == g else 1), (x + 3, 7)); d.w((x + 3, 7), (cn, 1 if d.nets(cn)['1'] == g else 2))
         d.w((x + 3, 7), (x + 1.5, 7), (x + 1.5, 7.5)); d.gnd((x + 1.5, 7.5), g)
     if at: d.note(at, (9 * len(ics) + 3, 15), 1.27)
