@@ -2,14 +2,14 @@
 	(version "E")
 	(design
 		(source "/home/claude/goa-console/boards/psu/psu.kicad_sch")
-		(date "2027-01-01T06:54:36")
+		(date "2027-01-01T07:10:17")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
 			(name "/")
 			(tstamps "/")
 			(title_block
-				(title "External PSU regulator board - goa console (+-17 V, 4 A per rail)")
+				(title "PSU regulator board - goa console (+-17 V, 4 A)")
 				(company)
 				(rev "0.3")
 				(date "2026-10-19")
@@ -20,7 +20,7 @@
 				)
 				(comment
 					(number "2")
-					(value "Two floating rails: LRS-150-24 -> LC -> MOSFET follower -> crowbar; one reference ramp")
+					(value "Two LRS-150-24 -> MOSFET followers; one reference ramp")
 				)
 				(comment
 					(number "3")
