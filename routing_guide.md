@@ -314,7 +314,7 @@ right up to the pads; that is part of the 4 A path.
   - **The BNCs:** their shells are GNDA here (bench instruments); route their returns back to the summers' ground,
     not across the board.
 - **GC_TIE (JP2 + 22R to GCANCEL):** short, as placed. It is the "22 Ω tie" test.
-- **Supply:** the bench supply J1 → ±VBUS (about 68 mm) feeds the four strips through the ribbon as well. Give ±VBUS
+- **Supply:** the bench supply J1 (left to right −V, 0V, +V since 2027-01-01) → ±VBUS (about 71 / 47 mm) feeds the four strips through the ribbon as well. Give ±VBUS
   wide traces (the strips draw about 0.42 A on +V in all, plus the stub and load board).
 
 ## Jig load board
@@ -324,7 +324,7 @@ right up to the pads; that is part of the 4 A path.
 - **Routing:** each bus line (MIXL / MIXR / SUB1 / AUX1 / PFL) runs as a straight spine with its switches beside it;
   GNDA as a pour or wide return.
 - **The 1 nF jumpers' ground:** must be the bus's own reference, so the added capacitance is what the test intends.
-- **±VBUS:** 42–47 mm since 2026-11-11 (the dummy-load terminal J1 sits beside the header), only if the load board takes
+- **±VBUS:** 31 / 41 mm since 2027-01-01 (the dummy-load terminal J1 sits beside the header), only if the load board takes
   supply (it passes the ribbon's) — wide. The header is on the right edge, with the spade and the 10R tap R1 beside it
   (GCANCEL 26 mm); the 1 nF jumpers are on the left edge, at the far end of the bus spines.
 

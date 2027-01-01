@@ -136,6 +136,7 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
 `psu.kicad_pcb` (`tools/place_psu.py`, placement only), 120 × 60 mm, the same outline, holes and TO-220 positions as v0.2:
 - **Top edge:** Q1, Q4, Q5, Q8 (TO-220) in a row, their tab backs 1.68 mm proud of the edge (2026-10-26): with the
   edge 0.3 mm inside the case's 1.63 mm front panel, they reach the heatsink through a window and a 0.25 mm pad.
+  Bodies 6 mm above the board, leads pre-bent about 1 mm towards the heatsink; bolt the tabs first, solder last (2027-01-01).
 - **Rails:** +V on the left, −V on the right: gate parts and sense resistor beside each MOSFET, crowbar parts beside each SCR. The shared
   control circuits sit between the two chokes.
 - **Bottom edge:** SMPS #1 in (left), earth, the 7-way console output (centre), SMPS #2 in (right). The
@@ -156,7 +157,7 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
   | Worst corner (4.5 / 2.8 A) | 31 + 13 = 44 W |
 
   Chosen (`docs/proposals/psu_case_proposal.md` PC1-PC3, signed off 2026-10-26): **Fischer SK 47 75 SA** (200 × 40 × 75,
-  ~0.85 °C/W) on the case's **front** end panel, fins vertical. The TO-220s pass through a 96 × 17.8 mm window onto
+  ~0.85 °C/W) on the case's **front** end panel, fins vertical. The TO-220s pass through a 96 × 18 mm window onto
   the heatsink base; each has a silicone pad and a shoulder washer. At the worst corner (44 W) the
   +V MOSFET's junction reaches about 108 °C in a 35 °C room, or 117 °C if the heatsink is the 1.05 °C/W that RS lists (estimate: 0.35 °C/W
   junction to case + 0.8 for the pad), against its 150 °C limit. The front was chosen over the side: the 1402K's side
@@ -164,7 +165,7 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
   optional protection.
 - **Case.** **Hammond 1402KV**: aluminium, vented, 254 × 244 × 99 mm.
   - Inside: the regulator board across the front; the two LRS-150-24 stacked behind it (the upper on a 2 mm shelf on
-    four 45 mm posts).
+    four 45 mm posts), each on two M3 × 5 screws from below, terminals to the left seen from the front. Set LRS #2's voltage before mounting.
   - Rear: **Schurter DD11** (IEC C14 inlet, 2-pole switch, fuse drawer: T2.5 A at 230 V), the NC7FD-LX output and the
     M4 earth stud. Front: the heatsink and the power LED.
   - The mains switch moved from the front into the rear inlet, so no mains wiring crosses the case.

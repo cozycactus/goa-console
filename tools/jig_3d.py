@@ -161,9 +161,10 @@ for xf in (PX0 + 20, PX1 - 20):
     for yf in (PY0 + 20, PY1 - 20): g.cyl(xf, yf, BENCH, BENCH + 6, 8.0, 3, 16)
 inst.objects.link(bpy.data.objects.new('bench supply', g.mesh('bench supply')))
 j1 = stub['parts']['J1']; l, t, r, b = j1['box']
-entry = 1 if b - j1['y'] > j1['y'] - t else -1     # the wire-entry face: the side the body reaches further
+entry = -1 if b - j1['y'] > j1['y'] - t else 1     # the wire-entry face: 4.6 mm from the pins, the other side is 5.2
+row = 1 if r - j1['x'] > j1['x'] - l else -1       # pins 2, 3 to the right or the left of pin 1
 for k, ((xp, _), m) in enumerate(zip(POST, ('wire_red', 'wire_black', 'wire_blue'))):
-    px, py, pz = stub['at'](j1['x'] + 5.08 * k, j1['y'] + entry * 5.0, 5.0)
+    px, py, pz = stub['at'](j1['x'] + row * 5.08 * k, j1['y'] + entry * 5.0, 5.0)
     ye = stub['y'][0]
     pts = [(xp, PY1 + 15, BENCH + 22), (xp, PY1 + 30, BENCH + 20), (xp + 4, PY1 + 55, BENCH + 3), ((xp + px) / 2, (PY1 + ye) / 2 + 12, BENCH + 3)]
     pts += [(px, ye - 14, BENCH + 5), (px, ye - 3, pz + 10), (px, py - 6, pz + 13), (px, py + 1, pz + 6), (px, py, pz)] if entry > 0 else \

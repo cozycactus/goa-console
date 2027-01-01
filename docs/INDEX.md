@@ -404,7 +404,7 @@ The same day each KiCad project moved into `boards/<name>/`: where this file nam
 - `tub/` — tub woodwork drawings (cheek, floor, arm-rest, plenum parts; cut list; A3 PDF) from `python3 tools/tub_fab.py`;
   `docs/proposals/tub_proposal.md`, `docs/tub_elevation.png`.
 - `docs/studies/thermal_study.md` — console tub thermal study and the vented-tub decision (TH1-TH3).
-- `psu_case/` — PSU case drilling (front / rear panels, heatsink, base; DXF, hole table, A3 PDF) from
+- `psu_case/` — PSU case drilling (front / rear panels, heatsink, base, shelf; DXF, hole table, A3 PDF) from
   `python3 tools/psu_case_fab.py`.
 - `docs/build/offboard_bom.md` — everything not on a board BOM (knobs, caps, washers, spacers, standoffs, panels, frame, IDC
   sockets and ribbon, the G1 harness, PSU chassis parts), counts per module and console; open decision: the panel maker
