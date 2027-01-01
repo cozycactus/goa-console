@@ -12,12 +12,12 @@ both crowbars fire together. Outline and heatsink unchanged; terminals turned, t
 | Item | Value | Source |
 |------|-------|--------|
 | Rails | ±17 V | strip and master design rails |
-| Current | +V 3.35 A typical, ≈ 4.58 A in the worst corner (4.54 A accepted, + 0.04 A for the output mute, master v0.15) (every op-amp at maximum IQ, every LED lit; accepted 2026-10-26); −V 2.79 A typical; **design 4 A per rail** (2026-10-26 with MET1 / RET1; 3.09 / 4.33 A accepted 2026-10-25; 2.65 / 3.8 A with strip v4.0) | master spec §27 |
+| Current | +V 3.26 A typical, ≈ 4.49 A in the worst corner (master v0.16; 4.54 A accepted) (every op-amp at maximum IQ, every LED lit; accepted 2026-10-26); −V 2.79 A typical; **design 4 A per rail** (2026-10-26 with MET1 / RET1; 3.09 / 4.33 A accepted 2026-10-25; 2.65 / 3.8 A with strip v4.0) | master spec §27 |
 | Abs max at the console | OPA1612 ±20 V; DRV134 ±18 V recommended | datasheets |
 | Ripple and noise at the output | ≤ 1 mV pk-pk, 20 Hz–20 kHz; nothing large above 20 kHz either | the strips' 10 Ω + 220 µF filter only starts at 72 Hz |
 | Link | 7-pin XLR (console: Neutrik NC7MD-LX). Pin 1 earth; 2–3 +V; 4–5 0 V; 6–7 −V. Cable 7 × 1.0 mm², ≤ 2 m (≈ 70 mV drop at 4 A) | master spec §24 |
 | Grounding | 0 V floats inside the PSU; it meets mains earth only at the console's star point. Pin 1 carries mains earth to the console chassis | architecture 3.4 |
-| Start-up and shut-down | Both rails rise and fall together: a rail on its own is a step at every output that isn't muted | — |
+| Start-up and shut-down | Both rails rise and fall together: the console mutes only the phones (master §8, v0.16), so a rail on its own is a step on the line outputs | — |
 | Faults | Short-circuit proof per rail; **overvoltage crowbar per rail**, because a shorted pass element would put 21.6–29 V on a rail rated ±20 V | — |
 
 The console's load capacitance is about 6.5 mF per rail in the strips plus about 5 mF in the master.

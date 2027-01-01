@@ -109,7 +109,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'master'))
 # ------------------------------------------------------------------------------------------- values from master.net
 def _netvalues():
     import netlib
-    comps, pins, nets = netlib.load(os.path.join(REPO, 'boards', 'master', 'master.net'))
+    comps, pins, nets = netlib.load(os.environ.get('OM_NET') or os.path.join(REPO, 'boards', 'master', 'master.net'))   # the study's netlist is v0.14's
     want = {'R7': '10R', 'R8': '10R', 'R49': '4K7', 'R50': '56K', 'R51': '47K', 'R52': '22K', 'R53': '64K9',
             'R54': '10K', 'R55': '2M2', 'R56': '4K7', 'R57': '22M', 'R58': '4K7', 'R59': '4K7', 'R60': '4K7',
             'R238': '51K', 'R239': '10K', 'R240': '4K7', 'C57': '2.2u film 63V', 'D7': 'BZT52C6V2', 'D8': '1N4148',

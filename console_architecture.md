@@ -237,9 +237,8 @@ Unity gain per channel (Rf = R), output noise of the summing amp:
 - 47–100 pF across the feedback resistor (ribbon capacitance at the virtual-earth node).
 - Master insert (TRS, normalled) for the bus compressor.
 - Stereo master fader, balanced outputs L/R (DRV135UA), mono sum output.
-- **Power-on/off mute** on the main, control-room and phones outputs: a PhotoMOS in series with each leg closes
-  about 7.7 s after the rails are up and opens immediately when they drop; on the main and control-room outputs a released
-  relay also grounds the line (master spec §8, §21, v0.15).
+- **Power-on/off mute** on the phones only (master v0.16): two PhotoMOS close about 2.9 s after the rails are up and open
+  immediately when they drop (master spec §8, §21). The line outputs have none: monitors on last, off first.
 
 ### 4.2 SSL bus compressor (external, via master insert)
 - Clone of the SSL 4000 bus compressor (Gyraf design). The Gyraf uses THAT 2181 VCAs, which went
@@ -313,7 +312,7 @@ the NE5532 versus about 80 dB for the OPA1612.
 - 4 subgroups with inserts, faders, assign to main
 - 6 aux masters with AFL
 - 8 stereo aux returns (two per group module)
-- Stereo mix with master insert, master fader, mono out, mute relay
+- Stereo mix with master insert, master fader, mono out
 - Control room, headphones, PFL with auto-switch, rude solo LED, LED meters
 - C/Room DIM, −20 dB (CS7, 2026-10-28; was excluded)
 - External monitor input
@@ -331,7 +330,7 @@ the NE5532 versus about 80 dB for the OPA1612.
 | Bus compressor | SSL | External, via master insert |
 | AFL on aux masters | SSL / Neve | Included |
 | Star grounding, 3 domains | SSL / Neve (and Delta) | Included |
-| Power-on/off mute relay | SSL / Neve | Included |
+| Power-on/off mute | SSL / Neve | Phones only (master v0.16) |
 | VCA module option on the strip | SSL | Unpopulated; SSI2162 plug-in module (strip spec §10) |
 | Impedance-balanced bus | SSL | **Replaced by Delta ground cancel** |
 

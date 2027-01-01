@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/claude/goa-console/boards/master_jack_board/master_jack_board.kicad_sch")
-		(date "2026-12-31T18:28:56")
+		(date "2026-12-31T20:30:23")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -1746,8 +1746,8 @@
 		)
 		(net
 			(code "6")
-			(name "/CRL_XN")
-			(class "Entry")
+			(name "/CRL_N")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "32")
@@ -1762,8 +1762,8 @@
 		)
 		(net
 			(code "7")
-			(name "/CRL_XP")
-			(class "Entry")
+			(name "/CRL_P")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "31")
@@ -1778,8 +1778,8 @@
 		)
 		(net
 			(code "8")
-			(name "/CRR_XN")
-			(class "Entry")
+			(name "/CRR_N")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "35")
@@ -1794,8 +1794,8 @@
 		)
 		(net
 			(code "9")
-			(name "/CRR_XP")
-			(class "Entry")
+			(name "/CRR_P")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "34")
@@ -1884,8 +1884,8 @@
 		)
 		(net
 			(code "14")
-			(name "/MAIN_L_XN")
-			(class "Entry")
+			(name "/MAIN_L_N")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "11")
@@ -1900,8 +1900,8 @@
 		)
 		(net
 			(code "15")
-			(name "/MAIN_L_XP")
-			(class "Entry")
+			(name "/MAIN_L_P")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "10")
@@ -1916,8 +1916,8 @@
 		)
 		(net
 			(code "16")
-			(name "/MAIN_M_XN")
-			(class "Entry")
+			(name "/MAIN_M_N")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "17")
@@ -1932,8 +1932,8 @@
 		)
 		(net
 			(code "17")
-			(name "/MAIN_M_XP")
-			(class "Entry")
+			(name "/MAIN_M_P")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "16")
@@ -1948,8 +1948,8 @@
 		)
 		(net
 			(code "18")
-			(name "/MAIN_R_XN")
-			(class "Entry")
+			(name "/MAIN_R_N")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "14")
@@ -1964,8 +1964,8 @@
 		)
 		(net
 			(code "19")
-			(name "/MAIN_R_XP")
-			(class "Entry")
+			(name "/MAIN_R_P")
+			(class "Default")
 			(node
 				(ref "CN1")
 				(pin "13")

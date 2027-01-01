@@ -50,9 +50,9 @@ def classify(parts):
                     agg.setdefault(n, set()).add(f'{r}.{num} comparator out')
             if v.startswith('DG413') and num in ('1', '8', '9', '16'): agg.setdefault(n, set()).add(f'{r}.{num} DG413 logic')
             if r.startswith('K') and num in ('1', '8'): agg.setdefault(n, set()).add(f'{r} relay coil')   # G6K: 1 / 8 coil; contacts carry audio
-            if (v.startswith('AQW21') and num in ('1', '2', '3', '4')) or (v.startswith('TLP3555') and num in ('1', '2')):
+            if v.startswith('TLP3555') and num in ('1', '2'):
                 agg.setdefault(n, set()).add(f'{r} mute LED')
-            if v.startswith(('MMBT39', 'BCP53', 'BC817', 'BSS138')): agg.setdefault(n, set()).add(f'{r} transistor')
+            if v.startswith(('MMBT39', 'BCP53', 'BSS138')): agg.setdefault(n, set()).add(f'{r} transistor')
             if r.startswith(('CN', 'J')) and not r.startswith('JP'): entry.setdefault(n, set()).add(f'{r}.{num}')
     agg.setdefault('+5VL', set()).add('logic supply')
     for n in list(vict):

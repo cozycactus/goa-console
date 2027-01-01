@@ -123,8 +123,19 @@ def summer_group(bus, out):
     rest = sorted((ON[out + '_DN'] | ON[out + '_DP']) - {u} - set(beside(u)), key=caps_first)
     return [u] + beside(u) + rest
 SUMMER5, SUMMER6, SUMMERP = summer_group('AUX5', 'A5_MIX'), summer_group('AUX6', 'A6_MIX'), summer_group('PFL', 'PFL_MIX')
-# balanced outputs: each DRV134 with its 1u caps, then its mute relay with the coil resistor and diode; then the phones
-# relay (no driver of its own)
+# The line outputs' mute relays with their coil parts, removed in v0.16 (docs/decisions.md 2026-12-31): the packer still places them
+# (placer `ghosts`), so every other part stays where it was; their area is free in the finished board
+GHOSTS, AS_BEFORE = {}, {}
+for k, rc, df, n, u, fly in (('K1', 'R46', 'D4', 'MAIN_L', 'U7', ('10', '11', 'D83', 'D84')), ('K2', 'R47', 'D5', 'MAIN_R', 'U8', ('13', '14', 'D85', 'D86')),
+                             ('K3', 'R48', 'D6', 'MAIN_M', 'U9', ('16', '17', 'D87', 'D88')), ('K4', 'R127', 'D20', 'CRL', 'U24', ('31', '32', 'D97', 'D98')),
+                             ('K5', 'R128', 'D21', 'CRR', 'U25', ('34', '35', 'D99', 'D100'))):
+    if VAL[u] != 'DRV135' or u not in ON[n + '_P']: raise SystemExit(f'ghosts: {u} no longer drives {n}')
+    GHOSTS[k] = (VAL['K6'], FPN['K6'], {'1': k + '_COIL', '2': 'GNDA', '3': k + '_XP', '4': (u, '7'), '5': (u, '2'), '6': k + '_XN', '7': 'GNDA', '8': ('Q1', '3')})
+    GHOSTS[rc] = ('390R', FPN['R137'], {'1': ('R50', '1'), '2': k + '_COIL'}); GHOSTS[df] = ('1N4148', FPN['D22'], {'1': k + '_COIL', '2': ('Q1', '3')})
+    NEAR.update({k: u, rc: k, df: k})
+    AS_BEFORE.update({('CN5', fly[0]): (k, '3'), ('CN5', fly[1]): (k, '6'), (fly[2], '3'): (k, '3'), (fly[3], '3'): (k, '6')})
+AS_BEFORE[('Q1', '2')] = ('Q6', '2')                 # QG in Q1's emitter (v0.15): the packer reads it on GNDD, as before
+# balanced outputs: each DRV135 with its 1u caps, then the place of its relay; then the phones relay (no driver of its own)
 # the EXT receivers' followers (OPA1656 in the EXT block) and the parts recorded beside them
 EXTF = [r for r in B['EXT INPUT'] if VAL.get(r) == 'OPA1656']
 EXTF += [r for r, a in NEAR.items() if a in EXTF and r in B['EXT INPUT']]
@@ -194,7 +205,7 @@ MOVES.update({'C193': (56.77, 147.9, 90, 'B'), 'C180': (68.56, 414.975, 270, 'B'
               'C74': (12.72, 116.15, 270, 'F')})
 # docs/proposals/untangle_proposal.md: two-pad parts turned in place (degrees) so their ratsnest crosses less, measured with
 # tools/ratsnest.py (placer `turns`, after packing and the moves)
-TURNS = {'C160': 180, 'D7': 180, 'R9': 90, 'R27': 270, 'R29': 180, 'R44': 270, 'R47': 180, 'R50': 180, 'R59': 180,
+TURNS = {'C160': 180, 'D7': 180, 'R9': 90, 'R27': 270, 'R29': 180, 'R44': 270, 'R50': 180, 'R59': 180,
          'R62': 180, 'R63': 180, 'R65': 180, 'R67': 180, 'R70': 180, 'R72': 270, 'R73': 180, 'R74': 180, 'R76': 180,
          'R80': 180, 'R81': 90, 'R82': 180, 'R90': 270, 'R95': 90, 'R98': 180, 'R99': 180, 'R100': 180, 'R101': 180,
          'R105': 180, 'R110': 90, 'R111': 270, 'R114': 180, 'R117': 180, 'R119': 180, 'R120': 180, 'R121': 180,
@@ -249,31 +260,25 @@ MOVES.update(RV9B)
 # The output mute (docs/proposals/output_mute_proposal.md, signed off 2026-11-13), placed by MOVES alone at probed free spots, each chosen for the
 # shortest runs to the pads already on the board: the PhotoMOS between the DRV135 and the jack-board link where the bottom has room
 # (U46, main R, 20-45 mm away: nothing nearer is free), the gate parts beside Q1, the phones guard as one block on the bottom at y 230-257
-OMUTE = {'C198': (39.72, 234.4, 270, 'B'), 'C199': (57.49, 246.03, 180, 'B'), 'C200': (51.8, 241.73, 90, 'B'), 'C201': (51.11, 256.81, 270, 'B'),
+OMUTE = {'C199': (57.49, 246.03, 180, 'B'), 'C200': (51.8, 241.73, 90, 'B'), 'C201': (51.11, 256.81, 270, 'B'),
          'C202': (54.81, 256.01, 180, 'B'), 'C203': (44, 245.5, 180, 'F'), 'C204': (45.5, 237, 0, 'B'), 'C205': (40.45, 243.79, 270, 'B'),
-         'C206': (49.05, 234.29, 0, 'B'), 'D103': (65.84, 161.55, 90, 'B'), 'D104': (46.04, 211.54, 270, 'F'), 'D105': (30, 212.5, 90, 'F'),
-         'Q6': (6.54, 237.19, 270, 'B'), 'Q7': (34.05, 241.06, 90, 'F'), 'Q8': (36, 238, 270, 'B'), 'Q9': (41.11, 229.69, 270, 'F'),
-         'Q10': (37.07, 221.51, 90, 'F'), 'Q11': (48.58, 223.31, 180, 'F'), 'R241': (21.29, 163.58, 180, 'B'), 'R242': (17.92, 202.01, 270, 'F'),
-         'R243': (64.32, 231.35, 270, 'F'), 'R244': (5.59, 235.25, 270, 'F'), 'R245': (5.59, 233.21, 90, 'B'), 'R246': (31, 241.5, 270, 'F'),
-         'R247': (33.6, 243, 90, 'B'), 'R248': (35.85, 242.54, 270, 'B'), 'R249': (38.05, 232.59, 270, 'F'), 'R250': (53.28, 157.45, 180, 'B'),
-         'R251': (33.39, 165.62, 90, 'B'), 'R252': (38.2, 168.26, 0, 'B'), 'R253': (53.91, 246.53, 90, 'B'), 'R254': (54.24, 242.56, 90, 'B'),
-         'R255': (48.41, 252.97, 180, 'B'), 'R256': (52.21, 253.31, 180, 'B'), 'R257': (45.13, 254, 90, 'B'), 'R258': (53.82, 250.35, 270, 'B'),
-         'R259': (56.06, 250.09, 90, 'B'), 'R260': (41.03, 239.37, 270, 'B'), 'R261': (39.78, 237.82, 90, 'F'), 'R262': (50.97, 237.37, 270, 'B'),
-         'R263': (50.72, 235.32, 90, 'F'), 'R264': (42.53, 235.63, 270, 'B'), 'R265': (42.53, 234.09, 90, 'F'), 'R266': (53.97, 238.09, 0, 'B'),
-         'R267': (53.27, 235.09, 90, 'B'), 'R268': (40.36, 233.73, 270, 'F'), 'R269': (48.77, 231.56, 180, 'B'), 'R270': (41.06, 230.25, 180, 'B'),
-         'R271': (45.12, 233.8, 270, 'B'), 'R272': (38.11, 228.67, 90, 'F'), 'R273': (35.11, 227.26, 180, 'F'), 'R274': (46.86, 228.15, 180, 'F'),
-         'R275': (44.73, 222.7, 180, 'F'), 'R276': (49.09, 207.1, 0, 'F'), 'U45': (19.79, 169.89, 0, 'B'), 'U46': (64.81, 171.69, 0, 'B'),
-         'U47': (14.11, 208.01, 270, 'F'), 'U48': (60.51, 230.35, 90, 'B'), 'U49': (27.42, 239.26, 90, 'B'), 'U50': (57.61, 162.57, 0, 'B'),
-         'U51': (69.61, 156.32, 180, 'B'), 'U52': (48, 248, 270, 'B'), 'U53': (46, 241, 180, 'B')}
+         'C206': (49.05, 234.29, 0, 'B'), 'D103': (65.84, 161.55, 90, 'B'), 'D104': (46.04, 211.54, 270, 'F'),
+         'D105': (30, 212.5, 90, 'F'), 'Q6': (6.54, 237.19, 270, 'B'), 'Q9': (41.11, 229.69, 270, 'F'), 'Q10': (37.07, 221.51, 90, 'F'),
+         'Q11': (48.58, 223.31, 180, 'F'), 'R244': (5.59, 235.25, 270, 'F'), 'R245': (5.59, 233.21, 90, 'B'),
+         'R250': (53.28, 157.45, 180, 'B'), 'R251': (33.39, 165.62, 90, 'B'), 'R252': (38.2, 168.26, 0, 'B'),
+         'R253': (53.91, 246.53, 90, 'B'), 'R254': (54.24, 242.56, 90, 'B'), 'R255': (48.41, 252.97, 180, 'B'),
+         'R256': (52.21, 253.31, 180, 'B'), 'R257': (45.13, 254, 90, 'B'), 'R258': (53.82, 250.35, 270, 'B'),
+         'R259': (56.06, 250.09, 90, 'B'), 'R260': (41.03, 239.37, 270, 'B'), 'R261': (39.78, 237.82, 90, 'F'),
+         'R262': (50.97, 237.37, 270, 'B'), 'R263': (50.72, 235.32, 90, 'F'), 'R264': (42.53, 235.63, 270, 'B'),
+         'R265': (42.53, 234.09, 90, 'F'), 'R266': (53.97, 238.09, 0, 'B'), 'R267': (53.27, 235.09, 90, 'B'),
+         'R268': (40.36, 233.73, 270, 'F'), 'R269': (48.77, 231.56, 180, 'B'), 'R270': (41.06, 230.25, 180, 'B'),
+         'R271': (45.12, 233.8, 270, 'B'), 'R272': (38.11, 228.67, 90, 'F'), 'R273': (35.11, 227.26, 180, 'F'),
+         'R274': (46.86, 228.15, 180, 'F'), 'R275': (44.73, 222.7, 180, 'F'), 'R276': (49.09, 207.1, 0, 'F'),
+         'U50': (57.61, 162.57, 0, 'B'), 'U51': (69.61, 156.32, 180, 'B'), 'U52': (48, 248, 270, 'B'), 'U53': (46, 241, 180, 'B')}
 MOVES.update(OMUTE)
-# the packer reads the pins the mute changed as they were (the relays' NO contacts on the drivers' Sense nodes, Q1's emitter
-# on GNDD), so everything placed before v0.15 stays where it was
-SENSE = {k: next(r for r in ON[n + '_P'] if VAL[r] == 'DRV135') for k, n in (('K1', 'MAIN_L'), ('K2', 'MAIN_R'), ('K3', 'MAIN_M'), ('K4', 'CRL'), ('K5', 'CRR'))}
-AS_BEFORE = {(k, p): (u, q) for k, u in SENSE.items() for p, q in (('4', '7'), ('5', '2'))}
-AS_BEFORE[('Q1', '2')] = ('Q8', '2')
 for z in ZONES: z[2][:] = [r for r in z[2] if r not in CS4C and r not in CS7 and r not in CLICKS and r not in RV9B and r not in OMUTE]   # their drivers' blocks list them too
 place(os.path.join(PROJ, 'boards', 'master', 'master.net'), os.path.join(PROJ, 'boards', 'master', 'master.kicad_pcb'),
-      dict(board=(0, MAIN_Y0, W, MAIN_Y1), fix=FIX, moves=MOVES, moves_only=tuple(CS4B) + tuple(CS4C) + tuple(CS7) + tuple(D13) + tuple(CLICKS) + tuple(RV9B) + tuple(OMUTE), wire=tuple(CS4C) + ('C194', 'C195'), attach_as={'R69': ('output', 'U13', '1'), 'R80': ('output', 'U13', '7')}, turns=TURNS, unseen=tuple(OMUTE), pack_as=AS_BEFORE, layers=4, rails=(0.5, 6.5), holes=HOLES, zones=ZONES, near=NEAR, notes=NOTES,
+      dict(board=(0, MAIN_Y0, W, MAIN_Y1), fix=FIX, moves=MOVES, moves_only=tuple(CS4B) + tuple(CS4C) + tuple(CS7) + tuple(D13) + tuple(CLICKS) + tuple(RV9B) + tuple(OMUTE), wire=tuple(CS4C) + ('C194', 'C195'), attach_as={'R69': ('output', 'U13', '1'), 'R80': ('output', 'U13', '7')}, turns=TURNS, unseen=tuple(OMUTE), pack_as=AS_BEFORE, ghosts=GHOSTS, layers=4, rails=(0.5, 6.5), holes=HOLES, zones=ZONES, near=NEAR, notes=NOTES,
            grounds=('GNDA', 'GNDD', 'GNDM', 'PHONESGND', 'CHASSIS'), silk_text_off=('K',), hole_value='M3 standoff 11.5 mm',
            attach=True, keepout=[(0, 186, EL, 299), (ER, 186, W, 299),
                                  (21.0, 202.2, 58.0, 220.0, 'B')]))     # J1's wire entries (its +y face): room for the wires
