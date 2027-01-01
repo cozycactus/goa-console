@@ -37,11 +37,12 @@ for w in 'LR':
 RAIL_RES = {'VA': dict(mpn='Panasonic ERJ-P06J1R0V'), 'VP': dict(fp=RES_2512, mpn='Vishay CRCW25122R20FKEGHP')}
 for rail, rv, cv, g in (('VA', '1R', '470u 25V', 'GNDA'), ('VP', '2R2', '1000u 25V', 'GNDA'),
                         ('VM', '10R', '47u 25V', 'GNDM'), ('VL', '10R', '47u 25V', 'GNDD')):
-    r1 = R(b, rv, '+VBUS', '+' + rail, **RAIL_RES.get(rail, {})); c1 = CP(b, cv, '+' + rail, g)
-    r2 = R(b, rv, '-VBUS', '-' + rail, **RAIL_RES.get(rail, {})); c2 = CP(b, cv, g, '-' + rail)
-    for s_ in '+-': P(b, FLAGS[s_ + rail], 'FLAG', 'PWR_FLAG', {1: s_ + rail})
-    chain(b, '+VBUS', [('s', r1), ('g', c1)], '+' + rail, flag=FLAGS['+' + rail])
-    chain(b, '-VBUS', [('s', r2), ('g', c2)], '-' + rail, flag=FLAGS['-' + rail])
+    out = 'VPR' if rail == 'VP' else rail           # the phones: the regulators of phones_supply() make +-VP (8.94 V) from +-VPR
+    r1 = R(b, rv, '+VBUS', '+' + out, **RAIL_RES.get(rail, {})); c1 = CP(b, cv, '+' + out, g)
+    r2 = R(b, rv, '-VBUS', '-' + out, **RAIL_RES.get(rail, {})); c2 = CP(b, cv, g, '-' + out)
+    for s_ in '+-': P(b, FLAGS[s_ + rail], 'FLAG', 'PWR_FLAG', {1: s_ + out})
+    chain(b, '+VBUS', [('s', r1), ('g', c1)], '+' + out, flag=FLAGS['+' + rail])
+    chain(b, '-VBUS', [('s', r2), ('g', c2)], '-' + out, flag=FLAGS['-' + rail])
 rl = R(b, '4K7', '+VL', 'PWR_LA'); led = ref('D'); P(b, led, 'LED', 'Power green', {2: 'PWR_LA', 1: 'GNDD'}, mpn=LED_MPN['green'])
 chain(b, '+VL', [('s', rl), ('g', led)])
 
@@ -230,15 +231,16 @@ for sd in 'LR':
     retired(K=1, R=1, D=1)
     jack(b, 'JACK', f'C/Room {sd} out TRS', {'T': f'CR{sd}_P', 'R': f'CR{sd}_N', 'S': 'CHASSIS'})   # G2b
 
-b = BL['ph'] = block('HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, PhotoMOS mute, PHONESGND')
+b = BL['ph'] = block('HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, on +-9 V, PhotoMOS mute, PHONESGND')
 PH_CAPS = {}
 rvp = ref('RV'); P(b, rvp, 'POT2', 'Phones level 10K log dual', {1: 'GNDA', 3: 'CRSB_L', 2: 'PHW_L', 4: 'GNDA', 6: 'CRSB_R', 5: 'PHW_R'}, mpn=POT2A_MPN)
 frag(b, 14, 8, lambda d: frags.pot2(d, rvp))
 for sd in 'LR':
     pin, pn, drv, buf, out = f'PH_IN{sd}', f'PH_N{sd}', f'PH_DRV{sd}', f'PH_BUF{sd}', f'PHO_{sd}'
     pc_, pr_ = C(b, '2.2u', f'PHW_{sd}', pin), R(b, '100K', pin, 'GNDA')
-    ua = amp(b, pin, pn, drv, rail='VP'); pu_ = LAST[0]
-    p22 = C(b, '22p C0G', pin, 'GNDA'); near(p22, ua)
+    ua = amp(b, f'PH_P{sd}', pn, drv, rail='VP'); pu_ = LAST[0]     # + input behind the 2K2 of phones_supply()
+    p22 = C(b, '22p C0G', f'PH_P{sd}', 'GNDA')      # at the pin: in front of the 2K2 it left 35 deg (om_phones_9v_stab.py)
+    near(p22, ua)
     u = ref('U'); P(b, u, 'LME49600', 'LME49600', {2: drv, 4: buf, 5: '+VP', 3: '-VP', 1: 'NC'}); near(u, ua)
     # 2R2 in 2512: a mono plug grounds PHO_R and holds the LME49600 at its current limit, programme or not (MG11)
     xs = (C(b, '100n', '+VP', 'GNDA'), C(b, '100n', 'GNDA', '-VP'), C(b, '10u NP 25V', '+VP', 'GNDA'),
@@ -250,7 +252,7 @@ for sd in 'LR':
     prf = R(b, '4K7', out, pn); pcf = C(b, '100p C0G', drv, pn); near(pcf, ua); prg = R(b, '2K2', pn, f'PH_G{sd}')
     LATE_PH.append((b, sd, []))                       # RV8: the 33u NP is made last (DC gain 1, 2.2 Hz; ~19-79 mV off the cans)
     frag(b, 44, 22, lambda d, sd=sd, cg=LATE_PH[-1][2], a=(pc_, pr_, p22, pu_, u, xs, prf, pcf, prg, out):
-         frags.phones(d, f'PHW_{sd}', a[3], a[0], a[1], a[2], a[4], a[5][4], a[6], a[7], a[8], cg[0], a[5][:4], a[9]))
+         frags.phones(d, f'PHW_{sd}', a[3], a[0], a[1], a[2], a[4], a[5][4], a[6], a[7], a[8], cg[0], a[5][:4], a[9], cg[1]))
 # the composite is DC-coupled: a one-rail fault would hold ~1 V DC on the phones, so they get a mute switch too;
 # it sits after the feedback tap (<= 0.1 ohm outside the loop)
 relay(b, 'PHO_L', 'PHJ_L', 'PHO_R', 'PHJ_R', gnd='PHONESGND', dnp=True)      # not fitted: the PhotoMOS of phones_mute()
@@ -353,6 +355,7 @@ MUTE.update(qg=ref('Q'), rg1=R(b, '1M', 'RAIL_OK', 'QG_G'), rg2=R(b, '1M', 'QG_G
 P(b, MUTE['qg'], 'NMOS', 'BSS138', {1: 'QG_G', 2: 'GNDD', 3: 'Q1_E'})
 retired(Q=2, R=4, C=1)                  # the line strings' switch and its break-before-make delay
 phones_mute(BL['ph'])
+for (_, sd, cg), r_ in zip(LATE_PH, phones_supply(BL['dist'], BL['ph'])): cg.append(r_)
 parts_sidecar(OUT)
 
 # SR3: each circuit as whole sheets in signal order, L and R as identical rows, the supplies as one rail pair. Drawn here, once every
@@ -380,7 +383,7 @@ for sd in 'LR':
 redraw(BL['mute'], (104, 53, low(lambda d, s=supplies(BL['mute'], 'VL')[2]: frags.power_on_mute(d, MUTE, s))))
 for k in ('det', 'rude'):                       # drawn whole already (SR2): their supplies only
     b = BL[k]; ics = any(p['pins'] == {'8': '+VL', '4': '-VL'} for p in b); redraw(b, *[f[:3] for f in FRAGS[id(b)] if not f[3]], *([supplies(b, 'VL')] if ics else []))
-redraw(BL['dist'], (90, 45, lambda d: frags.distribution(d, FLAGS)))
+redraw(BL['dist'], (90, 53, low(lambda d: frags.distribution(d, FLAGS))))
 # the root sheet's block diagram (SR4, schgen.root_diagram)
 OUTS = lambda n: ' '.join(OUT_NETS(n))
 TAPS = lambda m, a, b: dict(nets=' '.join(f'{m}_T{k}' for k in range(a, b + 1)), o=dict(text=f'{m}_T{a}-{b}'))
@@ -399,8 +402,8 @@ ROOT = dict(cells={29: (0, 0), 2: (1, 0), 3: (2, 0), 4: (3, 0), 30: (4, 0), 25: 
                         (p[1], p[2], TAPS(m, 1, 10)['nets'], 'L>R', TAPS(m, 1, 10)['o']), (p[1], p[3], TAPS(m, 11, 20)['nets'], 'B.2>R', TAPS(m, 11, 20)['o']))],
                     ])
 build(OUT, 'master', 'Master section - goa console',
-      {1: 'Generated by tools/gen_master.py from master_section_spec.md v0.16',
-       2: 'Drawn by the master_lib fragments (tools/frags.py); refs auto-assigned'}, paper='auto', perrow=30, revision='0.16',
+      {1: 'Generated by tools/gen_master.py from master_section_spec.md v0.17',
+       2: 'Drawn by the master_lib fragments (tools/frags.py); refs auto-assigned'}, paper='auto', perrow=30, revision='0.17',
       flowed=True, last=('POWER ENTRY', 'DISTRIBUTION', 'MOTHERLOOM', 'REMOTE METER', 'JACK BOARD LINK'),
       pages=dict(paper='A4', folder='master_sheets', root=ROOT))      # A4 sub-sheets under a root sheet (prints on A4)
 

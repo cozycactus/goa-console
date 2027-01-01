@@ -8,7 +8,7 @@ Classes, first match wins:
   WingFeed     nets through a wing PTC (the master's +-VBUS and +-VBUS_L / _R): a whole wing, up to ~2 A
   HighCurrent  the PSU's 4 A paths (SMPS in, after the chokes, the outputs, 0 V); the PSU's EARTH is Chassis
   Chassis      CHASSIS (jack sleeves and the plated standoffs)
-  Power        the bus and op-amp rails (+-VBUS*, +-VA, +-VP, +-VM)
+  Power        the bus and op-amp rails (+-VBUS*, +-VA, +-VP and +-VPR before its regulators, +-VM)
   LogicSupply  +-VL, +5VL
   Bus          signal lines on the 34-way bus header (summing buses, PFL, PFLDET, GCANCEL)
   Entry        signal lines on a jack or a board-to-board link (they arrive from outside the board)
@@ -44,7 +44,7 @@ FAB = {'min_clearance': 0.15,                 # pad to pad, different nets (JLCP
        'min_text_height': 1.0,                # JLCPCB: text >= 1.0 mm high
        'min_text_thickness': 0.15}            # JLCPCB: silk lines >= 0.15 mm
 GROUND = {'GNDA', 'GNDD', 'GNDM', 'PHONESGND'}
-POWER = re.compile(r'^[+-](VBUS(_[LR])?|VA|VP|VM)$')
+POWER = re.compile(r'^[+-](VBUS(_[LR])?|VA|VPR?|VM)$')
 LOGIC = {'+VL', '-VL', '+5VL'}
 OPAMP = ('OPA', 'TL072')      # SOIC-8 duals: inputs on pins 2 / 3 / 5 / 6, outputs 1 / 7 (the DRV135's pins are not: 2 / 3 / 5 / 6 are Sense- / GND / V- / V+)
 # name: (track width, clearance, via diameter, via drill), mm

@@ -1,61 +1,37 @@
-+/-17 V        pot 0.00 32R_220p   U26A: margin  84.5 deg at 46.04 MHz, closed-loop peak  0.22 dB
-+/-17 V        pot 0.00 32R_220p   U26B: margin  78.7 deg at 43.09 MHz, closed-loop peak  0.32 dB
-+/-8.94 V, 2K2 pot 0.00 32R_220p   U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.00 32R_220p   U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.00 32R_1n     U26A: margin  84.5 deg at 46.04 MHz, closed-loop peak  0.22 dB
-+/-17 V        pot 0.00 32R_1n     U26B: margin  78.7 deg at 43.09 MHz, closed-loop peak  0.32 dB
-+/-8.94 V, 2K2 pot 0.00 32R_1n     U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.00 32R_1n     U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.00 300R_220p  U26A: margin  84.5 deg at 46.04 MHz, closed-loop peak  0.22 dB
-+/-17 V        pot 0.00 300R_220p  U26B: margin  78.7 deg at 43.09 MHz, closed-loop peak  0.32 dB
-+/-8.94 V, 2K2 pot 0.00 300R_220p  U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.00 300R_220p  U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.00 16R_1n     U26A: margin  84.5 deg at 46.04 MHz, closed-loop peak  0.22 dB
-+/-17 V        pot 0.00 16R_1n     U26B: margin  78.7 deg at 43.09 MHz, closed-loop peak  0.32 dB
-+/-8.94 V, 2K2 pot 0.00 16R_1n     U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.00 16R_1n     U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.00 none       U26A: margin  84.5 deg at 46.04 MHz, closed-loop peak  0.22 dB
-+/-17 V        pot 0.00 none       U26B: margin  78.7 deg at 43.09 MHz, closed-loop peak  0.32 dB
-+/-8.94 V, 2K2 pot 0.00 none       U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.00 none       U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.75 32R_220p   U26A: margin  82.9 deg at 38.96 MHz, closed-loop peak  0.27 dB
-+/-17 V        pot 0.75 32R_220p   U26B: margin  77.3 deg at 37.02 MHz, closed-loop peak  0.36 dB
-+/-8.94 V, 2K2 pot 0.75 32R_220p   U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.75 32R_220p   U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.75 32R_1n     U26A: margin  82.9 deg at 38.96 MHz, closed-loop peak  0.27 dB
-+/-17 V        pot 0.75 32R_1n     U26B: margin  77.3 deg at 37.02 MHz, closed-loop peak  0.36 dB
-+/-8.94 V, 2K2 pot 0.75 32R_1n     U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.75 32R_1n     U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.75 300R_220p  U26A: margin  82.9 deg at 38.96 MHz, closed-loop peak  0.27 dB
-+/-17 V        pot 0.75 300R_220p  U26B: margin  77.3 deg at 37.02 MHz, closed-loop peak  0.36 dB
-+/-8.94 V, 2K2 pot 0.75 300R_220p  U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.75 300R_220p  U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.75 16R_1n     U26A: margin  82.9 deg at 38.96 MHz, closed-loop peak  0.27 dB
-+/-17 V        pot 0.75 16R_1n     U26B: margin  77.3 deg at 37.02 MHz, closed-loop peak  0.36 dB
-+/-8.94 V, 2K2 pot 0.75 16R_1n     U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.75 16R_1n     U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 0.75 none       U26A: margin  82.9 deg at 38.96 MHz, closed-loop peak  0.27 dB
-+/-17 V        pot 0.75 none       U26B: margin  77.3 deg at 37.02 MHz, closed-loop peak  0.36 dB
-+/-8.94 V, 2K2 pot 0.75 none       U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 0.75 none       U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 1.00 32R_220p   U26A: margin  81.6 deg at 42.11 MHz, closed-loop peak  0.37 dB
-+/-17 V        pot 1.00 32R_220p   U26B: margin  75.8 deg at 39.86 MHz, closed-loop peak  0.52 dB
-+/-8.94 V, 2K2 pot 1.00 32R_220p   U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 1.00 32R_220p   U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 1.00 32R_1n     U26A: margin  81.6 deg at 42.11 MHz, closed-loop peak  0.37 dB
-+/-17 V        pot 1.00 32R_1n     U26B: margin  75.8 deg at 39.86 MHz, closed-loop peak  0.52 dB
-+/-8.94 V, 2K2 pot 1.00 32R_1n     U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 1.00 32R_1n     U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 1.00 300R_220p  U26A: margin  81.6 deg at 42.11 MHz, closed-loop peak  0.37 dB
-+/-17 V        pot 1.00 300R_220p  U26B: margin  75.8 deg at 39.86 MHz, closed-loop peak  0.52 dB
-+/-8.94 V, 2K2 pot 1.00 300R_220p  U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 1.00 300R_220p  U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 1.00 16R_1n     U26A: margin  81.6 deg at 42.11 MHz, closed-loop peak  0.37 dB
-+/-17 V        pot 1.00 16R_1n     U26B: margin  75.8 deg at 39.86 MHz, closed-loop peak  0.52 dB
-+/-8.94 V, 2K2 pot 1.00 16R_1n     U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 1.00 16R_1n     U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-+/-17 V        pot 1.00 none       U26A: margin  81.6 deg at 42.11 MHz, closed-loop peak  0.37 dB
-+/-17 V        pot 1.00 none       U26B: margin  75.8 deg at 39.86 MHz, closed-loop peak  0.52 dB
-+/-8.94 V, 2K2 pot 1.00 none       U26A: margin  88.7 deg at 50.76 MHz, closed-loop peak  0.18 dB
-+/-8.94 V, 2K2 pot 1.00 none       U26B: margin  82.4 deg at 46.90 MHz, closed-loop peak  0.25 dB
-worst: {'+/-17 V': (75.8, 'U26B pot 1.0 32R_220p'), '+/-8.94 V': (82.4, 'U26B pot 0.0 32R_220p')}
+as drawn           pot 0.00 32R_220p   U26A: margin  81.8 deg at 36.32 MHz, closed-loop peak  0.34 dB
+as drawn           pot 0.00 32R_220p   U26B: margin  76.3 deg at 34.78 MHz, closed-loop peak  0.43 dB
+as drawn           pot 0.00 32R_1n     U26A: margin  81.8 deg at 36.32 MHz, closed-loop peak  0.34 dB
+as drawn           pot 0.00 32R_1n     U26B: margin  76.3 deg at 34.78 MHz, closed-loop peak  0.43 dB
+as drawn           pot 0.00 300R_220p  U26A: margin  81.8 deg at 36.32 MHz, closed-loop peak  0.34 dB
+as drawn           pot 0.00 300R_220p  U26B: margin  76.3 deg at 34.78 MHz, closed-loop peak  0.43 dB
+as drawn           pot 0.00 16R_1n     U26A: margin  81.8 deg at 36.32 MHz, closed-loop peak  0.34 dB
+as drawn           pot 0.00 16R_1n     U26B: margin  76.3 deg at 34.78 MHz, closed-loop peak  0.43 dB
+as drawn           pot 0.00 none       U26A: margin  81.8 deg at 36.32 MHz, closed-loop peak  0.34 dB
+as drawn           pot 0.00 none       U26B: margin  76.3 deg at 34.78 MHz, closed-loop peak  0.43 dB
+as drawn           pot 0.75 32R_220p   U26A: margin  81.9 deg at 36.41 MHz, closed-loop peak  0.30 dB
+as drawn           pot 0.75 32R_220p   U26B: margin  76.4 deg at 34.86 MHz, closed-loop peak  0.39 dB
+as drawn           pot 0.75 32R_1n     U26A: margin  81.9 deg at 36.41 MHz, closed-loop peak  0.30 dB
+as drawn           pot 0.75 32R_1n     U26B: margin  76.4 deg at 34.86 MHz, closed-loop peak  0.39 dB
+as drawn           pot 0.75 300R_220p  U26A: margin  81.9 deg at 36.41 MHz, closed-loop peak  0.30 dB
+as drawn           pot 0.75 300R_220p  U26B: margin  76.4 deg at 34.86 MHz, closed-loop peak  0.39 dB
+as drawn           pot 0.75 16R_1n     U26A: margin  81.9 deg at 36.41 MHz, closed-loop peak  0.30 dB
+as drawn           pot 0.75 16R_1n     U26B: margin  76.4 deg at 34.86 MHz, closed-loop peak  0.39 dB
+as drawn           pot 0.75 none       U26A: margin  81.9 deg at 36.41 MHz, closed-loop peak  0.30 dB
+as drawn           pot 0.75 none       U26B: margin  76.4 deg at 34.86 MHz, closed-loop peak  0.39 dB
+as drawn           pot 1.00 32R_220p   U26A: margin  81.8 deg at 36.34 MHz, closed-loop peak  0.34 dB
+as drawn           pot 1.00 32R_220p   U26B: margin  76.3 deg at 34.79 MHz, closed-loop peak  0.42 dB
+as drawn           pot 1.00 32R_1n     U26A: margin  81.8 deg at 36.34 MHz, closed-loop peak  0.34 dB
+as drawn           pot 1.00 32R_1n     U26B: margin  76.3 deg at 34.79 MHz, closed-loop peak  0.42 dB
+as drawn           pot 1.00 300R_220p  U26A: margin  81.8 deg at 36.34 MHz, closed-loop peak  0.34 dB
+as drawn           pot 1.00 300R_220p  U26B: margin  76.3 deg at 34.79 MHz, closed-loop peak  0.42 dB
+as drawn           pot 1.00 16R_1n     U26A: margin  81.8 deg at 36.34 MHz, closed-loop peak  0.34 dB
+as drawn           pot 1.00 16R_1n     U26B: margin  76.3 deg at 34.79 MHz, closed-loop peak  0.42 dB
+as drawn           pot 1.00 none       U26A: margin  81.8 deg at 36.34 MHz, closed-loop peak  0.34 dB
+as drawn           pot 1.00 none       U26B: margin  76.3 deg at 34.79 MHz, closed-loop peak  0.42 dB
+22p before the 2K2 pot 0.00 32R_220p   U26A: margin  38.7 deg at 20.84 MHz, closed-loop peak  4.30 dB
+22p before the 2K2 pot 0.00 32R_220p   U26B: margin  34.9 deg at 20.82 MHz, closed-loop peak  4.98 dB
+22p before the 2K2 pot 0.75 32R_220p   U26A: margin  42.2 deg at 20.84 MHz, closed-loop peak  3.56 dB
+22p before the 2K2 pot 0.75 32R_220p   U26B: margin  38.5 deg at 20.82 MHz, closed-loop peak  4.15 dB
+22p before the 2K2 pot 1.00 32R_220p   U26A: margin  39.6 deg at 20.60 MHz, closed-loop peak  4.17 dB
+22p before the 2K2 pot 1.00 32R_220p   U26B: margin  35.9 deg at 20.60 MHz, closed-loop peak  4.80 dB
+worst: {'as drawn': (76.3, 'U26B pot 0.0 32R_220p'), '22p before the 2K2': (34.9, 'U26B pot 0.0 32R_220p')}

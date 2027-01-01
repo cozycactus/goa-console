@@ -41,14 +41,14 @@ def wiper_follower(d, src, out, u, cin, rsh, csh, rbo=None, final=None):
         d.w((19, 4), (22, 4)); d.port(out, (22, 4), 'R')
 
 
-def phones(d, src, u, cin, rsh, csh, buf, rout, rf, cf, rg, cg, caps, out):
-    """Headphone composite: wiper follower-style input, OPA1612 driving the LME49600 inside the loop, 2R2 out; the
+def phones(d, src, u, cin, rsh, csh, buf, rout, rf, cf, rg, cg, caps, out, rin):
+    """Headphone composite: wiper follower-style input (100K to ground, 2K2, 22p at the + input), OPA1612 driving the LME49600 inside the loop, 2R2 out; the
     4K7 from the output (after the 2R2) and the 100p from the op-amp's own output to the - node, 2K2 and its series capacitor
     (DC gain 1) to ground.  40 x 22"""
-    p = pins(u); fin = d.nets(u[0])[str(p[0])]; fn = d.nets(u[0])[str(p[1])]; drv = d.nets(u[0])[str(p[2])]
+    p = pins(u); fin = d.nets(cin)[str(3 - int(next(k for k, n in d.nets(cin).items() if n == src)))]; fn = d.nets(u[0])[str(p[1])]; drv = d.nets(u[0])[str(p[2])]
     d.at(u[0], 16, 4, unit=u[1], text='U')
-    d.h(cin, 3.5, 3, left=src, text='U'); d.w((0, 3), (2, 3)); d.port(src, (0, 3)); d.w((5, 3), (u[0], p[0]))
-    d.w((5, 3), (5, 4)); d.v(rsh, 5, 5.5, top=fin, text='L'); d.at(csh, 11, 4.5, text='L')
+    d.h(cin, 3.5, 3, left=src, text='U'); d.w((0, 3), (2, 3)); d.port(src, (0, 3)); d.w((5, 3), (6, 3)); nin = d.h(rin, 7.5, 3, left=fin, text='U'); d.w((9, 3), (9.5, 3)); d.w((9.5, 3), (u[0], p[0]))
+    d.w((5, 3), (5, 4)); d.v(rsh, 5, 5.5, top=fin, text='L'); d.w((9.5, 3), (9.5, 4)); d.v(csh, 9.5, 5.5, top=nin)
     d.at(buf, 25, 4)                                                   # LME49600: in (2) left, out (4) right
     d.w((u[0], p[2]), (buf, 2))
     d.h(rout, 33.5, 4, left=d.nets(buf)['4'], text='U'); d.w((buf, 4), (32, 4)); d.w((35, 4), (39, 4)); d.port(out, (39, 4), 'R')
@@ -970,8 +970,8 @@ def headphones(d, bufs, rails):
     for sd, y, wp, tp, ty in (('L', 1, 2, 3, 55), ('R', 25, 5, 6, 57)):
         w, i, n, drv, buf, out, g = (t + sd for t in ('PHW_', 'PH_IN', 'PH_N', 'PH_DRV', 'PH_BUF', 'PHO_', 'PH_G'))
         d.w(p[wp], (p[wp][0], y + 3), (20, y + 3)); d.port(w, (20, y + 3), 'U'); d.w(p[tp], (p[tp][0], ty), (4, ty)); d.port('CRSB_' + sd, (4, ty))
-        stage(d, 20, y, phones, w, f.amp(drv), f.c(w, i), f.r(i, G), f.c(i, G), f.pin('LME49600', 4, buf)[0], f.r(buf, out), f.r(out, n), f.c(drv, n),
-              f.r(n, g), f.c(g, G), bufs[sd], out, wired=(w, out)); d.port(out, (59, y + 4), 'U')
+        stage(d, 20, y, phones, w, f.amp(drv), f.c(w, i), f.r(i, G), f.c('PH_P' + sd, G), f.pin('LME49600', 4, buf)[0], f.r(buf, out), f.r(out, n), f.c(drv, n),
+              f.r(n, g), f.c(g, G), bufs[sd], out, f.r(i, 'PH_P' + sd), wired=(w, out)); d.port(out, (59, y + 4), 'U')
     us = [f.pin('PM1', 4, 'PHO_' + sd)[0] for sd in 'LR']
     for sd, u, y in zip('LR', us, (5, 29)):                          # the switch, outside the loop, and the jack's bleed
         out = 'PHJ_' + sd; d.at(u, 76, y - 3, rot=90, mirror='x'); d.fld(u, (2.6, -.4, 'left'), (2.6, .9, 'left')); d.w((59, y), (u, 4)); d.w((u, 3), (82, y))
@@ -1037,7 +1037,7 @@ def phones_guard(d):
     for i, (key, un, a, b) in enumerate((('LM2901', 5, 3, 12), ('CMP', 3, 8, 4))):
         u = next(p['ref'] for p in d.parts if p['key'] == key and p['unit'] == un and p['pins'] == {str(a): '+VL', str(b): D}); xx = X + 3 + 11 * i
         d.at(u, xx, y + 5, unit=un); d.w((u, a), (xx - 1, y)); d.w((u, b), (xx - 1, y + 10)); d.v(caps[i], xx + 4, y + 5, top='+VL'); d.w((xx + 4, y + 3.5), (xx + 4, y)); d.w((xx + 4, y + 6.5), (xx + 4, y + 10))
-    for t, xy in (('DC detector: 2 V at an output', (0, -2)), ('+VP and -VP window: an open R3 / R4', (0, 27)), ('Shunt over the LED string', (57, 5.5)), ('Latch, released by MUTE_GO', (54, 18.5)), ('Detector thresholds', (86, 3)), ('Supplies', (42, 35))): d.note(t, xy)
+    for t, xy in (('DC detector: 2 V at an output', (0, -2)), ('+VP and -VP window: a lost rail', (0, 27)), ('Shunt over the LED string', (57, 5.5)), ('Latch, released by MUTE_GO', (54, 18.5)), ('Detector thresholds', (86, 3)), ('Supplies', (42, 35))): d.note(t, xy)
 
 
 def pfl_switch(d, dg, caps, rails):
@@ -1081,15 +1081,24 @@ def ladder(d, m, rails):
 
 
 def distribution(d, fl):
-    """The master's supply branches: a PTC per wing and rail at the left, then per local branch the + and the - filter side by side."""
+    """The master's supply branches: a PTC per wing and rail at the left, then per local branch the + and the - filter side by side;
+    below, the phones amplifiers' two regulators."""
     f = Find(d); y = 0
     for w in 'LR':
         for s in '+-':
             a, b = s + 'VBUS', f'{s}VBUS_{w}'; stage(d, 0, y, chain, a, [('s', f.two(('PTC',), a, b))], b); y += 9
-    for i, (rail, g) in enumerate((('VA', 'GNDA'), ('VP', 'GNDA'), ('VM', 'GNDM'), ('VL', 'GNDD'))):
+    for i, (rail, g) in enumerate((('VA', 'GNDA'), ('VM', 'GNDM'), ('VL', 'GNDD'))):
         for s, x in (('+', 33), ('-', 67)):
             a, b = s + 'VBUS', s + rail; stage(d, x, 9 * i, chain, a, [('s', f.r(a, b)), ('g', f.two(('CP',), b, g))], b, flag=fl[b])
-    stage(d, 33, 36, chain, '+VL', [('s', f.r('+VL', 'PWR_LA')), ('g', f.pin('LED', 2, 'PWR_LA')[0])])
+    for s, key, x, pi, po in (('+', 'VRP', 0, 3, 2), ('-', 'VRN', 46, 2, 3)):       # the filter, the regulator with its reverse diode, two set resistors, the output capacitor
+        v, i, o, a, y = s + 'VBUS', s + 'VPR', s + 'VP', 'VP_ADJ' + ('P' if s == '+' else 'N'), 44; u = f.pin(key, pi, i)[0]; G = 'GNDA'
+        d.port(v, (x, y)); d.w((x, y), (x + 2, y)); d.h(f.r(v, i), x + 3.5, y, left=v, text='U'); d.w((x + 5, y), (x + 7, y)); down(d, f.two(('CP',), i, G), x + 7, y, i, G)
+        d.w((x + 7, y), (x + 9, y)); d.at(fl[o], x + 9, y); d.w((x + 9, y), (x + 12, y)); d.w((x + 12, y), (x + 14, y)); d.port(i, (x + 12, y), 'U'); d.at(u, x + 19, y, mirror=None if s == '+' else 'x'); d.fld(u, (0, -2), (-.7, 2.9, 'right')); d.w((x + 14, y), (u, pi))
+        d.w((u, po), (x + 25, y)); d.w((x + 25, y), (x + 27, y)); d.w((x + 27, y), (x + 33, y)); d.w((x + 33, y), (x + 37, y)); d.port(o, (x + 37, y), 'R'); down(d, f.two(('CP',), o, G), x + 33, y, o, G)
+        d.w((x + 14, y), (x + 14, y - 4), (x + 17.5, y - 4)); d.h(f.two(('DSK',), i, o), x + 19, y - 4, left=i, text='U'); d.w((x + 20.5, y - 4), (x + 25, y - 4), (x + 25, y))
+        d.v(f.r(o, a), x + 27, y + 1.5, top=o); d.w((x + 27, y + 3), (x + 19, y + 3), (u, 1)); down(d, f.r(a, G), x + 27, y + 3, a, G)
+    d.note('Phones amplifiers, +-8.94 V', (0, 39.5))
+    stage(d, 33, 27, chain, '+VL', [('s', f.r('+VL', 'PWR_LA')), ('g', f.pin('LED', 2, 'PWR_LA')[0])])
 
 
 def sub_pan(d, s='S', busl='MIXL', busr='MIXR'):

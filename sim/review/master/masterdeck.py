@@ -39,7 +39,7 @@ pins = pins_fix
 jcomps, jpins, jnets = load(REPO + '/boards/master_jack_board/master_jack_board.net')
 
 GROUND = {'GNDA', 'GNDD', 'GNDM', 'PHONESGND', 'CHASSIS'}
-RAILS = {'+VA': 16.9, '-VA': -16.9, '+VP': 16.8, '-VP': -16.8, '+VM': 16.45, '-VM': -16.45, '+VL': 16.75, '-VL': -16.75,
+RAILS = {'+VA': 16.9, '-VA': -16.9, '+VP': 8.94, '-VP': -8.94, '+VPR': 16.8, '-VPR': -16.8, '+VM': 16.45, '-VM': -16.45, '+VL': 16.75, '-VL': -16.75,
          '+VBUS': 17.0, '-VBUS': -17.0, '+5VL': 5.1}
 
 def san(n):

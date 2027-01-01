@@ -1,7 +1,7 @@
-# Headphone safety with PSU v0.3 (2027-01-01; option B chosen, its design below awaits sign-off)
+# Headphone safety with PSU v0.3 (2027-01-01; option B signed off and applied as master v0.17)
 
 **Question:** is what reaches the headphones before the phones mute opens safe, now that the PSU is v0.3?
-**Status:** Ruslan chose option B on 2027-01-01, to be designed and shown before it goes into the schematic. The design is the last section.
+**Status:** Ruslan chose option B on 2027-01-01, saw its design (the last section) and signed it off the same day. Applied as master v0.17; the deviations are marked "as built".
 **Simulation:** `sim/review/output_mute/om_phones_safety.py` / `.out`, 113 runs, 0 failed. Behavioural amplifiers; every figure is an estimate.
 
 ## Result
@@ -63,7 +63,7 @@ headphone limits; no standard for one fault pulse in headphones was found. The s
 **Why B:** it is the only option that lowers the peak for every headphone without touching the signal, and it is cheap while the master is unrouted.
 Settle it before the phones area of the master is routed.
 
-## Option B, designed (not in the schematic yet)
+## Option B, as designed and applied
 
 Simulations: `sim/review/output_mute/om_phones_9v.py` / `.out` (117 runs, 0 failed) and `om_phones_9v_stab.py` / `.out` (TI's OPA161x model).
 The regulators and, except for stability, the amplifiers are behavioural: every figure is an estimate.
@@ -75,7 +75,7 @@ The regulators and, except for stability, the amplifiers are behavioural: every 
 | Regulators | LM317D2TR4G (TO-263), LM337KVURG3 (TO-252) | 1.5 A each; the peak demand is about 0.7 A (16 ohm, both channels clipping). LM317M's guaranteed 0.5 A limit is too low |
 | Set resistors, 2 x 2 | 180R / 1K1 | 8.94 V nominal, 8.6-9.3 V over the reference tolerance; both values are in the BOM |
 | Output capacitors, 2 | 47 uF 25 V aluminium | the LM337 needs 10 uF aluminium or 1 uF tantalum to be stable |
-| Reverse diodes, 2 | 1N4148, output to input | the output capacitors must not discharge through the regulators when a bus is shorted |
+| Reverse diodes, 2 | MBR140SFT1G, output to input (as built; 1N4148 proposed, its leaded body found no spot within 15 mm) | the output capacitors must not discharge through the regulators when a bus is shorted |
 | **Series resistors, 2** | **2K2 in each OPA1612 + input** | see below |
 | DC detector (values) | 590K / 147K to 294K / 73K2, both sides | same +/-2 V threshold, half the time: the largest bass swing it must ignore has halved |
 | +/-VP window (values) | 68K to 33K, 100K to 73K2 | trips at +6.1 / -6.1 V (was +9.6 / -9.3 V), and now watches the regulated rails |
@@ -110,14 +110,15 @@ The volume at any knob position doesn't change; only the ceiling does. 93 mW int
   switch-on and never onto a stuck amplifier.
 - Bass: no false trip at 10 Hz, 2x overdriven, at the detector's fastest corner; the worst excursion is 83 % of the trip level (90 % today).
 - R3, R4 or the +VP regulator open: the mute opens first, nothing added. The -VP regulator open: up to 0.26 V at the jack before the mute opens at 20 ms.
-- Stability: worst phase margin 82 deg (76 deg as drawn), closed-loop peak 0.25 dB. The LME49600 macro is fitted to its +/-15 V curves; there are none at 9 V.
+- Stability, from the netlist as built: worst phase margin 76 deg (the same as on +/-17 V), closed-loop peak 0.43 dB. The 82 deg first given here was one channel's.
+  The 22 pF has to stay at the + pin, behind the 2K2: in front of it the margin is 35 deg. The LME49600 macro is fitted to its +/-15 V curves; there are none at 9 V.
 - Heat (calculated): 1.2 W per regulator at the largest clean sine into 32 ohm, 1.8 W into 16 ohm, 0.2 W idle. Both tabs need copper, about 6 cm2 or more
   (a guess, to be checked on the bench). The LM317's tab is its output, the LM337's its input (-17 V).
-- Room on the board: a TO-263 fits on the back at about (24.6, 212.8) and a TO-252 on the back at about (38.5, 205.9), next to R3 / R4. No TO-263 spot is
-  free on the front, hence the mixed packages. The spots were probed one at a time, not as a batch.
+- Room on the board, as built: U54 (TO-263) on the back at (22.0, 241.0), U55 (TO-252) on the front at (55.0, 208.0). The spots first named here lay in J1's wire
+  keepout. C208, the LM337's output capacitor, is 18 mm away; no nearer spot is free.
 - Stock (Findchips, 2027-01-01): LM317D2TR4G 22 772 at Mouser, $0.87; LM337KVURG3 16 419 at Mouser, $2.15.
 
 **What it doesn't cover.** A regulator shorted input to output puts 17 V back on that rail and nothing reports it: the music goes on and the guard still works, but the
-lower ceiling is gone until someone measures +/-VP. An over-voltage window would catch it for about 4 more parts; not proposed, as it takes a second fault to matter.
+lower ceiling is gone until someone measures +/-VP. An over-voltage window would catch it for about 4 more parts; not fitted, as it takes a second fault to matter.
 
 **Bench:** +/-VP at the amplifiers, regulator temperature, clipping with CRS overdriven (the OPA1612 data sheet says it is free from phase reversal), the LM337 with its real capacitors.

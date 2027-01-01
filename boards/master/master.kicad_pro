@@ -747,6 +747,10 @@
       },
       {
         "netclass": "Power",
+        "pattern": "+VPR"
+      },
+      {
+        "netclass": "Power",
         "pattern": "-VA"
       },
       {
@@ -772,6 +776,10 @@
       {
         "netclass": "Power",
         "pattern": "-VP"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "-VPR"
       },
       {
         "netclass": "Entry",

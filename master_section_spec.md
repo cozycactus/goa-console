@@ -1,4 +1,4 @@
-# Master Section — Schematic Specification, v0.16 (draft)
+# Master Section — Schematic Specification, v0.17 (draft)
 ## Part 1: stereo mix path, mono, main outputs, power-on mute
 
 **v0.13 (2026-10-28, signed off):** `docs/proposals/clicks_proposal.md` RV7 (2.2 µF films ahead of the aux 5 / 6 AFL 22Ks, §13; the
@@ -11,6 +11,9 @@ fitted); Q1's emitter gate QG, timer 4M7, coil resistors 390R (§8). Master 2007
 
 **v0.16 (2026-12-31, Ruslan):** the mute taken off main, mono and C/R (K1-K5, their PhotoMOS and everything that drove them, 30 parts); it stays on
 the phones only. Timer back to 2M2, Q1 back to the MMBT3904 (§8). Master 1885 pins / 665 parts.
+
+**v0.17 (2027-01-01, `docs/proposals/phones_safety_proposal.md`, signed off the same day):** the phones amplifiers run on ±8.94 V from an LM317 / LM337
+pair instead of ±17 V, 2K2 in series with each + input, DC detector and ±VP window re-set (§21, §25). Master 1911 pins / 677 parts.
 ## Part 2: subgroups, aux masters
 ## Part 3: stereo returns · Part 4: monitoring · Part 5: power entry
 
@@ -855,22 +858,34 @@ The EXT receivers run at unity: a −10 dBV source arrives 7.8 dB low on the C/R
   - From the op-amp's output, the op-amp is a local follower at HF and the LME49600 is out of the HF loop (hand-over
     at 339 kHz): 78–87° with three LME49600 macros and every load.
   - 22 pF C0G at the + input; each LME49600 beside its op-amp.
-- Output and ±VP feed resistors 2.2 Ω are 2512, 1.5 W (Vishay CRCW25122R20FKEGHP, MG11).
+  - **2K2 in series with each + input (R281 / R282, v0.17),** because CRS can swing past the ±9 V supply and the OPA1612's input protection takes 10 mA
+    at most. The 22 pF sits at the pin, behind the 2K2: in front of it the + pin floats at HF and the margin falls to 35° (76° as drawn,
+    0.43 dB peaking; `sim/review/output_mute/om_phones_9v_stab.py`).
+- Output and ±VPR feed resistors 2.2 Ω are 2512, 1.5 W (Vishay CRCW25122R20FKEGHP, MG11).
   - A mono (TS) plug grounds PHO_R. With the feedback tap grounded the composite amplifies the OPA1612's own input
     offset by ~140, so the LME49600 can sit at its ±490 mA current limit even in silence: 0.53–0.67 W in the output
     2R2, up to 0.56 W in one rail 2R2.
   - With both channels shorted, R4 can see 2.2 W until the LME49600s' thermal shutdown cycles them.
+  - Since v0.17 that current also runs in the ±VP regulators: about 3.4 W in one of them while an LME49600 sits at its limit. They limit
+    themselves; if ±VP sags out of its window the guard opens the mute (reasoned, not simulated).
   - The LME49600 is protected. A mono plug in the phones jack is still a fault: say so in the user notes.
   0 dBu at CRS gives 2.4 V rms at full PHONES, 180 mW into 32 Ω, well inside the LME49600's
   250 mA.
-- Supply: separate branch from ±V through 2.2 Ω + 1000 µF per rail (the Delta has its own
-  phones supply). Phones ground (PHONESGND) is a separate wire to the star point, as the Delta.
+- Supply: separate branch from ±V through 2.2 Ω + 1000 µF per rail (±VPR; the Delta has its own phones supply), then **±VP = ±8.94 V (v0.17)**
+  from U54 LM317 and U55 LM337 (180R / 1K1, 47 µF at each output, a Schottky from output to input for a shorted bus).
+  - **Why:** an amplifier IC stuck at a rail put 14-16.5 V on the headphones until the guard opened; now 7.4-8.6 V and about a third of the energy.
+  - **Cost:** largest clean level (1 kHz, THD 1 %, simulated) 3.7 V rms into 16 Ω, 4.4 V into 32 Ω, 4.9 V into 64 Ω, 5.3 V into 300 Ω: 3.4 / 5.8 / 6.1 /
+    6.3 dB less than on ±17 V. The gain, so the volume at any knob position, is the same.
+  - **Copper:** both tabs need some, about 6 cm² or more (a guess, bench). U54's tab is +VP, U55's tab is its input, −VPR (−17 V).
+  - **Not caught:** a regulator shorted input to output; the music goes on with the old, higher ceiling.
+  Phones ground (PHONESGND) is a separate wire to the star point, as the Delta.
 - **Mute since v0.15: two PhotoMOS** (U50 / U51 Toshiba TLP3555A, after the feedback tap; K6, R137 and D22 stay on the board, not fitted, as
   the way back). Why: K6 opened after the amplifier had moved; the TLP3555A opens in 0.3 ms (1.4 ms at its slowest), the amplifier moves
   after 7.9 ms or more, so the jack sees only its standing offset go (6-7 mV).
-  - LED string: +VBUS ─ R250 1K5 (1210) ─ both LEDs ─ D103 (BAW56) ─ RLY_DRV. R250 is 1K5, not the proposal's 1K69, so that the LEDs get
+  - LED string: +VBUS ─ R250 1K5 (1210) ─ both LEDs ─ D103 (BAW56) ─ RLY_DRV. R250 is 1K5, not the output-mute proposal's 1K69, so that the LEDs get
     ≥ 5 mA at the lowest bus. R251 / R252 10K bleed the jack to PHONESGND.
-  - Guard: U52 (LM2901B) trips on about 2 V DC at either output, U53 (LM393B) when +VP or −VP leaves its window (an open R3 / R4). Either
+  - Guard: U52 (LM2901B) trips on about 2 V DC at either output, U53 (LM393B) when +VP falls below about 6.1 V or −VP rises above −6.1 V (an open
+    R3 / R4, a dead regulator; R260 33K, R263 73K2 since v0.17). The DC detector's 294K / 73K2 (590K / 147K before) halve its delay at the same threshold. Either
     one turns Q9 / Q10 on and shorts the string; Q11 latches it until MUTE_GO falls (the next mute). D105 (BAT54S) clamps ±VP to GNDD.
 - **Mute relay (2026-10-23, until v0.14).** The composite is DC-coupled. After a crowbar, the SCR holds one
   rail near 0.9 V while the other stays up, and the output would sit at about 0.6–1.5 V DC,
@@ -988,6 +1003,7 @@ scale badly (below).
 | G6K-2F-Y DC12 | 0 | K6, the phones' way back, not fitted |
 | TLP3555A | 2 | phones mute |
 | LM2901B, LM393B | 1 + 1 | phones guard (§21) |
+| LM317 (TO-263), LM337 (TO-252) | 1 + 1 | ±VP for the phones amplifiers (§21) |
 | RD902F A10K | 2 | C/ROOM, PHONES |
 | RD901F A10K | 1 | SOLO LEVEL |
 | PVA2 | 2 | EXT select, DIM (CS7) |
@@ -1044,14 +1060,14 @@ scale badly (below).
   | Branch | Feeds | Series | Reservoir |
   |--------|-------|--------|-----------|
   | ±VA audio | op-amps, DRV134 | 1 Ω per rail | 470 µF + 100 nF per IC |
-  | ±VP phones | OPA1612 + LME49600 | 2.2 Ω | 1000 µF |
+  | ±VP phones | OPA1612 + LME49600 | 2.2 Ω, then LM317 / LM337 to ±8.94 V (§21) | 1000 µF (±VPR), 47 µF after the regulators |
   | ±VM meters | LM2901s, LED strings | 10 Ω | 47 µF (Delta values) |
   | ±VL logic | LM393s, phones mute control, LEDs | 10 Ω | 47 µF |
   | phones PhotoMOS LEDs | one LED string (§21) | from +V directly (1K5) | — |
 
   The audio branch uses 1 Ω instead of the strips' 10 Ω because it carries more current: ~0.14 A typical, up to
   ~0.25–0.3 A with every DRV134 at +20 dBu into 600 Ω. It is an anti-surge 0805 (ERJ-P06J1R0V) for the PSU-lead
-  hot-plug pulse. The ±VP 2.2 Ω are 2512, 1.5 W (§21).
+  hot-plug pulse. The ±VPR 2.2 Ω are 2512, 1.5 W (§21).
 
 ## 26. Grounding (the star point)
 
@@ -1091,6 +1107,7 @@ scale badly (below).
 
 v0.16 (2026-12-31): without the relay coils and the line strings the master takes ≈ 0.09 A less on +V than v0.15 (calculated): console ≈ 3.26 A
 typical, worst corner ≈ 4.49 A (v0.15 3.35 / 4.58, v0.14 3.31 / 4.54). It is taken at the master, so no wing PTC sees it.
+v0.17 (2027-01-01): the ±VP regulators' set resistors add 7 mA per rail (calculated): ≈ 3.27 / 2.80 A typical, worst corner ≈ 4.50 A.
 
 v0.12 (2026-10-26, `docs/reviews/feature_gaps.md` RET1): each group's second return adds 2 OPA1612 and 2 OPA1656 (the followers),
 ≈ 30 mA per rail typical and ≈ 38 mA at maximum IQ, plus its PFL LED when pressed. Console ≈ 3.31 / 2.79 A typical
@@ -1175,12 +1192,12 @@ choosing.
   NC5MAH (figures in sections 7, 8, 13, 21, 24, 27). TI lists OPA1612, OPA1656, LME49600,
   DRV134 and DRV135 as ACTIVE. Power entry re-checked for strip v4.0 (2026-10-22): Bourns MF-R and
   MF-RX/72 tables (MF-RX160/72), Neutrik NC7MD-LX via distributors (5 A per contact); §24, 25, 27.
-- Phones mute, before ordering: an amplifier IC stuck at a rail puts 0.5-1.6 J into 16-32 ohm before the guard opens;
-  supply faults put in nothing (`docs/proposals/phones_safety_proposal.md`: +/-9 V for the phones amplifiers chosen, its design awaits sign-off). Main, mono and C/R: the step at power-up and at a
+- Phones on ±8.94 V (v0.17), on the bench: ±VP at the amplifiers, the regulators' temperature and the LM337's stability with its real capacitors,
+  clipping with CRS overdriven, the composite's stability (the LME49600 macro is fitted to ±15 V curves). Main, mono and C/R: the step at power-up and at a
   supply fault, measured on the real PSU (calculated ≤ 86 mV on main with PSU v0.3, §8).
 - Meter detector simulated and redesigned (section 22).
 - Schematics (M1 modules), generated by `tools/gen_master.py` / `tools/gen_group.py` from this spec, as of
-  2026-12-31 (v0.16, the mute on the phones only; v0.15: 695 / 2007; v0.14: 632 / 1820; v0.13: 631 / 1818): master 665 parts, 1885 pins / 0 mismatches, check_fp 0, ERC 0; master jack
+  2027-01-01 (v0.17, the phones amplifiers on ±9 V; v0.16: 665 / 1885; v0.15: 695 / 2007; v0.14: 632 / 1820; v0.13: 631 / 1818): master 677 parts, 1911 pins / 0 mismatches, check_fp 0, ERC 0; master jack
   board 89 pins; group 292 parts, 807 pins; group jack board 60 pins; all 0 mismatches, ERC 0 (v0.12: master 620 / 1796,
   group 291 / 805; v0.11: master 579 / 1686, group 186 / 529; v0.7: master 532 / 1579, group 158 / 461). Mute control values are
   simulated (section 8, `sim/mute.cir` v3), PFL detect in `sim/pfldet.py`, the rude-solo flasher in `sim/flasher.cir`.
@@ -1191,5 +1208,5 @@ choosing.
 - An EXT LED (proposed in v0.6 §19) is not possible: both EXT switch poles carry audio; dropped.
 - PVA2 switching sense: settled from the C&K datasheet with a fitting rule (strip spec 16.1); applies here too.
 
-*Document version 0.16 — 31 December 2026 (the mute on the phones only, docs/decisions.md; 0.15: docs/proposals/output_mute_proposal.md; 0.14: docs/proposals/clicks_followup_proposal.md RV9b; 0.13: docs/proposals/clicks_proposal.md RV7 / RV8 / RV9, docs/reviews/delta_crosscheck.md D13; 0.12: RET1, CS4b / CS4c / CS11b, CS7, CS2b; 0.11: design review R1/R2/R4/R5; earlier: ground and hum G1–G3, G2b/G3b, wing
+*Document version 0.17 — 1 January 2027 (the phones amplifiers on ±9 V, docs/proposals/phones_safety_proposal.md; 0.16: the mute on the phones only, docs/decisions.md; 0.15: docs/proposals/output_mute_proposal.md; 0.14: docs/proposals/clicks_followup_proposal.md RV9b; 0.13: docs/proposals/clicks_proposal.md RV7 / RV8 / RV9, docs/reviews/delta_crosscheck.md D13; 0.12: RET1, CS4b / CS4c / CS11b, CS7, CS2b; 0.11: design review R1/R2/R4/R5; earlier: ground and hum G1–G3, G2b/G3b, wing
 power W1/W2, sweepable HPF, master/group review MG1–MG20, parts review S1–S8)*

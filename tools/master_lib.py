@@ -54,6 +54,10 @@ SYM.update({'PM1': ('Relay_SolidState', 'TLP222A'), 'NMOS': ('Transistor_FET', '
 FP.update({'PM1': 'Package_DIP:SMDIP-4_W9.53mm', 'KKA': 'Package_TO_SOT_SMD:SOT-23'})
 MPN.update({'PM1': 'Toshiba TLP3555A(TP1,F', 'NMOS': 'onsemi BSS138LT1G', 'PNPS': 'onsemi MMBT3906LT1G',
             'KKA': 'Nexperia BAW56,215', 'SCH2': 'Nexperia BAT54S,215'})
+# the phones amplifiers' +-9 V (phones_supply): 1.5 A parts, both with adjust on pin 1; the tab is the LM317's output, the LM337's input
+SYM.update({'VRP': ('Regulator_Linear', 'LM317_TO-263'), 'VRN': ('Regulator_Linear', 'LM337_TO252')})
+FP.update({'VRP': 'Package_TO_SOT_SMD:TO-263-2', 'VRN': 'Package_TO_SOT_SMD:TO-252-2'})
+MPN.update({'VRP': 'onsemi LM317D2TR4G', 'VRN': 'TI LM337KVURG3'})
 # wing PTCs MF-RX185/72 (docs/proposals/hpf_proposal.md H4, 2026-10-24): same pads as the MF-RX160/72 (kept on the jig stub), a
 # 1.24 mm wider body; hold 1.50 / 1.33 A at 40 / 50 C against a 1.25 A wing
 PTC185 = dict(fp='goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm', mpn='Bourns MF-RX185/72-0')
@@ -273,20 +277,20 @@ def phones_mute(b):
     R(b, '1K5', '+VBUS', 'PH_LED', fp='Resistor_SMD:R_1210_3225Metric', mpn='Vishay CRCW12101K50FKEA')       # 0.26 W while shunted at 19.7 V
     F('KKA', 'BAW56', {3: 'PH_K', 1: 'RLY_DRV', 2: 'PH_LED'})          # series, and anti-parallel over the LEDs (their VR is 5 V)
     for sd in 'LR': R(b, '10K', f'PHJ_{sd}', 'PHONESGND')
-    # DC detector: +-2 V at PHO, 0.67 s: no full-level programme at 10 Hz or above trips it
+    # DC detector: +-2 V at PHO, 0.33 s (half of v0.16's: the swing halved with +-VP): no full-level programme at 10 Hz or above trips it
     det = ref('U'); q = {}
     for sd in 'LR':
-        R(b, '590K', f'PHO_{sd}', f'DET_{sd}'); R(b, '147K', f'DET_{sd}', 'VREF6'); C(b, '1u', f'DET_{sd}', 'GNDD'); C(b, '4.7u', f'DET_{sd}', 'VREF6')
+        R(b, '294K', f'PHO_{sd}', f'DET_{sd}'); R(b, '73K2', f'DET_{sd}', 'VREF6'); C(b, '1u', f'DET_{sd}', 'GNDD'); C(b, '4.7u', f'DET_{sd}', 'VREF6')
     R(b, '13K7', 'VREF6', 'VH_D'); R(b, '13K', 'VH_D', 'VL_D'); R(b, '73K2', 'VL_D', 'GNDD')
     for u, p, n in ((1, 'VH_D', 'DET_L'), (2, 'DET_L', 'VL_D'), (3, 'VH_D', 'DET_R'), (4, 'DET_R', 'VL_D')):
         i, j, o = CPINS[u]; P(b, det, 'LM2901', 'LM2901', {i: p, j: n, o: 'FLT_N'}, unit=u)
     P(b, det, 'LM2901', 'LM2901', {3: '+VL', 12: 'GNDD'}, unit=5); C(b, '100n', '+VL', 'GNDD')
-    # +-VP window (an open R3 / R4), 20 ms, hysteresis from DRV_H
+    # +-VP window, trips at +-6.1 V (an open R3 / R4 or a dead regulator), 20 ms, hysteresis from DRV_H
     win = ref('U')
     P(b, win, 'CMP', 'LM393', {3: 'S_P', 2: 'REF_P', 1: 'FLT_N'}, unit=1); P(b, win, 'CMP', 'LM393', {5: 'REF_N', 6: 'S_N', 7: 'FLT_N'}, unit=2)
     P(b, win, 'CMP', 'LM393', {8: '+VL', 4: 'GNDD'}, unit=3); C(b, '100n', '+VL', 'GNDD')
-    R(b, '68K', '+VP', 'S_P'); R(b, '29K4', 'S_P', 'GNDD'); C(b, '1u', 'S_P', 'GNDD')
-    R(b, '27K', 'VREF6', 'S_N'); R(b, '100K', 'S_N', '-VP'); C(b, '1u', 'S_N', 'GNDD')
+    R(b, '33K', '+VP', 'S_P'); R(b, '29K4', 'S_P', 'GNDD'); C(b, '1u', 'S_P', 'GNDD')
+    R(b, '27K', 'VREF6', 'S_N'); R(b, '73K2', 'S_N', '-VP'); C(b, '1u', 'S_N', 'GNDD')
     for x in 'PN': R(b, '115K', 'VREF6', f'REF_{x}'); R(b, '100K', f'REF_{x}', 'GNDD')
     R(b, '2M', 'DRV_H', 'REF_P'); R(b, '2M', 'DRV_H', 'S_N')
     # the shunt across the string: a comparator alone guarantees 6 mA, the string forces up to 11
@@ -296,6 +300,18 @@ def phones_mute(b):
     F('NPN', 'MMBT3904', {1: 'QL_B', 2: 'GNDD', 3: 'FLT_N'}); R(b, '470K', 'DRV_H', 'QL_B'); R(b, '100K', 'QL_B', 'GNDD')
     F('DD', 'BAV199', {1: 'GNDD', 3: 'QL_B', 2: 'QL_R'}); R(b, '22K', 'QL_R', 'MUTE_GO')
     F('SCH2', 'BAT54S', {1: '-VP', 3: 'GNDD', 2: '+VP'})               # an open R3 / R4: the dead rail stays within 0.4 V of ground (S_P)
+
+def phones_supply(b, ph):
+    """+-VP for the phones amplifiers, 8.94 V (docs/proposals/phones_safety_proposal.md, 2027-01-01): an amplifier stuck at a rail puts half the
+    voltage and a third of the energy into the headphones. An LM317 and an LM337 behind R3 / C3 and R4 / C4; the diodes empty the output
+    capacitors when a bus is shorted. Then a 2K2 per side in the amplifier's + input (returned, L and R): CRS swings to +-15 V, past these rails, and the
+    OPA1612's input clamps take 10 mA. Made last."""
+    for s, key, val in (('+', 'VRP', 'LM317'), ('-', 'VRN', 'LM337')):
+        i, o, a = s + 'VPR', s + 'VP', 'VP_ADJ' + ('P' if s == '+' else 'N')
+        P(b, ref('U'), key, val, {1: a, 3: i, 2: o} if s == '+' else {1: a, 2: i, 3: o})
+        R(b, '180R', o, a); R(b, '1K1', a, 'GNDA')
+        CP(b, '47u 25V', *((o, 'GNDA') if s == '+' else ('GNDA', o))); P(b, ref('D'), 'DSK', 'MBR140SFT1G', dict(zip((2, 1), (o, i) if s == '+' else (i, o))))
+    return [R(ph, '2K2', f'PH_IN{sd}', f'PH_P{sd}') for sd in 'LR']
 
 def routing(b, srcl, srcr, busl, busr, name):               # strip-style routing switch, off grounds the resistor
     sw = ref('SW'); a, c = f'RT_{sw}A', f'RT_{sw}B'

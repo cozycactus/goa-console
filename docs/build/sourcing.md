@@ -15,6 +15,7 @@ snapshots from aggregators; check the live page before ordering.
 | 1 µF 0805 X7R (strip) | Murata GRM21BR71H105KA12 | GRM21BR71H105KA12**L** | packaging suffix needed to order |
 | BAT54W | Nexperia BAT54W | BAT54W,115 | order code |
 | LME49600 (master) | TI LME49600TS | LME49600TS/NOPB | same |
+| LM317 / LM337 (master U54 / U55, v0.17) | none | onsemi LM317D2TR4G (TO-263), TI LM337KVURG3 (TO-252) | new parts; Findchips 2027-01-01: 22 772 and 16 419 at Mouser. The LM317M is not a substitute (0.5 A guaranteed limit, the peak is about 0.7 A); LM337 in TO-263 doesn't fit the spot |
 | SS54 clamps | "SS54" / onsemi SS54 | Diodes B540C-13-F | SMC 40 V 5 A from a named maker; value text kept "SS54" |
 | S1G (PSU) | "S1G" | Diodes S1G-13-F | named maker |
 | Strip C0G caps | KEMET C0805… | KEMET C1206C…J5GACTU | the strip's C0G sit on 1206 footprints, except the six on 0805 pads (above) |

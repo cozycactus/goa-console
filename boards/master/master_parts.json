@@ -37,7 +37,17 @@
     "R8",
     "C8",
     "R9",
-    "D3"
+    "D3",
+    "U54",
+    "R277",
+    "R278",
+    "C207",
+    "D106",
+    "U55",
+    "R279",
+    "R280",
+    "C208",
+    "D107"
    ]
   ],
   [
@@ -463,7 +473,7 @@
    ]
   ],
   [
-   "HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, PhotoMOS mute, PHONESGND",
+   "HEADPHONES: PHONES dual A10K, OPA1612 + LME49600 composite (+9.9 dB), 2R2 out, on +-9 V, PhotoMOS mute, PHONESGND",
    [
     "RV6",
     "C138",
@@ -542,7 +552,9 @@
     "R275",
     "D104",
     "R276",
-    "D105"
+    "D105",
+    "R281",
+    "R282"
    ]
   ],
   [
