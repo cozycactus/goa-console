@@ -26,7 +26,7 @@ def _buildouts():
         except ValueError: continue
         if v > 100: continue
         a, b = node(r, 1), node(r, 2)
-        if '0' in (a, b) or any(s in (a, b) for s in ('PVA', 'MVA', 'PVP', 'MVP', 'PVM', 'MVM', 'PVL', 'MVL')): continue
+        if '0' in (a, b) or any(s in (a, b) for s in ('PVA', 'MVA', 'PVP', 'MVP', 'PVPR', 'MVPR', 'PVM', 'MVM', 'PVL', 'MVL')): continue
         far.setdefault(a, b); far.setdefault(b, a)
     return far
 _BO = _buildouts()

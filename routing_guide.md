@@ -196,8 +196,11 @@ reservoirs and clamps.
   - **Width:** they are the WingFeed class (every net through a wing PTC): DRC asks for at least 1.5 mm, 2 mm
     preferred, and more if any part runs on In2 (0.5 oz there). The jig stub's PTC feeds are in the same class.
   - **Where:** keep them on their edge keep-outs.
-- **Rails:** ±VA (52 / 50 pads, about 720 mm), ±VM (meters, 517–566 mm), ±VP (phones, 207–216 mm). In the corridor,
-  with branches on F.Cu / B.Cu.
+- **Rails:** ±VA (52 / 50 pads, about 720 mm), ±VM (meters, 517–566 mm), ±VP (phones, 219–251 mm). In the corridor,
+  with branches on F.Cu / B.Cu. ±VPR (78 / 49 mm) runs from the 2R2s R3 / R4 and C3 / C4 to the ±VP regulators.
+- **±VP regulators:** U54 (LM317, back, 22 / 241) and U55 (LM337, front, 55 / 208). Give each tab about 6 cm² of copper or more (a guess, bench). The tabs
+  are different nets: U54's is +VP, U55's is −VPR, its −17 V input; don't join U55's to −VP or ground. Keep the set resistors R277–R280 tight to
+  the regulators; their grounds and the 47 µF's are GNDA.
 - **Grounds:** the star joins GNDA, GNDD, GNDM and PHONESGND through NT1–NT4 (x 33–46, y 208–220).
   - **Separate routes:** each ground keeps its own route to its net tie. GNDM (meters) and PHONESGND (120 mm) are not
     GNDA fill.
@@ -216,7 +219,7 @@ reservoirs and clamps.
 - **The main outputs:** MAIN_L / R / M _P / _N, from the drivers' Sense nodes straight to CN5, 62–111 mm, each pair together.
 - **C/Room outputs:** CRL / CRR _P / _N the same way, 109–157 mm.
 - **The insert:** MIX_L / R_SEND 145–158 mm behind their 75R; MIX_L / R_RETRAW 183–198 mm.
-- **Phones:** PHO_L / R 210–215 mm from the LME49600s to U50 / U51, the empty K6 and the guard's 590K (R253 / R255, a tap: thin is fine). Route each beside PHONESGND, the phones' own return,
+- **Phones:** PHO_L / R 210–215 mm from the LME49600s to U50 / U51, the empty K6 and the guard's 294K (R253 / R255, a tap: thin is fine). Route each beside PHONESGND, the phones' own return,
   as a pair.
 
 **The C/Room path**
@@ -346,7 +349,7 @@ change, because nets are assigned by exact name:
 | Chassis | CHASSIS | 1.5 mm | 0.8 / 0.4 |
 | HighCurrent | the PSU's 4 A paths (POS_IN, NEG_IN, POS_LC, NEG_LC, POS_S, NEG_S, +V, −V, 0V) | 4.0 mm (min 3.0 by rule) or pours | 1.0 / 0.5 |
 | WingFeed | nets through a wing PTC (master ±VBUS, ±VBUS_L / R; jig stub) | 2.0 mm (min 1.5 by rule) | 1.0 / 0.5 |
-| Power | ±VBUS*, ±VA, ±VP, ±VM | 0.8 mm (min 0.5 by rule) | 0.8 / 0.4 |
+| Power | ±VBUS*, ±VA, ±VPR, ±VP, ±VM | 0.8 mm (min 0.5 by rule) | 0.8 / 0.4 |
 | LogicSupply | ±VL, +5VL | 0.4 mm | 0.6 / 0.3 |
 | Bus | signal pins of the 34-way bus header | 0.3 mm | 0.6 / 0.3 |
 | Entry | signal lines on jacks and board-to-board links | 0.3 mm | 0.6 / 0.3 |

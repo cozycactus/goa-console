@@ -16,7 +16,7 @@ routing has no choice but to run sensitive and noisy nets together, or long."""
 import math, sys
 import pcbnew
 
-SUPPLY = {'+VA', '-VA', '+VL', '-VL', '+VP', '-VP', '+VM', '-VM', '+VBUS', '-VBUS', '+5VL', '+V', '-V'}
+SUPPLY = {'+VA', '-VA', '+VL', '-VL', '+VP', '-VP', '+VPR', '-VPR', '+VM', '-VM', '+VBUS', '-VBUS', '+5VL', '+V', '-V'}
 GROUND = {'GNDA', 'GNDD', 'GNDM', 'PHONESGND', 'CHASSIS', 'GND'}
 OPAMP = ('OPA1612', 'OPA1656', 'TL072')
 

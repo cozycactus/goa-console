@@ -276,9 +276,18 @@ OMUTE = {'C199': (57.49, 246.03, 180, 'B'), 'C200': (51.8, 241.73, 90, 'B'), 'C2
          'R274': (46.86, 228.15, 180, 'F'), 'R275': (44.73, 222.7, 180, 'F'), 'R276': (49.09, 207.1, 0, 'F'),
          'U50': (57.61, 162.57, 0, 'B'), 'U51': (69.61, 156.32, 180, 'B'), 'U52': (48, 248, 270, 'B'), 'U53': (46, 241, 180, 'B')}
 MOVES.update(OMUTE)
-for z in ZONES: z[2][:] = [r for r in z[2] if r not in CS4C and r not in CS7 and r not in CLICKS and r not in RV9B and r not in OMUTE]   # their drivers' blocks list them too
+# The phones amplifiers' +-9 V (docs/proposals/phones_safety_proposal.md, signed off 2027-01-01), placed by MOVES alone at probed free spots: no TO-263
+# spot is free on the front, and the back at J1 is the wires' (keepout below), so the LM317 sits on the back beside the guard block and the
+# LM337 on the front beside C4; each with its set resistors and diode within 7 mm (C208 finds no lead spot nearer than 18 mm); the 2K2 at U26's + inputs
+V9 = {'R281': (6.77, 282.6, 90, 'B'), 'R282': (17.5, 286.5, 0, 'F'), 'U54': (22.0, 241.0, 0, 'B'), 'U55': (55.0, 208.0, 90, 'F'),
+      'R277': (23.85, 241.0, 0, 'F'), 'R278': (25.1, 243.17, 0, 'F'), 'C207': (25.67, 251.34, 0, 'B'), 'D106': (22.99, 238.65, 0, 'F'),
+      'R279': (60.0, 208.8, 90, 'F'), 'R280': (50.3, 210.51, 90, 'F'), 'C208': (70.16, 217.55, 270, 'F'), 'D107': (59.98, 204.62, 90, 'F')}
+MOVES.update(V9)
+AS_BEFORE.update({('R3', '2'): ('U26', '8'), ('C3', '1'): ('U26', '8'), ('R4', '2'): ('U26', '4'), ('C4', '2'): ('U26', '4'),     # the packer reads them as v0.16
+                  ('U26', '3'): ('R129', '1'), ('U26', '5'): ('R133', '1'), ('C141', '1'): ('R129', '1'), ('C148', '1'): ('R133', '1')})
+for z in ZONES: z[2][:] = [r for r in z[2] if r not in CS4C and r not in CS7 and r not in CLICKS and r not in RV9B and r not in OMUTE and r not in V9]   # their drivers' blocks list them too
 place(os.path.join(PROJ, 'boards', 'master', 'master.net'), os.path.join(PROJ, 'boards', 'master', 'master.kicad_pcb'),
-      dict(board=(0, MAIN_Y0, W, MAIN_Y1), fix=FIX, moves=MOVES, moves_only=tuple(CS4B) + tuple(CS4C) + tuple(CS7) + tuple(D13) + tuple(CLICKS) + tuple(RV9B) + tuple(OMUTE), wire=tuple(CS4C) + ('C194', 'C195'), attach_as={'R69': ('output', 'U13', '1'), 'R80': ('output', 'U13', '7')}, turns=TURNS, unseen=tuple(OMUTE), pack_as=AS_BEFORE, ghosts=GHOSTS, layers=4, rails=(0.5, 6.5), holes=HOLES, zones=ZONES, near=NEAR, notes=NOTES,
+      dict(board=(0, MAIN_Y0, W, MAIN_Y1), fix=FIX, moves=MOVES, moves_only=tuple(CS4B) + tuple(CS4C) + tuple(CS7) + tuple(D13) + tuple(CLICKS) + tuple(RV9B) + tuple(OMUTE) + tuple(V9), wire=tuple(CS4C) + ('C194', 'C195'), attach_as={'R69': ('output', 'U13', '1'), 'R80': ('output', 'U13', '7')}, turns=TURNS, unseen=tuple(OMUTE) + tuple(V9), pack_as=AS_BEFORE, ghosts=GHOSTS, layers=4, rails=(0.5, 6.5), holes=HOLES, zones=ZONES, near=NEAR, notes=NOTES,
            grounds=('GNDA', 'GNDD', 'GNDM', 'PHONESGND', 'CHASSIS'), silk_text_off=('K',), hole_value='M3 standoff 11.5 mm',
            attach=True, keepout=[(0, 186, EL, 299), (ER, 186, W, 299),
                                  (21.0, 202.2, 58.0, 220.0, 'B')]))     # J1's wire entries (its +y face): room for the wires

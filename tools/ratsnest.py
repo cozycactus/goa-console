@@ -7,7 +7,7 @@ import math, sys
 import pcbnew
 
 SKIP = {'GNDA', 'GNDD', 'GNDM', 'PHONESGND', 'CHASSIS', '+VA', '-VA', '+VL', '-VL', '+5VL', '+VBUS', '-VBUS',
-        '+VBUS_L', '+VBUS_R', '-VBUS_L', '-VBUS_R', '+VP', '-VP', '+VM', '-VM', '+V', '-V'}
+        '+VBUS_L', '+VBUS_R', '-VBUS_L', '-VBUS_R', '+VP', '-VP', '+VPR', '-VPR', '+VM', '-VM', '+V', '-V'}
 CELL = 5.0
 
 def signal(n):

@@ -1,0 +1,125 @@
+om_phones_9v.py, 2027-01-01
+=== (level) 1 kHz, PHONES at the top, both channels, THD 1 %, buses +/-17 V
+     16 ohm +/-17 V  :  5.49 V rms, peak  7.61 V,   1880 mW, CRS  +7.2 dBu
+     16 ohm +/-8.94 V:  3.69 V rms, peak  5.14 V,    850 mW, CRS  +3.8 dBu, change  -3.4 dB
+     32 ohm +/-17 V  :  8.64 V rms, peak 12.00 V,   2334 mW, CRS +11.2 dBu
+     32 ohm +/-8.94 V:  4.44 V rms, peak  6.20 V,    617 mW, CRS  +5.4 dBu, change  -5.8 dB
+     64 ohm +/-17 V  :  9.89 V rms, peak 13.74 V,   1530 mW, CRS +12.3 dBu
+     64 ohm +/-8.94 V:  4.89 V rms, peak  6.82 V,    373 mW, CRS  +6.2 dBu, change  -6.1 dB
+    300 ohm +/-17 V  : 10.89 V rms, peak 15.12 V,    396 mW, CRS +13.2 dBu
+    300 ohm +/-8.94 V:  5.28 V rms, peak  7.37 V,     93 mW, CRS  +6.9 dBu, change  -6.3 dB
+=== (bass) square bursts, 2x overdriven, detector at its fast corner (excursion must stay under the trip level)
+    +/-17 V   10 Hz half cycle 300 ohm: jack 15.19 V, excursion  1.46 of  1.62 V ( 90 %), false trip no, rails down to 16.72 / -16.78 V
+    +/-8.94 V 10 Hz half cycle 300 ohm: jack  7.37 V, excursion  1.37 of  1.65 V ( 83 %), false trip no, rails down to  8.94 /  -8.94 V
+    +/-17 V   10 Hz half cycle  32 ohm: jack 12.36 V, excursion  1.10 of  1.62 V ( 68 %), false trip no, rails down to 15.39 / -15.61 V
+    +/-8.94 V 10 Hz half cycle  32 ohm: jack  6.20 V, excursion  1.16 of  1.65 V ( 70 %), false trip no, rails down to  8.93 /  -8.93 V
+    +/-17 V   15 Hz x 20.5     300 ohm: jack 15.19 V, excursion  0.99 of  1.62 V ( 61 %), false trip no, rails down to 16.72 / -16.72 V
+    +/-8.94 V 15 Hz x 20.5     300 ohm: jack  7.37 V, excursion  0.95 of  1.65 V ( 57 %), false trip no, rails down to  8.94 /  -8.94 V
+    +/-17 V   15 Hz x 20.5      32 ohm: jack 12.37 V, excursion  0.75 of  1.62 V ( 46 %), false trip no, rails down to 15.39 / -15.40 V
+    +/-8.94 V 15 Hz x 20.5      32 ohm: jack  6.21 V, excursion  0.80 of  1.65 V ( 48 %), false trip no, rails down to  8.93 /  -8.93 V
+    +/-17 V   15 Hz x 20.5      16 ohm: jack  7.67 V, excursion  0.50 of  1.62 V ( 31 %), false trip no, rails down to 14.94 / -14.94 V
+    +/-8.94 V 15 Hz x 20.5      16 ohm: jack  5.14 V, excursion  0.66 of  1.65 V ( 40 %), false trip no, rails down to  8.93 /  -8.93 V
+=== (supply) PSU v0.3 events
+    switch-off, +V unit first by 16 ms    32 ohm quiet typ 25 C: opens    11.22 ms, amplifier moves    54.92 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    switch-off, +V unit first by 16 ms    32 ohm 0 dBu typ 25 C: opens    11.22 ms, amplifier moves     -    ms | jack  3406.1 mV (before  3406.6), after     2.21 mV | reclosed no
+    switch-off, +V unit first by 16 ms   300 ohm quiet typ 25 C: opens    11.22 ms, amplifier moves    54.92 ms | jack     6.0 mV (before     6.0), after     0.03 mV | reclosed no
+    switch-off, +V unit first by 16 ms   300 ohm 0 dBu typ 25 C: opens    11.22 ms, amplifier moves     -    ms | jack  3410.5 mV (before  3411.0), after    14.20 mV | reclosed no
+    switch-off, -V unit first by 16 ms    32 ohm quiet typ 25 C: opens    14.58 ms, amplifier moves    62.24 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    switch-off, -V unit first by 16 ms    32 ohm 0 dBu typ 25 C: opens    14.57 ms, amplifier moves     -    ms | jack  3406.2 mV (before  3406.6), after     2.21 mV | reclosed no
+    switch-off, -V unit first by 16 ms   300 ohm quiet typ 25 C: opens    14.58 ms, amplifier moves    62.24 ms | jack     6.0 mV (before     6.0), after     0.02 mV | reclosed no
+    switch-off, -V unit first by 16 ms   300 ohm 0 dBu typ 25 C: opens    14.57 ms, amplifier moves     -    ms | jack  3410.6 mV (before  3411.0), after    14.21 mV | reclosed no
+    LRS #1 dies                           32 ohm quiet typ 25 C: opens    11.22 ms, amplifier moves    54.92 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    LRS #1 dies                           32 ohm 0 dBu typ 25 C: opens    11.22 ms, amplifier moves     -    ms | jack  3406.1 mV (before  3406.6), after     2.21 mV | reclosed no
+    LRS #1 dies                          300 ohm quiet typ 25 C: opens    11.22 ms, amplifier moves    54.92 ms | jack     6.0 mV (before     6.0), after     0.03 mV | reclosed no
+    LRS #1 dies                          300 ohm 0 dBu typ 25 C: opens    11.22 ms, amplifier moves     -    ms | jack  3410.5 mV (before  3411.0), after    14.20 mV | reclosed no
+    LRS #2 dies                           32 ohm quiet typ 25 C: opens    14.58 ms, amplifier moves    62.26 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    LRS #2 dies                           32 ohm 0 dBu typ 25 C: opens    14.57 ms, amplifier moves     -    ms | jack  3406.2 mV (before  3406.6), after     2.22 mV | reclosed no
+    LRS #2 dies                          300 ohm quiet typ 25 C: opens    14.58 ms, amplifier moves    62.26 ms | jack     6.0 mV (before     6.0), after     0.02 mV | reclosed no
+    LRS #2 dies                          300 ohm 0 dBu typ 25 C: opens    14.57 ms, amplifier moves     -    ms | jack  3410.6 mV (before  3411.0), after    14.26 mV | reclosed no
+    +V shorted at the PSU, 0.05 ohm       32 ohm quiet typ 25 C: opens     0.29 ms, amplifier moves    10.51 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    +V shorted at the PSU, 0.05 ohm       32 ohm 0 dBu typ 25 C: opens     0.29 ms, amplifier moves     -    ms | jack  2975.1 mV (before  3406.6), after     2.20 mV | reclosed no
+    +V shorted at the PSU, 0.05 ohm      300 ohm quiet typ 25 C: opens     0.29 ms, amplifier moves    10.51 ms | jack     6.0 mV (before     6.0), after     0.03 mV | reclosed no
+    +V shorted at the PSU, 0.05 ohm      300 ohm 0 dBu typ 25 C: opens     0.29 ms, amplifier moves     -    ms | jack  2993.2 mV (before  3411.0), after    14.15 mV | reclosed no
+    -V shorted at the PSU, 0.05 ohm       32 ohm quiet typ 25 C: opens     0.28 ms, amplifier moves    10.35 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    -V shorted at the PSU, 0.05 ohm       32 ohm 0 dBu typ 25 C: opens     0.28 ms, amplifier moves     -    ms | jack  2964.7 mV (before  3406.6), after     2.20 mV | reclosed no
+    -V shorted at the PSU, 0.05 ohm      300 ohm quiet typ 25 C: opens     0.28 ms, amplifier moves    10.35 ms | jack     6.0 mV (before     6.0), after     0.03 mV | reclosed no
+    -V shorted at the PSU, 0.05 ohm      300 ohm 0 dBu typ 25 C: opens     0.28 ms, amplifier moves     -    ms | jack  2985.9 mV (before  3411.0), after    14.15 mV | reclosed no
+    +V MOSFET shorts                      32 ohm quiet typ 25 C: opens     0.32 ms, amplifier moves    11.18 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    +V MOSFET shorts                      32 ohm 0 dBu typ 25 C: opens     0.32 ms, amplifier moves     -    ms | jack  3235.0 mV (before  3406.6), after     2.20 mV | reclosed no
+    +V MOSFET shorts                     300 ohm quiet typ 25 C: opens     0.32 ms, amplifier moves    11.18 ms | jack     6.0 mV (before     6.0), after     0.03 mV | reclosed no
+    +V MOSFET shorts                     300 ohm 0 dBu typ 25 C: opens     0.32 ms, amplifier moves     -    ms | jack  3247.6 mV (before  3411.0), after    14.15 mV | reclosed no
+    -V MOSFET shorts                      32 ohm quiet typ 25 C: opens     0.32 ms, amplifier moves    10.90 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    -V MOSFET shorts                      32 ohm 0 dBu typ 25 C: opens     0.32 ms, amplifier moves     -    ms | jack  3270.1 mV (before  3406.6), after     2.20 mV | reclosed no
+    -V MOSFET shorts                     300 ohm quiet typ 25 C: opens     0.32 ms, amplifier moves    10.90 ms | jack     6.0 mV (before     6.0), after     0.03 mV | reclosed no
+    -V MOSFET shorts                     300 ohm 0 dBu typ 25 C: opens     0.32 ms, amplifier moves     -    ms | jack  3281.8 mV (before  3411.0), after    14.22 mV | reclosed no
+    +V conductor opens at the master      32 ohm quiet typ 25 C: opens     8.20 ms, amplifier moves    41.05 ms | jack     6.0 mV (before     6.0), after     1.49 mV | reclosed no
+    +V conductor opens at the master      32 ohm 0 dBu typ 25 C: opens     8.20 ms, amplifier moves     -    ms | jack  3406.1 mV (before  3406.6), after     3.29 mV | reclosed no
+    +V conductor opens at the master     300 ohm quiet typ 25 C: opens     8.20 ms, amplifier moves    41.05 ms | jack    11.1 mV (before     6.0), after    11.05 mV | reclosed no
+    +V conductor opens at the master     300 ohm 0 dBu typ 25 C: opens     8.20 ms, amplifier moves     -    ms | jack  3410.5 mV (before  3411.0), after    21.25 mV | reclosed no
+    -V conductor opens at the master      32 ohm quiet typ 25 C: opens     7.29 ms, amplifier moves    44.32 ms | jack     6.0 mV (before     6.0), after     1.52 mV | reclosed no
+    -V conductor opens at the master      32 ohm 0 dBu typ 25 C: opens     7.29 ms, amplifier moves     -    ms | jack  3406.0 mV (before  3406.6), after     3.40 mV | reclosed no
+    -V conductor opens at the master     300 ohm quiet typ 25 C: opens     7.29 ms, amplifier moves    44.32 ms | jack    11.2 mV (before     6.0), after    11.23 mV | reclosed no
+    -V conductor opens at the master     300 ohm 0 dBu typ 25 C: opens     7.29 ms, amplifier moves     -    ms | jack  3410.4 mV (before  3411.0), after    21.69 mV | reclosed no
+    +V shorted at the PSU, 0.05 ohm       32 ohm quiet max  0 C: opens     1.34 ms, amplifier moves    10.64 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    +V shorted at the PSU, 0.05 ohm       32 ohm quiet max 84 C: opens     0.88 ms, amplifier moves    10.22 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    -V shorted at the PSU, 0.05 ohm       32 ohm quiet max  0 C: opens     1.33 ms, amplifier moves    10.47 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+    -V shorted at the PSU, 0.05 ohm       32 ohm quiet max 84 C: opens     0.88 ms, amplifier moves    10.07 ms | jack     6.0 mV (before     6.0), after     0.00 mV | reclosed no
+=== (cold) switch-on, 32 ohm
+    switch-on, both together             healthy : closes 3.49 s, jack while muted   0.14 mV, peak    5.99 mV, rails  8.94 /  -8.94 V
+    switch-on, +V unit 300 ms late       healthy : closes 3.79 s, jack while muted   0.14 mV, peak    5.99 mV, rails  8.94 /  -8.94 V
+    switch-on, -V unit 300 ms late       healthy : closes 3.79 s, jack while muted   0.14 mV, peak    5.99 mV, rails  8.94 /  -8.94 V
+    switch-on, both together             u27p_l  : closes never, jack while muted   0.11 mV, peak    0.11 mV, rails  8.93 /  -8.93 V
+    switch-on, both together             u27n_l  : closes never, jack while muted   0.09 mV, peak    0.09 mV, rails  8.93 /  -8.93 V
+=== (stuck) an amplifier output goes to a rail
+    U27 to +VP  16 ohm nominal: peak  7.38 V, mean  7.33 V =  3.36 W for 101.6 ms, E 0.345 J
+    U27 to +VP  16 ohm slowest: peak  7.36 V, mean  7.30 V =  3.33 W for 135.8 ms, E 0.455 J
+    U27 to +VP  32 ohm nominal: peak  7.97 V, mean  7.92 V =  1.96 W for  93.1 ms, E 0.184 J
+    U27 to +VP  32 ohm slowest: peak  7.96 V, mean  7.90 V =  1.95 W for 124.4 ms, E 0.244 J
+    U27 to +VP  64 ohm nominal: peak  8.30 V, mean  8.26 V =  1.07 W for  88.9 ms, E 0.096 J
+    U27 to +VP  64 ohm slowest: peak  8.29 V, mean  8.24 V =  1.06 W for 118.9 ms, E 0.127 J
+    U27 to +VP 300 ohm nominal: peak  8.58 V, mean  8.56 V =  0.24 W for  85.7 ms, E 0.021 J
+    U27 to +VP 300 ohm slowest: peak  8.58 V, mean  8.55 V =  0.24 W for 114.6 ms, E 0.028 J
+    U27 to -VP  16 ohm nominal: peak  7.38 V, mean  7.34 V =  3.36 W for 113.1 ms, E 0.384 J
+    U27 to -VP  16 ohm slowest: peak  7.36 V, mean  7.31 V =  3.34 W for 159.1 ms, E 0.534 J
+    U27 to -VP  32 ohm nominal: peak  7.97 V, mean  7.93 V =  1.96 W for 103.6 ms, E 0.205 J
+    U27 to -VP  32 ohm slowest: peak  7.96 V, mean  7.91 V =  1.95 W for 145.3 ms, E 0.285 J
+    U27 to -VP  64 ohm nominal: peak  8.30 V, mean  8.26 V =  1.07 W for  98.9 ms, E 0.106 J
+    U27 to -VP  64 ohm slowest: peak  8.29 V, mean  8.25 V =  1.06 W for 138.6 ms, E 0.148 J
+    U27 to -VP 300 ohm nominal: peak  8.58 V, mean  8.56 V =  0.24 W for  95.2 ms, E 0.023 J
+    U27 to -VP 300 ohm slowest: peak  8.58 V, mean  8.55 V =  0.24 W for 133.4 ms, E 0.033 J
+    U26 to +VP  16 ohm nominal: peak  5.14 V, mean  5.12 V =  1.64 W for 157.3 ms, E 0.260 J
+    U26 to +VP  16 ohm slowest: peak  5.13 V, mean  5.11 V =  1.63 W for 212.3 ms, E 0.348 J
+    U26 to +VP  32 ohm nominal: peak  6.21 V, mean  6.18 V =  1.19 W for 124.8 ms, E 0.150 J
+    U26 to +VP  32 ohm slowest: peak  6.20 V, mean  6.17 V =  1.19 W for 167.5 ms, E 0.200 J
+    U26 to +VP  64 ohm nominal: peak  6.82 V, mean  6.79 V =  0.72 W for 111.6 ms, E 0.081 J
+    U26 to +VP  64 ohm slowest: peak  6.82 V, mean  6.78 V =  0.72 W for 149.5 ms, E 0.108 J
+    U26 to +VP 300 ohm nominal: peak  7.37 V, mean  7.35 V =  0.18 W for 102.1 ms, E 0.018 J
+    U26 to +VP 300 ohm slowest: peak  7.37 V, mean  7.34 V =  0.18 W for 136.6 ms, E 0.025 J
+    U26 to -VP  16 ohm nominal: peak  5.08 V, mean  5.06 V =  1.60 W for 179.8 ms, E 0.290 J
+    U26 to -VP  16 ohm slowest: peak  5.07 V, mean  5.05 V =  1.60 W for 258.7 ms, E 0.414 J
+    U26 to -VP  32 ohm nominal: peak  6.13 V, mean  6.10 V =  1.16 W for 141.9 ms, E 0.166 J
+    U26 to -VP  32 ohm slowest: peak  6.12 V, mean  6.09 V =  1.16 W for 201.4 ms, E 0.234 J
+    U26 to -VP  64 ohm nominal: peak  6.73 V, mean  6.71 V =  0.70 W for 126.6 ms, E 0.090 J
+    U26 to -VP  64 ohm slowest: peak  6.73 V, mean  6.70 V =  0.70 W for 178.8 ms, E 0.126 J
+    U26 to -VP 300 ohm nominal: peak  7.27 V, mean  7.25 V =  0.18 W for 115.5 ms, E 0.020 J
+    U26 to -VP 300 ohm slowest: peak  7.27 V, mean  7.25 V =  0.18 W for 162.6 ms, E 0.029 J
+=== (open) a failed part in the phones supply
+    r3       32 ohm quiet: opens   313.82 ms, jack     6.0 mV (before     6.0), rails at the end -0.36 /  -8.94 V, reclosed no
+    r3       32 ohm 0 dBu: opens    90.10 ms, jack  3401.2 mV (before  3403.0), rails at the end -0.36 /  -8.94 V, reclosed no
+    r3      300 ohm quiet: opens   315.71 ms, jack     6.0 mV (before     6.0), rails at the end -0.36 /  -8.94 V, reclosed no
+    r4       32 ohm quiet: opens   315.65 ms, jack     6.0 mV (before     6.0), rails at the end  8.94 /   0.36 V, reclosed no
+    r4       32 ohm 0 dBu: opens    92.92 ms, jack  3401.2 mV (before  3403.0), rails at the end  8.94 /   0.36 V, reclosed no
+    r4      300 ohm quiet: opens   317.53 ms, jack     6.0 mV (before     6.0), rails at the end  8.94 /   0.36 V, reclosed no
+    deadp    32 ohm quiet: opens    18.41 ms, jack     6.0 mV (before     6.0), rails at the end -0.36 /  -8.94 V, reclosed no
+    deadp    32 ohm 0 dBu: opens    10.58 ms, jack  3392.7 mV (before  3403.0), rails at the end -0.36 /  -8.94 V, reclosed no
+    deadp   300 ohm quiet: opens    18.48 ms, jack     6.0 mV (before     6.0), rails at the end -0.36 /  -8.94 V, reclosed no
+    deadn    32 ohm quiet: opens    20.08 ms, jack   238.1 mV (before     6.0), rails at the end  8.94 /   0.36 V, reclosed no
+    deadn    32 ohm 0 dBu: opens    12.42 ms, jack  3392.0 mV (before  3403.0), rails at the end  8.94 /   0.36 V, reclosed no
+    deadn   300 ohm quiet: opens    20.15 ms, jack   263.0 mV (before     6.0), rails at the end  8.94 /   0.36 V, reclosed no
+    shortp   32 ohm quiet: opens    never ms, jack     6.0 mV (before     6.0), rails at the end 16.92 /  -8.94 V, reclosed no
+    shortp   32 ohm 0 dBu: opens    never ms, jack  3401.8 mV (before  3403.0), rails at the end 16.79 /  -8.94 V, reclosed no
+    shortp  300 ohm quiet: opens    never ms, jack     6.0 mV (before     6.0), rails at the end 16.92 /  -8.94 V, reclosed no
+    shortn   32 ohm quiet: opens    never ms, jack     6.0 mV (before     6.0), rails at the end  8.94 / -16.92 V, reclosed no
+    shortn   32 ohm 0 dBu: opens    never ms, jack  3401.8 mV (before  3403.0), rails at the end  8.94 / -16.75 V, reclosed no
+    shortn  300 ohm quiet: opens    never ms, jack     6.0 mV (before     6.0), rails at the end  8.94 / -16.92 V, reclosed no
+    117 runs, 0 failed; wall 448 s
