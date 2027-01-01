@@ -42,10 +42,10 @@
 <circle cx="140.00" cy="170.67" r="1.10" fill="none" stroke="blue" stroke-width="0.3"/>
 <circle cx="17.33" cy="131.33" r="1.10" fill="none" stroke="blue" stroke-width="0.3"/>
 <circle cx="140.00" cy="131.33" r="1.10" fill="none" stroke="blue" stroke-width="0.3"/>
-<text x="12.0" y="181.0" font-size="2.4">M3 x 6  at (145.46, 21.70)  U1 tab (shoulder washer, pad)</text>
-<text x="12.0" y="184.0" font-size="2.4">M3 x 6  at (121.46, 21.70)  Q2 tab (shoulder washer, pad)</text>
-<text x="12.0" y="187.0" font-size="2.4">M3 x 6  at (85.46, 21.70)  U3 tab (shoulder washer, pad)</text>
-<text x="12.0" y="190.0" font-size="2.4">M3 x 6  at (61.46, 21.70)  Q4 tab (shoulder washer, pad)</text>
+<text x="12.0" y="181.0" font-size="2.4">M3 x 6  at (145.46, 21.70)  Q1 tab (shoulder washer, pad)</text>
+<text x="12.0" y="184.0" font-size="2.4">M3 x 6  at (121.46, 21.70)  Q4 tab (shoulder washer, pad)</text>
+<text x="12.0" y="187.0" font-size="2.4">M3 x 6  at (85.46, 21.70)  Q5 tab (shoulder washer, pad)</text>
+<text x="12.0" y="190.0" font-size="2.4">M3 x 6  at (61.46, 21.70)  Q8 tab (shoulder washer, pad)</text>
 <text x="12.0" y="193.0" font-size="2.4">M4 x 8  at (8.00, 8.00)  panel fixing</text>
 <text x="12.0" y="196.0" font-size="2.4">M4 x 8  at (192.00, 8.00)  panel fixing</text>
 <text x="12.0" y="199.0" font-size="2.4">M4 x 8  at (8.00, 67.00)  panel fixing</text>

@@ -242,11 +242,11 @@ reservoirs and clamps.
 
 **The layout:** two identical floating regulators. The −V one is the same circuit stacked under the +V one: its
 "output" is 0V and its return is −V, so 0V carries 4 A from both rails.
-- **The 4 A paths:** the SMPS in (J1 / J2) → chokes L1 / L2 → reservoirs → LM1084 U1 / U3 → output caps → J3.
-- **How to route them:** the HighCurrent class (POS_IN, NEG_IN, POS_LC, NEG_LC, +V, −V, 0V); DRC wants at least
+- **The 4 A paths:** the SMPS in (J1 / J2) → chokes L1 / L2 → reservoirs → MOSFETs Q1 / Q5 → sense resistors R1 / R12 → output caps → J3.
+- **How to route them:** the HighCurrent class (POS_IN, NEG_IN, POS_LC, NEG_LC, POS_S, NEG_S, +V, −V, 0V); DRC wants at least
   3 mm tracks, 4 preferred, or pours.
   - **Layers:** on both layers, stitched with via arrays: about 1 A per 0.5 mm via, so 5 or more per layer change.
-  - **The fault path:** the crowbar SCRs Q2 / Q4 short a rail to its return in a fault, through +V / 0V / −V. The
+  - **The fault path:** the crowbar SCRs Q4 / Q8 short a rail to its return in a fault, through +V / 0V / −V. The
     same copper takes that surge until the SMPS current limit acts.
 
 **The regulators**
@@ -345,7 +345,7 @@ change, because nets are assigned by exact name:
 |---|---|---|---|
 | Ground | GNDA, GNDD, GNDM, PHONESGND | 0.6 mm (min 0.4 by rule) | 0.6 / 0.3 |
 | Chassis | CHASSIS | 1.5 mm | 0.8 / 0.4 |
-| HighCurrent | the PSU's 4 A paths (POS_IN, NEG_IN, POS_LC, NEG_LC, +V, −V, 0V) | 4.0 mm (min 3.0 by rule) or pours | 1.0 / 0.5 |
+| HighCurrent | the PSU's 4 A paths (POS_IN, NEG_IN, POS_LC, NEG_LC, POS_S, NEG_S, +V, −V, 0V) | 4.0 mm (min 3.0 by rule) or pours | 1.0 / 0.5 |
 | WingFeed | nets through a wing PTC (master ±VBUS, ±VBUS_L / R; jig stub) | 2.0 mm (min 1.5 by rule) | 1.0 / 0.5 |
 | Power | ±VBUS*, ±VA, ±VP, ±VM | 0.8 mm (min 0.5 by rule) | 0.8 / 0.4 |
 | LogicSupply | ±VL, +5VL | 0.4 mm | 0.6 / 0.3 |

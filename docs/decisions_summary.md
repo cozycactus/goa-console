@@ -38,7 +38,7 @@ Do not silently change a decision.**
 - Pan pot RV8 and group RV2: ALPS RK09L1240015 (M9 bushing, 6 mm D shaft, Ø9.5 hole, centre detent), 2026-10-25.
 
 **Power**
-- PSU option B (2026-10-22, `psu_spec.md` v0.2): two LRS-150-24 at 21.6 V → 10 µH / 2200 µF → LM1084-ADJ 17.0 V floating rails, TL431 + PNP + 2N6505G crowbar at 19.1 V, 4 A per rail; ADJ divider R2 / R11 ERJ-P06F1501V 1206 0.5 W (RV1, 2026-10-28). Case PC1-PC3: Hammond 1402KV, Fischer SK 47 75 SA on the front panel, Schurter DD11, NC7FD-LX (2026-10-26).
+- PSU option B (2026-10-22), regulators LP1-LP3 (2027-01-01, `psu_spec.md` v0.3): two LRS-150-24 (23.0 / 21.6 V) → 10 µH / 2200 µF → IXTP80N075L2 followers, 17.05 V floating rails, one reference ramp for both (−V follows +V), TL431 + PNP + 2N6505G crowbars at 19.1 V that fire together, 4 A per rail; no LM1084, no mains transformer. Case PC1-PC3: Hammond 1402KV, Fischer SK 47 75 SA on the front panel, Schurter DD11, NC7FD-LX (2026-10-26).
 - Budget: ~3.31 / 2.79 A typical, worst corner ~4.54 A on +V accepted (the chain 4.0 → 4.24 → 4.33 → 4.38 → 4.54 A, master spec §27); inlet NC7MD-LX, two 5 A contacts per rail; wing PTCs +V MF-RX250/72 (W2) on three conductors, −V MF-RX185/72 (jig stub still MF-RX160/72).
 
 **Mechanics and panels**

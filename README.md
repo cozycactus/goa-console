@@ -37,7 +37,7 @@ intended netlists and simulated in ngspice.
   - mono, PFL and AFL monitoring, 20-LED meters on each side, and the masters for aux 5 and 6.
 - **Groups:** each has a sub bus with insert and pan, two stereo returns and an aux master (aux n on group n).
 - **Power:** an external supply giving ±17 V at 4 A per rail. Two isolated Mean Well LRS-150-24 modules each feed a
-  floating rail with its own LC filter, LM1084 regulator and SCR crowbar. A 7-pin XLR carries the supply to the
+  floating rail with its own LC filter, MOSFET regulator and SCR crowbar; one reference ramp starts and stops both rails. A 7-pin XLR carries the supply to the
   console.
 
 <table>

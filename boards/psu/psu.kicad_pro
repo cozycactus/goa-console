@@ -739,11 +739,19 @@
       },
       {
         "netclass": "HighCurrent",
+        "pattern": "/NEG_S"
+      },
+      {
+        "netclass": "HighCurrent",
         "pattern": "/POS_IN"
       },
       {
         "netclass": "HighCurrent",
         "pattern": "/POS_LC"
+      },
+      {
+        "netclass": "HighCurrent",
+        "pattern": "/POS_S"
       }
     ]
   },

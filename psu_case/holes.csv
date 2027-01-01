@@ -12,10 +12,10 @@ rear,hole,149.91,46.57,Ø24,Neutrik NC7FD-LX (console output)
 rear,hole,140.41,58.57,Ø3.2,NC7FD-LX screw
 rear,hole,159.41,34.57,Ø3.2,NC7FD-LX screw
 rear,hole,224.81,46.57,Ø4.3,M4 earth stud (star washers both sides)
-heatsink,tapped,145.46,21.70,M3 x 6,"U1 tab (shoulder washer, pad)"
-heatsink,tapped,121.46,21.70,M3 x 6,"Q2 tab (shoulder washer, pad)"
-heatsink,tapped,85.46,21.70,M3 x 6,"U3 tab (shoulder washer, pad)"
-heatsink,tapped,61.46,21.70,M3 x 6,"Q4 tab (shoulder washer, pad)"
+heatsink,tapped,145.46,21.70,M3 x 6,"Q1 tab (shoulder washer, pad)"
+heatsink,tapped,121.46,21.70,M3 x 6,"Q4 tab (shoulder washer, pad)"
+heatsink,tapped,85.46,21.70,M3 x 6,"Q5 tab (shoulder washer, pad)"
+heatsink,tapped,61.46,21.70,M3 x 6,"Q8 tab (shoulder washer, pad)"
 heatsink,tapped,8.00,8.00,M4 x 8,panel fixing
 heatsink,tapped,192.00,8.00,M4 x 8,panel fixing
 heatsink,tapped,8.00,67.00,M4 x 8,panel fixing

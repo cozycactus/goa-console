@@ -52,8 +52,8 @@ CLASSES = {'Default': (0.25, 0.2, 0.6, 0.3), 'Ground': (0.6, 0.2, 0.6, 0.3), 'Ch
            'Power': (0.8, 0.2, 0.8, 0.4), 'LogicSupply': (0.4, 0.2, 0.6, 0.3), 'Bus': (0.3, 0.2, 0.6, 0.3),
            'Entry': (0.3, 0.2, 0.6, 0.3), 'HighZ': (0.2, 0.2, 0.6, 0.3), 'Switching': (0.25, 0.2, 0.6, 0.3),
            'WingFeed': (2.0, 0.3, 1.0, 0.5), 'HighCurrent': (3.0, 0.3, 1.0, 0.5)}
-# the PSU (psu_spec.md section 7): its 4 A paths, SMPS in -> chokes -> LDOs -> output, and the 0 V return
-PSU_HIGH = {'POS_IN', 'NEG_IN', 'POS_LC', 'NEG_LC', '+V', '-V', '0V'}
+# the PSU (psu_spec.md section 7): its 4 A paths, SMPS in -> chokes -> MOSFETs -> sense resistors -> output, and the 0 V return
+PSU_HIGH = {'POS_IN', 'NEG_IN', 'POS_LC', 'NEG_LC', 'POS_S', 'NEG_S', '+V', '-V', '0V'}
 DETECTOR = {'PK', 'OL_NN'}     # strip overload peak lines (CS1): diode current pulses at overload, up to ~330 mm long
 # the phones guard's detector and window dividers (15-590K at comparator inputs, which the op-amp rule doesn't see)
 MUTE_HIGHZ = {'DET_L', 'DET_R', 'VH_D', 'VL_D', 'S_P', 'S_N', 'REF_P', 'REF_N'}

@@ -22,7 +22,7 @@ FLOOR = 0.2                                        # CHECK: base floor above the
 # regulator board (psu.kicad_pcb, 120 x 60): TO-220 pin-2 x (tab hole x); the tab backs stand 1.68 mm proud of the y = 0
 # edge (place_psu.py OVERHANG), the edge sits BOARD_EDGE inside the front panel's inner face; M3 holes
 BOARD_W, BOARD_D = 120.0, 60.0
-TO220 = {'U1': 14.54, 'Q2': 38.54, 'U3': 74.54, 'Q4': 98.54}
+TO220 = {'Q1': 14.54, 'Q4': 38.54, 'Q5': 74.54, 'Q8': 98.54}
 BOARD_HOLES = [(4.0, 4.0), (116.0, 4.0), (4.0, 56.0), (116.0, 56.0)]
 STANDOFF = 8.0                                     # board bottom above the floor (M3 x 8 standoffs)
 BOARD_EDGE, OVERHANG, PANEL_T = 0.3, 1.68, 1.63

@@ -1,6 +1,6 @@
 # Linear PSU: proposal (2026-12-31)
 
-**Not signed off. Nothing is applied:** no schematic, board, spec or decision is changed. Ruslan, 2026-12-31: "a linear PSU is
+**Signed off 2027-01-01 with LP2 = H; applied in `psu_spec.md` v0.3.** The text below is the proposal he decided on. Ruslan, 2026-12-31: "a linear PSU is
 better", after asking why the console has two independent supplies.
 
 Deck: `sim/review/psu_linear/psu_linear.py`, output `psu_linear.out`. It drives the console load and the unmuted DRV135 outputs of
@@ -169,6 +169,6 @@ The raw supply, soft start and reservoirs make L about 150-200 € dearer; a lar
 
 ## Sign-off
 
-- [ ] **LP1** New regulators: common reference, tracking, soft stop, joint crowbar, constant current limit (replaces the LM1084 pair).
-- [ ] **LP2** Raw supply: **H** two LRS-150-24 (recommended) or **L** toroid 400 VA 2 × 18 V.
-- [ ] **LP3** Headphone mute stays with either.
+- [x] **LP1** (2027-01-01) New regulators: common reference, tracking, soft stop, joint crowbar, constant current limit (replaces the LM1084 pair).
+- [x] **LP2** = H (2027-01-01). Raw supply: **H** two LRS-150-24 (recommended) or **L** toroid 400 VA 2 × 18 V.
+- [x] **LP3** (2027-01-01) Headphone mute stays with either.

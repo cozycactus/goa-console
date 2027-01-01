@@ -22,7 +22,7 @@ KNOWN = {
     'jack_board': [('hole_clearance', r'^J\d+$'), ('solder_mask_bridge', r'^J\d+$')],       # KiCad's NJ6FD-V footprint
     'group_jack_board': [('hole_clearance', r'^J\d+$'), ('solder_mask_bridge', r'^J\d+$')],
     'master_jack_board': [('hole_clearance', r'^J\d+$'), ('solder_mask_bridge', r'^J\d+$')],
-    'psu': [('silk_edge_clearance', r'^(U1|U3|Q2|Q4)$')],  # the TO-220s overhang the edge onto the heatsink (PC1)
+    'psu': [('silk_edge_clearance', r'^(Q1|Q4|Q5|Q8)$')],  # the TO-220s overhang the edge onto the heatsink (PC1)
 }
 
 def run(cmd, **kw):
