@@ -42,7 +42,7 @@ D_SIZE = (24.0, [(-9.5, 12.0), (9.5, -12.0)], 3.2)        # CHECK: Neutrik D-siz
 STUD = 4.3                                                # M4 earth stud
 LED = 5.0                                                 # 3 mm LED in a panel clip: CHECK the clip's hole (5.0-5.2)
 # upper LRS-150 shelf: 2 mm aluminium on four M3 posts, 45 above the floor (15 mm over the lower unit, 30 tall)
-LRS = (159.0, 97.0, 30.0); LRS_Y0 = BOARD_D + 6.0         # behind the board (y from the front panel's inner face)
+LRS = (159.0, 97.0, 30.0); LRS_Y0 = BOARD_D + 22.0        # behind the board (y from the front panel's inner face); 22 for the wires into J1-J4
 SHELF_Z, SHELF_POSTS_IN = 45.0, 6.0
 
 def board_x0():
