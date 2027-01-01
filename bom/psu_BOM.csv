@@ -21,7 +21,7 @@
 "3","MMBT3906","Package_TO_SOT_SMD:SOT-23","onsemi MMBT3906LT1G","","Q3 Q7 Q12"
 "2","2N6505G","Package_TO_SOT_THT:TO-220-3_Vertical","onsemi 2N6505G","","Q4 Q8"
 "2","BSS138","Package_TO_SOT_SMD:SOT-23","onsemi BSS138LT1G","","Q9 Q10"
-"2","0R05 1%","Resistor_SMD:R_2512_6332Metric","Vishay WSLP2512R0500FEA","","R1 R12"
+"2","0R05 1%","Resistor_SMD:R_2512_6332Metric","Bourns CRA2512-FZ-R050ELF","","R1 R12"
 "4","100R","Resistor_SMD:R_0805_2012Metric","","","R2 R10 R13 R21"
 "2","470R","Resistor_SMD:R_0805_2012Metric","","","R3 R14"
 "2","47K","Resistor_SMD:R_0805_2012Metric","","","R4 R15"

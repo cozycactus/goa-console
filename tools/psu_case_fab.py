@@ -37,7 +37,7 @@ SEAT = 6.0                                         # TO-220 body above the board
                                                    # the 2N6505) doesn't enter the 1.1 holes. Bolt the tabs first, solder last: that takes up the tolerances
 TAB_HOLE = 12.4                                    # tab hole centre above the body's lower edge: IXTP 12.5, 2N6505 12.3 nominal (11.4-13.5 over the tolerances)
 TO220_H = 16.0                                     # the tallest (IXTP D max)
-PAD = 0.25                                         # silicone pad: the tab backs sit this far inside the panel's outer face
+PAD = 0.25                                         # CHO-THERM T500 pad: the tab backs sit this far inside the panel's outer face
 # Fischer SK 47 75 SA: 200 wide (profile), 75 long (vertical, fins vertical), base 10 thick, 40 deep
 HS_W, HS_H, HS_BASE = 200.0, 75.0, 10.0
 HS_Z0 = 3.0                                        # heatsink bottom above the panel's bottom edge

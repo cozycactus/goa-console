@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/claude/goa-console/boards/psu/psu.kicad_sch")
-		(date "2027-01-01T07:10:17")
+		(date "2027-01-01T12:29:39")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -2864,7 +2864,7 @@
 			(footprint "Resistor_SMD:R_2512_6332Metric")
 			(fields
 				(field
-					(name "MPN") "Vishay WSLP2512R0500FEA")
+					(name "MPN") "Bourns CRA2512-FZ-R050ELF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_2512_6332Metric")
 				(field
@@ -2881,7 +2881,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSLP2512R0500FEA")
+				(value "Bourns CRA2512-FZ-R050ELF")
 			)
 			(property
 				(name "Sheetname")
@@ -3464,7 +3464,7 @@
 			(footprint "Resistor_SMD:R_2512_6332Metric")
 			(fields
 				(field
-					(name "MPN") "Vishay WSLP2512R0500FEA")
+					(name "MPN") "Bourns CRA2512-FZ-R050ELF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_2512_6332Metric")
 				(field
@@ -3481,7 +3481,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Vishay WSLP2512R0500FEA")
+				(value "Bourns CRA2512-FZ-R050ELF")
 			)
 			(property
 				(name "Sheetname")
