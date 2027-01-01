@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/claude/goa-console/boards/psu/psu.kicad_sch")
-		(date "2027-01-01T12:03:03")
+		(date "2027-01-01T12:29:39")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")

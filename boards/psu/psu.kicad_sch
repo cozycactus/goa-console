@@ -3825,7 +3825,7 @@
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 73ac8ca3-9b43-50bb-b8a2-80aebb8af23b)
   )
-  (text "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a Kerafol 86/82 pad (0.25 mm) and a shoulder washer:"
+  (text "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a CHO-THERM T500 pad (0.25 mm) and a shoulder washer:"
     (at 106.68 275.387 0)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 30cb2423-2ead-569e-9932-4e031e81c188)

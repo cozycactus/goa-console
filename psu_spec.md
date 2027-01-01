@@ -150,7 +150,7 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
 ## 8. Heatsink and case
 
 - **Heatsink.** All four TO-220s go on one aluminium heatsink. Only the MOSFETs dissipate; the SCRs
-  conduct only after a fault. Each tab needs a heat-conducting insulating pad (Kerafol 86/82, 0.25 mm) and a shoulder washer, because the MOSFET tabs sit at the raw
+  conduct only after a fault. Each tab needs a heat-conducting insulating pad (Parker CHO-THERM T500, 0.25 mm) and a shoulder washer, because the MOSFET tabs sit at the raw
   supplies (POS_LC, NEG_LC) and the SCR tabs at +V and 0 V.
 
   | Load | MOSFET power |
@@ -163,14 +163,16 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
   the heatsink base; each has a pad and a shoulder washer. The +V MOSFET in a 35 °C room, limit 150 °C
   (estimates: 0.35 °C/W junction to case; distributors give the heatsink three values):
 
-  | Heatsink | Sink, typical / worst | Junction, Kerafol 86/82 (0.5 °C/W) | Junction, ordinary Sil-Pad K-10 (1.87 °C/W at 100 psi) |
-  |---|---|---|---|
-  | 0.85 °C/W (Farnell) | 65 / 72 °C | 84 / 99 °C | 115 / 141 °C |
-  | 1.05 °C/W (RS) | 72 / 81 °C | 91 / 108 °C | 122 / 150 °C |
-  | 1.1 °C/W (TME) | 74 / 83 °C | 93 / 110 °C | 124 / 152 °C |
+  | Heatsink | Sink, typical / worst | Junction, CHO-THERM T500 (1.07 °C/W), chosen | Junction, Kerafol 86/82 (0.5 °C/W), more margin | Junction, ordinary Sil-Pad K-10 (1.87 °C/W at 100 psi) |
+  |---|---|---|---|---|
+  | 0.85 °C/W (Farnell) | 65 / 72 °C | 97 / 116 °C | 84 / 99 °C | 115 / 141 °C |
+  | 1.05 °C/W (RS) | 72 / 81 °C | 104 / 125 °C | 91 / 108 °C | 122 / 150 °C |
+  | 1.1 °C/W (TME) | 74 / 83 °C | 106 / 127 °C | 93 / 110 °C | 124 / 152 °C |
 
-  So an ordinary silicone pad is not good enough here. The 0.5 is an estimate: 0.25 mm of 6.5 W/m·K over the tab's ~1.45 cm² is 0.27, the
-  rest is allowed for contact; Kerafol gives no TO-220 figure. Measure it on the bench. The front was chosen over the side: the 1402K's side
+  So an ordinary silicone pad is not good enough here. The pad figures are calculated over the tab's ~1.45 cm². T500: Parker's
+  0.19 °C·in²/W at 300 psi plus about 0.05 for the adhesive; at a lower pressure it is worse, so tighten the M3 screws evenly.
+  Kerafol: 0.25 mm of 6.5 W/m·K is 0.27, the rest is allowed for contact. Measure it on the bench; if the T500 runs hotter than the
+  table, change to Kerafol, same thickness. The front was chosen over the side: the 1402K's side
   walls are split by an extrusion. A thermal switch (normally closed, 85 °C) in series with the mains switch is
   optional protection.
 - **Case.** **Hammond 1402KV**: aluminium, vented, 254 × 244 × 99 mm.

@@ -272,7 +272,7 @@ def output(d):
              "",
              "Layout: the 4 A paths (J1 / J2 -> L -> MOSFET -> sense resistor -> J3) want >= 3 mm tracks or pours on both layers;",
              "   take the dividers' +V, 0V and -V from the J3 end.",
-             "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a Kerafol 86/82 pad (0.25 mm) and a shoulder washer:",
+             "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a CHO-THERM T500 pad (0.25 mm) and a shoulder washer:",
              "   the MOSFET tabs sit at the raw supplies (POS_LC, NEG_LC), the SCR tabs at +V and 0V.",
              "Stacking: the two SMPS outputs are isolated, so both rails are the same positive regulator and crowbar:",
              "   POS OUT = +V over RTN = 0V, NEG OUT = 0V over RTN = -V.",
