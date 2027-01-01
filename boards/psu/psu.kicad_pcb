@@ -2095,7 +2095,7 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay WSLP2512R0500FEA"
+		(property "MPN" "Bourns CRA2512-FZ-R050ELF"
 			(at 0 0 270)
 			(layer "F.SilkS")
 			(hide yes)
@@ -5715,7 +5715,7 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay WSLP2512R0500FEA"
+		(property "MPN" "Bourns CRA2512-FZ-R050ELF"
 			(at 0 0 270)
 			(layer "F.SilkS")
 			(hide yes)

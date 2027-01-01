@@ -96,7 +96,7 @@ shared:  TL431 2.5 V ── 75K ──┬── 75K ── RAMP (1 µF) ── +
 - **After a crowbar.** With a shorted MOSFET the SCR holds its rail near 1 V, the LRS hiccups and the other rail stays down: switch off and
   repair. After a passing fault the rails come back by themselves.
 - **Parts.** Littelfuse IXTP80N075L2 (75 V, 80 A, a linear-rated MOSFET; its tab is the drain, so the tabs sit at the raw supplies; drop-in fallback IXTP64N10L2, `docs/build/sourcing.md`);
-  OPA1656 × 2 and LM393 (already in the console's BOM); Vishay WSLP2512R0500FEA (1 W at the 4.5 A corner);
+  OPA1656 × 2 and LM393 (already in the console's BOM); Bourns CRA2512-FZ-R050ELF sense resistors (50 mΩ 1 %, 3 W at 70 °C; 1 W at the 4.5 A corner);
   Bourns 2100LL-100-H-RC (10 µH, 11.4 A, 5 mΩ); 2200 µF 35 V low-ESR (Rubycon 35ZLH2200MEFC16X25, 16 × 25);
   onsemi 2N6505G SCR (25 A, ITSM 250 A, TO-220); TL431 (SOT-23).
 - **Mains side (chassis wiring, not on the PCB).** IEC inlet with fuse (T2.5A at 230 V, T5A at 115 V)
@@ -150,7 +150,7 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
 ## 8. Heatsink and case
 
 - **Heatsink.** All four TO-220s go on one aluminium heatsink. Only the MOSFETs dissipate; the SCRs
-  conduct only after a fault. Each tab needs a silicone pad and a shoulder washer, because the MOSFET tabs sit at the raw
+  conduct only after a fault. Each tab needs a heat-conducting insulating pad (Kerafol 86/82, 0.25 mm) and a shoulder washer, because the MOSFET tabs sit at the raw
   supplies (POS_LC, NEG_LC) and the SCR tabs at +V and 0 V.
 
   | Load | MOSFET power |
@@ -160,9 +160,17 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
 
   Chosen (`docs/proposals/psu_case_proposal.md` PC1-PC3, signed off 2026-10-26): **Fischer SK 47 75 SA** (200 × 40 × 75,
   ~0.85 °C/W) on the case's **front** end panel, fins vertical. The TO-220s pass through a 96 × 18 mm window onto
-  the heatsink base; each has a silicone pad and a shoulder washer. At the worst corner (44 W) the
-  +V MOSFET's junction reaches about 108 °C in a 35 °C room, or 117 °C if the heatsink is the 1.05 °C/W that RS lists (estimate: 0.35 °C/W
-  junction to case + 0.8 for the pad), against its 150 °C limit. The front was chosen over the side: the 1402K's side
+  the heatsink base; each has a pad and a shoulder washer. The +V MOSFET in a 35 °C room, limit 150 °C
+  (estimates: 0.35 °C/W junction to case; distributors give the heatsink three values):
+
+  | Heatsink | Sink, typical / worst | Junction, Kerafol 86/82 (0.5 °C/W) | Junction, ordinary Sil-Pad K-10 (1.87 °C/W at 100 psi) |
+  |---|---|---|---|
+  | 0.85 °C/W (Farnell) | 65 / 72 °C | 84 / 99 °C | 115 / 141 °C |
+  | 1.05 °C/W (RS) | 72 / 81 °C | 91 / 108 °C | 122 / 150 °C |
+  | 1.1 °C/W (TME) | 74 / 83 °C | 93 / 110 °C | 124 / 152 °C |
+
+  So an ordinary silicone pad is not good enough here. The 0.5 is an estimate: 0.25 mm of 6.5 W/m·K over the tab's ~1.45 cm² is 0.27, the
+  rest is allowed for contact; Kerafol gives no TO-220 figure. Measure it on the bench. The front was chosen over the side: the 1402K's side
   walls are split by an extrusion. A thermal switch (normally closed, 85 °C) in series with the mains switch is
   optional protection.
 - **Case.** **Hammond 1402KV**: aluminium, vented, 254 × 244 × 99 mm.

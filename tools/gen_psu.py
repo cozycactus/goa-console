@@ -49,7 +49,7 @@ def rail(name, out, rtn, smps, volts):
     P(b, ref('L'), 'L', '10u 11A', {1: x + '_IN', 2: x + '_LC'})
     CP(b, '2200u 35V low-ESR', x + '_LC', rtn); C(b, '100n', x + '_LC', rtn)
     P(b, ref('Q'), 'PASS', 'IXTP80N075L2', {1: x + '_GT', 2: x + '_LC', 3: x + '_S'})
-    R(b, '0R05 1%', x + '_S', out, fp='Resistor_SMD:R_2512_6332Metric', mpn='Vishay WSLP2512R0500FEA')
+    R(b, '0R05 1%', x + '_S', out, fp='Resistor_SMD:R_2512_6332Metric', mpn='Bourns CRA2512-FZ-R050ELF')
     R(b, '100R', x + '_S', x + '_LB'); P(b, ref('Q'), 'NPN', 'MMBT3904', {1: x + '_LB', 2: out, 3: x + '_GT'})   # 13 A peak limit
     R(b, '470R', x + '_EO', x + '_GT'); R(b, '47K', x + '_GT', out)
     P(b, ref('D'), 'ZEN', 'BZX84C12', {3: x + '_GT', 1: out, 2: 'NC'})
@@ -272,7 +272,7 @@ def output(d):
              "",
              "Layout: the 4 A paths (J1 / J2 -> L -> MOSFET -> sense resistor -> J3) want >= 3 mm tracks or pours on both layers;",
              "   take the dividers' +V, 0V and -V from the J3 end.",
-             "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a silicone pad and a shoulder washer:",
+             "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a Kerafol 86/82 pad (0.25 mm) and a shoulder washer:",
              "   the MOSFET tabs sit at the raw supplies (POS_LC, NEG_LC), the SCR tabs at +V and 0V.",
              "Stacking: the two SMPS outputs are isolated, so both rails are the same positive regulator and crowbar:",
              "   POS OUT = +V over RTN = 0V, NEG OUT = 0V over RTN = -V.",

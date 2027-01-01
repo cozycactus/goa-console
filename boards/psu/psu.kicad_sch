@@ -3825,7 +3825,7 @@
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 73ac8ca3-9b43-50bb-b8a2-80aebb8af23b)
   )
-  (text "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a silicone pad and a shoulder washer:"
+  (text "Heatsink: the two MOSFETs and the two SCRs (TO-220) share one, each on a Kerafol 86/82 pad (0.25 mm) and a shoulder washer:"
     (at 106.68 275.387 0)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 30cb2423-2ead-569e-9932-4e031e81c188)
@@ -4310,7 +4310,7 @@
     (property "Datasheet" "" (id 3) (at 450.85 81.28 0)
       (effects (font (size 1.27 1.27)) hide)
     )
-    (property "MPN" "Vishay WSLP2512R0500FEA" (id 4) (at 450.85 81.28 0)
+    (property "MPN" "Bourns CRA2512-FZ-R050ELF" (id 4) (at 450.85 81.28 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (pin "1" (uuid b127aecd-1d5c-5d40-be03-3f037e25b10a))
@@ -5040,7 +5040,7 @@
     (property "Datasheet" "" (id 3) (at 450.85 223.52 0)
       (effects (font (size 1.27 1.27)) hide)
     )
-    (property "MPN" "Vishay WSLP2512R0500FEA" (id 4) (at 450.85 223.52 0)
+    (property "MPN" "Bourns CRA2512-FZ-R050ELF" (id 4) (at 450.85 223.52 0)
       (effects (font (size 1.27 1.27)) hide)
     )
     (pin "1" (uuid f000cf9b-0ee9-5a98-8242-4b2527d3b6ad))
