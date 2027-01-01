@@ -4,7 +4,7 @@ The console's power supply sits outside the chassis (architecture 3.3). Sections
 (requirements, four options). **Ruslan chose option B on 2026-10-22**; sections 5–7 are its design,
 simulation and schematic.
 
-**Changes.** v0.3 (2027-01-01, LP1-LP3): MOSFET regulators with one shared reference ramp replace the two LM1084-ADJ; LRS #1 at 23.0 V;
+**Changes.** v0.3 (2027-01-01, LP1-LP3): MOSFET regulators with one shared reference ramp replace the two LM1084-ADJ; LRS #1 at 24.0 V;
 both crowbars fire together. Outline, terminals, heatsink and case unchanged. v0.2: option B.
 
 ## 1. Requirements
@@ -78,9 +78,9 @@ shared:  TL431 2.5 V ── 75K ──┬── 75K ── RAMP (1 µF) ── +
 
 - **Stacking.** +V rail: OUT = +V, RTN = 0 V. −V rail: OUT = 0 V, RTN = −V. The two SMPS outputs
   are isolated, so both rails use the same positive regulator and the same crowbar.
-- **SMPS settings: LRS #1 at 23.0 V, LRS #2 at 21.6 V.** The +V MOSFET's gate is driven from its own raw supply and needs
-  up to 22.3 V at the worst threshold (4.5 V) and 4 A. The −V gate is driven from VB12 (12 V above 0 V, from POS_LC), so LRS #2
-  needs no extra headroom. Turning LRS #1 up was preferred to a boost converter: no switching node on the board, for about 5 W of heat.
+- **SMPS settings: LRS #1 at 24.0 V (the factory setting), LRS #2 at 21.6 V.** The +V MOSFET's gate is driven from its own raw supply and needs
+  up to 22.9 V at the worst threshold (4.5 V), minimum gfs (24 S) and 4.5 A; the op-amp's swing, the ripple and the 1 % setting add about 0.5 V. The −V gate is driven from VB12 (12 V above 0 V, from POS_LC), so LRS #2
+  needs no extra headroom. Turning LRS #1 up was preferred to a boost converter: no switching node on the board, for about 8 W of heat.
 - **Output.** 2.495 V × (1 + 10K5 / 1K8) = 17.05 V. −V mirrors +V within the 1 % of R29 / R30 (±0.17 V).
 - **Start.** STOP goes low 0.4 s after both raw supplies are up (POS_LC over 22.2 V; NEG_LC over 20.0 V, sensed by a TL431 and an
   LTV-817S optocoupler), then RAMP rises with τ 150 ms. −V lagging by more than 0.2 V pulls the ramp down until it has caught up.
@@ -95,7 +95,7 @@ shared:  TL431 2.5 V ── 75K ──┬── 75K ── RAMP (1 µF) ── +
 - **Crowbars fire together.** Rails more than 2.5 V apart: an NPN / PNP pair fires the crowbar of the rail that is still up.
 - **After a crowbar.** With a shorted MOSFET the SCR holds its rail near 1 V, the LRS hiccups and the other rail stays down: switch off and
   repair. After a passing fault the rails come back by themselves.
-- **Parts.** Littelfuse IXTP80N075L2 (75 V, 80 A, a linear-rated MOSFET; its tab is the drain, so the tabs sit at the raw supplies);
+- **Parts.** Littelfuse IXTP80N075L2 (75 V, 80 A, a linear-rated MOSFET; its tab is the drain, so the tabs sit at the raw supplies; drop-in fallback IXTP64N10L2, `docs/build/sourcing.md`);
   OPA1656 × 2 and LM393 (already in the console's BOM); Vishay WSLP2512R0500FEA (1 W at the 4.5 A corner);
   Bourns 2100LL-100-H-RC (10 µH, 11.4 A, 5 mΩ); 2200 µF 35 V low-ESR (Rubycon 35ZLH2200MEFC16X25, 16 × 25);
   onsemi 2N6505G SCR (25 A, ITSM 250 A, TO-220); TL431 (SOT-23).
@@ -114,15 +114,15 @@ modelled. Every figure is an estimate until the bench. Output: `psu_board.out`.
 
 | Check | Result |
 |-------|--------|
-| Switch-on, both together or either unit 300 ms late | main outputs ≤ 8 mV differential, ≤ 92 mV common mode; group subs ≤ 14 / 262 mV; rails within 0.3 V of each other. Same with the MOSFET threshold at 2.5 or 4.5 V |
-| Switch-off, units up to 16 ms apart | main ≤ 36 / 234 mV; at 4.5 A on +V ≤ 69 / 107 mV, subs ≤ 145 / 224 mV |
+| Switch-on, both together or either unit 300 ms late | main outputs ≤ 8 mV differential, ≤ 104 mV common mode; group subs ≤ 13 / 263 mV; rails within 0.4 V of each other. Same with the MOSFET threshold at 2.5 or 4.5 V |
+| Switch-off, units up to 16 ms apart | main ≤ 47 / 168 mV; at 4.5 A on +V ≤ 61 / 95 mV, subs ≤ 138 / 213 mV |
 | v0.2 for comparison (output-mute study) | 0.4-1.0 V differential, 1.3-4.5 V common mode |
-| One LRS dies while playing | main ≤ 36 / 217 mV, both rails ramp down |
-| Either rail shorted at the PSU, 0.05 Ω | both rails down together; main ≤ 89 / 140 mV, subs ≤ 141 / 218 mV. Peak 15-18 A, under 20 J in the MOSFET |
-| Either MOSFET shorts | both crowbars fire; that rail peaks at 21.0 V for microseconds at the PSU terminals; main ≤ 56 / 150 mV |
-| +1 A load step at the console | −55 mV, back within 2 mV after 8 ms |
-| Loop gain, 0.2-4.5 A, 0-2 mF extra load capacitance | crossover 0.7-7.8 kHz, phase margin ≥ 40° (worst: 0.2 A with +2 mF), gain margin ≥ 54 dB |
-| MOSFET heat | 19.4 + 12.6 W typical, 26 + 13 W at 4.5 / 2.8 A; 69 + 64 W peak while the console charges |
+| One LRS dies while playing | main ≤ 40 / 147 mV, both rails ramp down |
+| Either rail shorted at the PSU, 0.05 Ω | both rails down together; main ≤ 86 / 136 mV, subs ≤ 138 / 213 mV. Peak 15-16 A, under 20 J in the MOSFET |
+| Either MOSFET shorts | both crowbars fire; that rail peaks at 21.6 V for microseconds at the PSU terminals; main ≤ 53 / 150 mV |
+| +1 A load step at the console | −67 mV, back within 2 mV after 8 ms |
+| Loop gain, 0.2-4.5 A, 0-2 mF extra load capacitance | crossover 0.4-5.1 kHz, phase margin ≥ 50° at the working load, ≥ 29° at the worst corner (0.2 A, +2 mF, minimum gfs), gain margin ≥ 55 dB |
+| MOSFET heat | 22.7 + 12.6 W typical, 31 + 13 W at 4.5 / 2.8 A; 78 + 64 W peak while the console charges |
 
 `sim/psu.cir` is the v0.2 deck (LM1084, one rail). Its crowbar and ripple results still hold, since those parts are unchanged: the SCR fires
 17 µs after a shorted pass element, and the LC filter takes the SMPS's 150 mV pk-pk at 65 kHz to 0.7 mV at the regulator input (−47 dB,
@@ -152,13 +152,13 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
 
   | Load | MOSFET power |
   |------|--------------|
-  | Typical (3.3 / 2.8 A) | 19.4 + 12.6 = 32.0 W |
-  | Worst corner (4.5 / 2.8 A) | 26 + 13 = 39 W |
+  | Typical (3.3 / 2.8 A) | 22.7 + 12.6 = 35.3 W |
+  | Worst corner (4.5 / 2.8 A) | 31 + 13 = 44 W |
 
   Chosen (`docs/proposals/psu_case_proposal.md` PC1-PC3, signed off 2026-10-26): **Fischer SK 47 75 SA** (200 × 40 × 75,
   ~0.85 °C/W) on the case's **front** end panel, fins vertical. The TO-220s pass through a 96 × 17.8 mm window onto
-  the heatsink base; each has a silicone pad and a shoulder washer. At the worst corner (39 W) the
-  +V MOSFET's junction reaches about 98 °C in a 35 °C room, or 106 °C if the heatsink is the 1.05 °C/W that RS lists (estimate: 0.35 °C/W
+  the heatsink base; each has a silicone pad and a shoulder washer. At the worst corner (44 W) the
+  +V MOSFET's junction reaches about 108 °C in a 35 °C room, or 117 °C if the heatsink is the 1.05 °C/W that RS lists (estimate: 0.35 °C/W
   junction to case + 0.8 for the pad), against its 150 °C limit. The front was chosen over the side: the 1402K's side
   walls are split by an extrusion. A thermal switch (normally closed, 85 °C) in series with the mains switch is
   optional protection.

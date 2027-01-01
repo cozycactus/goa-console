@@ -65,7 +65,7 @@ def rail(name, out, rtn, smps, volts):
     P(b, ref('Q'), 'SCR', '2N6505G', {1: rtn, 2: out, 3: x + '_G'})
     return x + '_LC'
 
-lcs = [rail('POS', '+V', '0V', 'LRS-150-24 #1', '23.0 V'), rail('NEG', '0V', '-V', 'LRS-150-24 #2', '21.6 V')]
+lcs = [rail('POS', '+V', '0V', 'LRS-150-24 #1', '24.0 V'), rail('NEG', '0V', '-V', 'LRS-150-24 #2', '21.6 V')]
 
 b = block('REFERENCE RAMP  2.5 V, 150 ms up, 75 ms down: both rails start and stop on it')
 R(b, '4K7', 'POS_LC', 'VREF', fp='Resistor_SMD:R_1206_3216Metric', mpn='Panasonic ERJ-P08J472V'); P(b, ref('U'), 'TL431', 'TL431', {1: 'VREF', 2: 'VREF', 3: '0V'})
@@ -147,10 +147,10 @@ def note(d, lines, x, top, size=1.27):
 
 # What the wires cannot show, per block. Every figure is from psu_spec.md.
 NOTES = {
-    'POS': (["J1: LRS-150-24 #1 (+ pin 1, - pin 2), set to 23.0 V:",
-             "the gate needs up to 22.3 V. 150 mV pk-pk ripple at",
+    'POS': (["J1: LRS-150-24 #1 (+ pin 1, - pin 2), set to 24.0 V:",
+             "the gate needs up to 22.9 V. 150 mV pk-pk ripple at",
              "about 65 kHz; L / C: -47 dB, 0.7 mV at the MOSFET."],
-            ["MOSFET follower on the heatsink: 20 W typical, 26 W at 4.5 A. The sense",
+            ["MOSFET follower on the heatsink: 23 W typical, 31 W at 4.5 A. The sense",
              "resistor and its NPN cap a discharge peak at about 13 A; the lasting limit",
              "is the LRS's own (6.8-9.1 A, hiccup)."],
             ["SS54: clamps a reversed rail.",

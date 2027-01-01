@@ -5,7 +5,7 @@ by part, so what is simulated is the schematic. Console load and unmuted DRV135 
     PSU_NET=path   another netlist;   JOBS=n   parallel runs
 
 Models: R / C / L at the netlist's values (2200 uF 15 mohm, 220 uF 60 mohm ESR), MOSFET level 1 + capacitances from the
-IXTP80N075L2 data sheet (VTO a parameter), BJTs and diodes generic, OPA1656 / LM393 / TL431 / LTV-817S / SCRs
+IXTP80N075L2 data sheet (gfs 24 / 30 / 36 S at 40 A: KP 7.2 / 11 / 16; VTO 2.5-4.5 V), BJTs and diodes generic, OPA1656 / LM393 / TL431 / LTV-817S / SCRs
 behavioural (gain-bandwidth, slew, output current and swing; thresholds; latch and holding current). LRS-150-24: a source
 behind a current limit that rises in 30 ms and falls in 10 ms. NOT modelled: heating, the LRS's hiccup (the limit is
 held for ever, which is worse for the MOSFET and the SCR). Every figure is a model estimate.
@@ -33,7 +33,7 @@ def num(v):
 
 
 NODE = {'+V': 'vp', '0V': '0', '-V': 'vn', 'POS_LC': 'lca', 'NEG_LC': 'lcb', 'RAMP': 'vr', 'STOP': 'st'}
-DEFQ = dict(vseta=23.0, vsetb=21.6, ilrs=9.0, vto=3.5, tpsa=100, tpsb=100, tshb=100, rshb=0.05)
+DEFQ = dict(vseta=24.0, vsetb=21.6, ilrs=9.0, vto=3.5, kp=11, tpsa=100, tpsb=100, tshb=100, rshb=0.05)
 
 
 def board(q):
@@ -97,7 +97,7 @@ VCRA cra 0 0
 RCRA cra 0 1
 VCRB crb 0 0
 RCRB crb 0 1
-.model NPWR NMOS(LEVEL=1 VTO={vto} KP=40 W=1 L=1 LAMBDA=0.002 RD=12m)
+.model NPWR NMOS(LEVEL=1 VTO={vto} KP={kp} W=1 L=1 LAMBDA=0.002 RD=12m)
 .model NBSS NMOS(LEVEL=1 VTO=1.1 KP=0.35 W=1 L=1 RD=1)
 .model Q3904 NPN(IS=7e-15 BF=200 VAF=75 IKF=0.07 RB=10 RC=1 CJE=5p CJC=4p TF=0.35n TR=200n)
 .model Q3906 PNP(IS=1.4e-15 BF=180 VAF=20 IKF=0.08 RB=10 RC=2.5 CJE=8p CJC=10p TF=0.18n TR=180n)
@@ -131,13 +131,13 @@ def loops():
     keep = {r: v for r, v in val.items() if r in pins and r[0] != 'J' and {x for x in pins[r].values() if not x.startswith('unconnected')} <= LOOPNETS}
     netlist = lambda: (keep, pins)
     for drv, nm in (('pos_eo', '+V'), ('neg_eo', '-V')):
-        for ln, p in (('3.3 / 2.8 A', {}), ('0.2 / 0.2 A', dict(ia=.2, ib=.2)), ('4.5 / 4 A', dict(ia=4.5, ib=4)), ('3.3 / 2.8 A, +2 mF', dict(cx=2e-3)), ('0.2 A, +2 mF', dict(ia=.2, ib=.2, cx=2e-3)),
+        for ln, p in (('3.3 / 2.8 A', {}), ('0.2 / 0.2 A', dict(ia=.2, ib=.2)), ('4.5 / 4 A', dict(ia=4.5, ib=4)), ('3.3 / 2.8 A, +2 mF', dict(cx=2e-3)), ('0.2 A, +2 mF', dict(ia=.2, ib=.2, cx=2e-3)), ('0.2 A, +2 mF, gfs min', dict(ia=.2, ib=.2, cx=2e-3, kp=7.2)), ('4.5 / 4 A, Vth 4.5 V, gfs min', dict(ia=4.5, ib=4, vto=4.5, kp=7.2)),
                       ('3.3 / 2.8 A, no console C', dict(cw=1e-9)), ('3.3 / 2.8 A, 220u ESR 20 mohm', dict(esr2=.02))):
-            x = dict(ia=3.3, ib=2.8, cx=1e-9, cw=1e-3, esr2=.06); x.update(p); q = dict(P.D)
+            x = dict(ia=3.3, ib=2.8, cx=1e-9, cw=1e-3, esr2=.06); x.update(p); q = dict(P.D); q.update({k: p[k] for k in ('kp', 'vto') if k in p})
             par = ' '.join(f'{k}={v}' for k, v in q.items() if k not in L.STR + ('lrs',))
             b = board(q); b = re.sub(r'(?m)^(B[VXP][AB]|BPS[AB]|BSHB|VPRI|RPRI|[VR]CR[AB]|CX[AB]) .*$', '', b)
             b = re.sub(r'(?m)^(RE_C\d+ .*) 0\.06$', rf'\1 {x["esr2"]}', b)
-            b += f"""VA lca 0 23
+            b += f"""VA lca 0 {P.D['vseta']}
 VB lcb vn 21.6
 VC vr 0 2.495
 VD vref 0 2.495
@@ -187,11 +187,12 @@ def main(what):
     if 'up' in what:
         P.ev('power-up', [(n, p, 1.6, .005, A) for n, p in (
             ('both together', {}), ('-V unit 300 ms late', dict(tb=.31)), ('+V unit 300 ms late', dict(ta=.31)),
-            ('MOSFET Vth 2.5 V', dict(vto=2.5)), ('MOSFET Vth 4.5 V, 4.5 A on +V', dict(vto=4.5, rxa=17 / 1.2)))], 1)
+            ('MOSFET Vth 2.5 V', dict(vto=2.5)), ('MOSFET Vth 4.5 V, gfs min, 4.5 A on +V', dict(vto=4.5, kp=7.2, rxa=17 / 1.2)))], 1)
     if 'down' in what:
         P.ev('mains off at 1.4 s', [(n, p, 1.9, 1.4, A) for n, p in (
             ('+V unit first by 16 ms', dict(toffa=1.4, toffb=1.416)), ('-V unit first by 16 ms', dict(toffa=1.416, toffb=1.4)),
-            ('both together', dict(toffa=1.4, toffb=1.4)), ('both, 4.5 A on +V', dict(toffa=1.4, toffb=1.4, rxa=17 / 1.2)))], 0)
+            ('both together', dict(toffa=1.4, toffb=1.4)), ('both, 4.5 A on +V', dict(toffa=1.4, toffb=1.4, rxa=17 / 1.2)),
+            ('both, 4.5 A, Vth 4.5 V, gfs min', dict(toffa=1.4, toffb=1.4, rxa=17 / 1.2, vto=4.5, kp=7.2)))], 0)
     if 'fault' in what:
         P.ev('faults at 1.4 s', [(n, p, 2.0, 1.4, A) for n, p in (
             ('+V shorted, 0.05 ohm', dict(rshort=.05, tshort=1.4)), ('-V shorted, 0.05 ohm', dict(tshb=1.4)),

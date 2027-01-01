@@ -3547,7 +3547,7 @@
     (uuid 240b69e0-256d-5d0c-8849-ac6debd06a73)
   )
 
-  (text "POS RAIL  LRS-150-24 #1 (23.0 V) -> LC -> MOSFET follower -> +V;  return 0V"
+  (text "POS RAIL  LRS-150-24 #1 (24.0 V) -> LC -> MOSFET follower -> +V;  return 0V"
     (at 30.48 31.75 0)
     (effects (font (size 2.0 2.0)) (justify left))
     (uuid 9c943f25-61bf-57f0-ac08-417f40fc1343)
@@ -3557,12 +3557,12 @@
     (effects (font (size 2.0 2.0)) (justify left))
     (uuid 88ef3d06-d382-554c-8835-1dfebaf49d93)
   )
-  (text "J1: LRS-150-24 #1 (+ pin 1, - pin 2), set to 23.0 V:"
+  (text "J1: LRS-150-24 #1 (+ pin 1, - pin 2), set to 24.0 V:"
     (at 29.21 89.459 0)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 1e63fe75-a9b6-53be-a798-3e47953a3c41)
   )
-  (text "the gate needs up to 22.3 V. 150 mV pk-pk ripple at"
+  (text "the gate needs up to 22.9 V. 150 mV pk-pk ripple at"
     (at 29.21 91.999 0)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid c124b942-d8b1-59c0-8014-cdc5c81ece61)
@@ -3572,7 +3572,7 @@
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid d455e92f-ae3a-5297-bc96-55ffb3e73f27)
   )
-  (text "MOSFET follower on the heatsink: 20 W typical, 26 W at 4.5 A. The sense"
+  (text "MOSFET follower on the heatsink: 23 W typical, 31 W at 4.5 A. The sense"
     (at 88.9 101.397 0)
     (effects (font (size 1.27 1.27)) (justify left))
     (uuid 20da50b9-d29e-5c7a-8acc-44b42d144071)
