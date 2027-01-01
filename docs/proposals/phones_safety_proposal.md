@@ -1,6 +1,7 @@
-# Headphone safety with PSU v0.3 (2027-01-01, not signed off)
+# Headphone safety with PSU v0.3 (2027-01-01; option B chosen, its design below awaits sign-off)
 
 **Question:** is what reaches the headphones before the phones mute opens safe, now that the PSU is v0.3?
+**Status:** Ruslan chose option B on 2027-01-01, to be designed and shown before it goes into the schematic. The design is the last section.
 **Simulation:** `sim/review/output_mute/om_phones_safety.py` / `.out`, 113 runs, 0 failed. Behavioural amplifiers; every figure is an estimate.
 
 ## Result
@@ -54,10 +55,69 @@ headphone limits; no standard for one fault pulse in headphones was found. The s
   - Simulated with the guard's capacitors halved: peak 7.4-8.6 V (−5.7 dB), worst energy 0.46 J at 16 ohm, 0.25 J at 32 ohm, 0.03 J at 300 ohm.
     The two examples above fall to about 130 and 136 dB, both under 137.
   - Also caps what a hot signal can do. Leaves about 6 dB above 0 dBu at full PHONES (3.4 V peak; estimate).
-  - Cost: about 10 parts on the master, the ±VP window and DC detector re-set, stability and 10 Hz immunity re-checked. None of that is designed yet.
+  - Cost: about 10 parts on the master, the ±VP window and DC detector re-set, stability and 10 Hz immunity re-checked. Designed below.
 - **C. A series resistor in each output.** 47 ohm takes 8 dB off at 32 ohm, but only 1.3 dB at 300 ohm, and it changes the frequency response of
   low-impedance headphones. It is in the signal path. Rejected.
 - **D. A faster guard alone.** Cuts energy, not the peak the ear gets, and starts to trip on deep bass. Rejected.
 
 **Why B:** it is the only option that lowers the peak for every headphone without touching the signal, and it is cheap while the master is unrouted.
 Settle it before the phones area of the master is routed.
+
+## Option B, designed (not in the schematic yet)
+
+Simulations: `sim/review/output_mute/om_phones_9v.py` / `.out` (117 runs, 0 failed) and `om_phones_9v_stab.py` / `.out` (TI's OPA161x model).
+The regulators and, except for stability, the amplifiers are behavioural: every figure is an estimate.
+
+**Circuit, 12 new parts and 6 new values.** The present 2R2 + 1000 uF per rail (R3 / C3, R4 / C4) stays, on the 17 V side. After it:
+
+| Part | Value | Why |
+|---|---|---|
+| Regulators | LM317D2TR4G (TO-263), LM337KVURG3 (TO-252) | 1.5 A each; the peak demand is about 0.7 A (16 ohm, both channels clipping). LM317M's guaranteed 0.5 A limit is too low |
+| Set resistors, 2 x 2 | 180R / 1K1 | 8.94 V nominal, 8.6-9.3 V over the reference tolerance; both values are in the BOM |
+| Output capacitors, 2 | 47 uF 25 V aluminium | the LM337 needs 10 uF aluminium or 1 uF tantalum to be stable |
+| Reverse diodes, 2 | 1N4148, output to input | the output capacitors must not discharge through the regulators when a bus is shorted |
+| **Series resistors, 2** | **2K2 in each OPA1612 + input** | see below |
+| DC detector (values) | 590K / 147K to 294K / 73K2, both sides | same +/-2 V threshold, half the time: the largest bass swing it must ignore has halved |
+| +/-VP window (values) | 68K to 33K, 100K to 73K2 | trips at +6.1 / -6.1 V (was +9.6 / -9.3 V), and now watches the regulated rails |
+
+**The one thing in the signal path.** The choice offered said nothing would be there; the design needs 2K2 in series with each + input. CRS can swing to about
++/-15 V, past the amplifier's new +/-9 V supply, and the OPA1612's input protection takes 10 mA at most. 2K2 holds it to about 2.5 mA, and to 7 mA with a
+dead rail. It carries no load current and costs about 6 nV/rtHz (calculated), less than the pot's own source resistance at mid travel. Keeping
+the OPA1612 on +/-17 V instead would overdrive the LME49600's input, which is limited to 3 V from its output. Rejected.
+
+**Largest clean level,** 1 kHz, THD 1 %, both channels, PHONES at the top:
+
+| Load | +/-17 V (now) | +/-9 V | Change | Clips at CRS |
+|---|---|---|---|---|
+| 16 ohm | 5.5 V rms, 1.9 W | 3.7 V rms, 850 mW | -3.4 dB | +3.8 dBu |
+| 32 ohm | 8.6 V rms, 2.3 W | 4.4 V rms, 620 mW | -5.8 dB | +5.4 dBu |
+| 64 ohm | 9.9 V rms, 1.5 W | 4.9 V rms, 370 mW | -6.1 dB | +6.2 dBu |
+| 300 ohm | 10.9 V rms, 400 mW | 5.3 V rms, 93 mW | -6.3 dB | +6.9 dBu |
+
+The volume at any knob position doesn't change; only the ceiling does. 93 mW into 300 ohm headphones of 97 dB/mW (an example) is about 117 dB SPL.
+
+**An amplifier stuck at a rail,** worst of both ICs, both rails, slowest guard:
+
+| Load | Peak, now / +/-9 V | Energy, now / +/-9 V |
+|---|---|---|
+| 16 ohm | 14.2 / 7.4 V | 1.60 / 0.53 J |
+| 32 ohm | 15.3 / 8.0 V | 0.90 / 0.29 J |
+| 64 ohm | 16.0 / 8.3 V | 0.48 / 0.15 J |
+| 300 ohm | 16.5 / 8.6 V | 0.11 / 0.03 J |
+
+**Other checks**
+- Supply events of PSU v0.3: as before, nothing added at the jack (6 mV standing; 11 mV into 300 ohm for an open conductor). The mute closes 3.5-3.8 s after
+  switch-on and never onto a stuck amplifier.
+- Bass: no false trip at 10 Hz, 2x overdriven, at the detector's fastest corner; the worst excursion is 83 % of the trip level (90 % today).
+- R3, R4 or the +VP regulator open: the mute opens first, nothing added. The -VP regulator open: up to 0.26 V at the jack before the mute opens at 20 ms.
+- Stability: worst phase margin 82 deg (76 deg as drawn), closed-loop peak 0.25 dB. The LME49600 macro is fitted to its +/-15 V curves; there are none at 9 V.
+- Heat (calculated): 1.2 W per regulator at the largest clean sine into 32 ohm, 1.8 W into 16 ohm, 0.2 W idle. Both tabs need copper, about 6 cm2 or more
+  (a guess, to be checked on the bench). The LM317's tab is its output, the LM337's its input (-17 V).
+- Room on the board: a TO-263 fits on the back at about (24.6, 212.8) and a TO-252 on the back at about (38.5, 205.9), next to R3 / R4. No TO-263 spot is
+  free on the front, hence the mixed packages. The spots were probed one at a time, not as a batch.
+- Stock (Findchips, 2027-01-01): LM317D2TR4G 22 772 at Mouser, $0.87; LM337KVURG3 16 419 at Mouser, $2.15.
+
+**What it doesn't cover.** A regulator shorted input to output puts 17 V back on that rail and nothing reports it: the music goes on and the guard still works, but the
+lower ceiling is gone until someone measures +/-VP. An over-voltage window would catch it for about 4 more parts; not proposed, as it takes a second fault to matter.
+
+**Bench:** +/-VP at the amplifiers, regulator temperature, clipping with CRS overdriven (the OPA1612 data sheet says it is free from phase reversal), the LM337 with its real capacitors.
