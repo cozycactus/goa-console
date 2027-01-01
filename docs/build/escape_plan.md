@@ -1,4 +1,4 @@
-# Escape and layer plan for the dense spots (2026-10-27; strip re-run 2026-12-31 on v5.7 as placed since 2026-11-11, group checked the same day; master as of CS7, not re-run: its output mute is under review)
+# Escape and layer plan for the dense spots (2026-10-27; strip re-run 2026-12-31 on v5.7 as placed since 2026-11-11, group checked the same day; master re-run the same day on v0.16)
 
 Routing help for the three 4-layer main boards, from `tools/escape_plan.py`: where the board is densest, and which
 outer layer each signal net should take there. It is a starting point for your routing, not a rule set. Nothing in the
@@ -31,7 +31,7 @@ through lines are not counted, since a router runs those in parallel.
 |---|---|---|---|---|
 | Strip | 1334 | 548 | 196 | 108 / 78 |
 | Group | 1822 | 836 | 161 | 94 / 65 |
-| Master | 2258 | 924 | 320 | 186 / 160 |
+| Master | 2829 | 1200 | 383 | 201 / 170 |
 
 ### The densest windows (30 mm of the board's length each)
 
@@ -43,9 +43,9 @@ through lines are not counted, since a router runs those in parallel.
 | Group | y 138–168 | U8, U9, U11 (returns), SW8–SW10 | 348 → 157 | [group_1.svg](../escape/group_1.svg) |
 | Group | y 178–208 | U4, U12, U13, U15, CN3 / CN4 (jack-board links, across since 2026-11-11) | 520 → 251 | [group_2.svg](../escape/group_2.svg) |
 | Group | y 236–266 | U3, U5, RV2, SW1 | 286 → 115 | [group_3.svg](../escape/group_3.svg) |
-| Master | y 166–196 | U7, U8, U10, U11, U19, U28, SW3 | 464 → 169 | [master_1.svg](../escape/master_1.svg) |
-| Master | y 248–278 | U3, U4, U6, U12, U15, U17, U18 | 362 → 155 | [master_2.svg](../escape/master_2.svg) |
-| Master | y 320–350 | CN2 / CN3 (wing headers), U35, U41, U42 (meters) | 337 → 110 | [master_3.svg](../escape/master_3.svg) |
+| Master | y 160–190 | U7, U8, U10, U11, U19, U28, U50, SW3 / SW4 | 542 → 230 | [master_1.svg](../escape/master_1.svg) |
+| Master | y 238–268 | U1–U4, U6, U12, U15, U18, U52 / U53 (phones guard) | 455 → 187 | [master_2.svg](../escape/master_2.svg) |
+| Master | y 314–344 | JP3–JP7, U35, U42 (meters), beside the wing headers | 388 → 161 | [master_3.svg](../escape/master_3.svg) |
 
 **What the pictures show:**
 - **Layers:** red is F.Cu, blue B.Cu; thick lines are HighZ / Entry / Bus.

@@ -33,7 +33,7 @@ intended netlists and simulated in ngspice.
     DIR switch that makes the aux 6 pot the level of the direct out.
 - **Master:**
   - mix summing referenced to a ground-cancel line, each sum followed by a re-inverter;
-  - DRV135UA (DRV134 family) balanced outputs with mute relays, plus a power-on mute;
+  - DRV135UA (DRV134 family) balanced outputs, and a power-on mute on the phones;
   - mono, PFL and AFL monitoring, 20-LED meters on each side, and the masters for aux 5 and 6.
 - **Groups:** each has a sub bus with insert and pan, two stereo returns and an aux master (aux n on group n).
 - **Power:** an external supply giving ±17 V at 4 A per rail. Two isolated Mean Well LRS-150-24 modules each feed a
@@ -73,7 +73,7 @@ intended netlists and simulated in ngspice.
     parity DRC, footprint links, route_check, the simulations and the rule tests) and exits non-zero on any failure.
 - **Still open:**
   - the bench checks from the master parts review (`docs/reviews/master_parts_review.md`, signed off and applied 2026-10-23):
-    re-inverter stability, aux noise, relay release and mains-off timing, PFL tick, meter current-source temperature;
+    re-inverter stability, aux noise, phones mute release and mains-off timing, PFL tick, meter current-source temperature;
   - check the panel parts against samples:
     - fader pad pattern (1:1 print) and which side of the slot the pins sit;
     - fader law, which the printed dB scale needs;

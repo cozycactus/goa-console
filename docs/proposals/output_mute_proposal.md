@@ -1,7 +1,7 @@
 # Output mute without a contact in the signal path (proposal, 2026-11-13)
 
-**Signed off 2026-11-13, not applied** (see Sign-off at the end). Nothing in `tools/`, `boards/`, the specs or
-`docs/decisions*.md` has been changed. This file and the decks under `sim/review/output_mute/` are the only new files.
+**Superseded for the line outputs, 2026-12-31:** signed off 2026-11-13, applied as master v0.15, then taken off main, mono and C/R the same
+day by Ruslan (master v0.16); the phones part (option D, QG) stays. See Sign-off at the end. The text below is the study as written.
 
 Reviewed by Codex (GPT-6.1 Sol, maximum effort) on 2026-11-13: section 16. Recommendation: section 17
 (option 4-c2 for the line outputs, option D for the phones, the control fix QG, a longer timer).
@@ -1453,3 +1453,7 @@ Signed off by Ruslan on 2026-11-13 ("Да, подписываю", to "c2 + D + Q
 option D for the phones, the control fix QG, R55 4M7 (provisional; final after the bench measures the LRS skew).
 Applied 2026-12-31 as master v0.15, after the end-to-end run of 17 (`om_e2e.py`, `om_e2e.out`) confirmed it. Changed on the way: coil resistors
 560R → 390R, QG's lower gate resistor 470K → 1M, the phones string 1K69 → 1K5; the reasons are in `docs/decisions.md`.
+
+**Changed 2026-12-31, master v0.16 (Ruslan):** option 4-c2 is withdrawn: main, mono and C/R have no PhotoMOS and no relay, so nothing extra is in the
+signal path. Option D and QG stay for the phones, R55 is 2M2 again. The reason, the accepted risk and the checks are in `docs/decisions.md`; the phones
+control on its own is `sim/review/output_mute/om_phones_only.py`.

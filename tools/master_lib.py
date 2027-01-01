@@ -49,10 +49,10 @@ SYM['DSK'] = ('Device', 'D_Schottky'); FP['DSK'] = 'Diode_SMD:D_SOD-123F'; MPN['
 # CS4b: a BAV199 per jack-link signal at the link header, as the strip's D18-D22 (pin 3 the signal, 2 +VA, 1 -VA)
 SYM['DD'] = ('Diode', 'BAV99'); FP['DD'] = 'Package_TO_SOT_SMD:SOT-23'; MPN['DD'] = 'Nexperia BAV199,215'
 # the output mute (docs/proposals/output_mute_proposal.md, options c2 + D + QG): PhotoMOS switches, their drive, the phones' fault detector
-SYM.update({'PM2': ('Relay_SolidState', 'TLP222A-2'), 'PM1': ('Relay_SolidState', 'TLP222A'), 'NMOS': ('Transistor_FET', 'BSS138'),
+SYM.update({'PM1': ('Relay_SolidState', 'TLP222A'), 'NMOS': ('Transistor_FET', 'BSS138'),
             'PNPS': ('Transistor_BJT', 'MMBT3906'), 'KKA': ('Device', 'D_Dual_CommonAnode_KKA_Parallel'), 'SCH2': ('Diode', 'BAT54S')})
-FP.update({'PM2': 'goa-console:SOP-8_4.4x9.37mm_P2.54mm_Panasonic_AQW21xS', 'PM1': 'Package_DIP:SMDIP-4_W9.53mm', 'KKA': 'Package_TO_SOT_SMD:SOT-23'})
-MPN.update({'PM2': 'Panasonic AQW212S', 'PM1': 'Toshiba TLP3555A(TP1,F', 'NMOS': 'onsemi BSS138LT1G', 'PNPS': 'onsemi MMBT3906LT1G',
+FP.update({'PM1': 'Package_DIP:SMDIP-4_W9.53mm', 'KKA': 'Package_TO_SOT_SMD:SOT-23'})
+MPN.update({'PM1': 'Toshiba TLP3555A(TP1,F', 'NMOS': 'onsemi BSS138LT1G', 'PNPS': 'onsemi MMBT3906LT1G',
             'KKA': 'Nexperia BAW56,215', 'SCH2': 'Nexperia BAT54S,215'})
 # wing PTCs MF-RX185/72 (docs/proposals/hpf_proposal.md H4, 2026-10-24): same pads as the MF-RX160/72 (kept on the jig stub), a
 # 1.24 mm wider body; hold 1.50 / 1.33 A at 40 / 50 C against a 1.25 A wing
@@ -93,6 +93,9 @@ NP_FP = {'10u': NPCAP['10u'], '33u': NPCAP['47u'], '100u': NPCAP['220u']}   # MU
 # ---------------------------------------------------------------- reference and unit allocation
 cnt = collections.Counter()
 def ref(prefix): cnt[prefix] += 1; return f'{prefix}{cnt[prefix]}'
+def retired(**n):
+    """Leave n[prefix] reference numbers unused: parts taken out of a finished board, so every later part keeps its ref."""
+    for prefix, k in n.items(): cnt[prefix] += k
 
 GND_OF = {'VA': 'GNDA', 'VP': 'GNDA', 'VM': 'GNDM', 'VL': 'GNDD'}
 DUAL = {'OPA1612': ('OPA', 2), 'OPA1656': ('OPA1656', 2), 'TL072': ('TL072', 2), 'LM393': ('CMP', 2), 'LM2901': ('LM2901', 4)}
@@ -253,27 +256,14 @@ def drv_loop_rs():
             r = R(b, '22R', a, c, mpn='Panasonic ERJ-P06J220V'); rs.append(r); out.append(r)   # placed by moves alone
     return out
 
-def relay(b, a_in, a_out, b_in, b_out, gnd='GNDA', anchor=None, shunt=False, dnp=False):   # [8] G6K-2F-Y: COM 3/6, NC 2/7, NO 4/5
-    """Mute relay: COM on the connector side, NC to ground, so a de-energised relay grounds the line. shunt (output mute c2,
-    docs/proposals/output_mute_proposal.md): NO open, the signal passes the PhotoMOS of line_switches() and no moving contact; 390R, so a
-    +10 % coil at 85 C pulls in from 15.1 V on +VBUS (560R needed 16.3 V, over the lowest normal bus; sim/review/output_mute/om_design.py).
-    dnp: the phones' relay, not fitted beside the PhotoMOS (its place stays as the way back). anchor: the driver it sits beside."""
+def relay(b, a_in, a_out, b_in, b_out, gnd='GNDA', dnp=False):   # [8] G6K-2F-Y: COM 3/6, NC 2/7, NO 4/5
+    """Mute relay: COM on the connector side, NC to ground, so a de-energised relay grounds the line. Only the phones' is left, not
+    fitted (dnp) beside the PhotoMOS: its place is the way back."""
     k = ref('K'); coil = k + '_COIL'
-    P(b, k, 'RELAY', 'G6K-2F-Y DC12', {1: coil, 8: 'RLY_DRV', 3: a_out, 4: 'NC' if shunt else a_in, 2: gnd, 6: b_out, 5: 'NC' if shunt else b_in, 7: gnd}, dnp=dnp)
-    rc, df = R(b, '390R' if shunt else '560R', '+VBUS', coil, dnp=dnp), D(b, 'RLY_DRV', coil, dnp=dnp); near(rc, k); near(df, k)
-    if anchor: near(k, anchor)
+    P(b, k, 'RELAY', 'G6K-2F-Y DC12', {1: coil, 8: 'RLY_DRV', 3: a_out, 4: a_in, 2: gnd, 6: b_out, 5: b_in, 7: gnd}, dnp=dnp)
+    rc, df = R(b, '560R', '+VBUS', coil, dnp=dnp), D(b, 'RLY_DRV', coil, dnp=dnp); near(rc, k); near(df, k)
     frag(b, 24, 15, lambda d: frags.relay(d, k, rc, df, gnd))
     return k
-
-def line_switches(b, name, outs, rs, k_net):
-    """Output mute c2: one AQW212S per balanced output in series from the DRV135's Sense nodes to the line (channel 1 the + leg, 2 the - leg),
-    their LEDs in one string from +VBUS through rs down to k_net. Made last. Returns (the resistor, [ICs])."""
-    a = name + '_A'; r = R(b, rs[0], '+VBUS', a, mpn=rs[1]); us = []; n = 2 * len(outs)
-    for i, o in enumerate(outs):
-        u = ref('U'); mid = [a] + [f'{name}_{j}' for j in range(1, n)] + [k_net]
-        P(b, u, 'PM2', 'AQW212S', {1: mid[2 * i], 2: mid[2 * i + 1], 8: o + '_P', 7: o + '_XP'}, unit=1)
-        P(b, u, 'PM2', 'AQW212S', {3: mid[2 * i + 1], 4: mid[2 * i + 2], 5: o + '_N', 6: o + '_XN'}, unit=2); us.append(u)
-    return r, us
 
 def phones_mute(b):
     """Output mute option D: a TLP3555A after each phones amplifier's feedback tap, its LED string from +VBUS to RLY_DRV; a DC detector on

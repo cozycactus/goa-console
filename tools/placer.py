@@ -36,6 +36,9 @@ place(net, out, layout) builds a board from a KiCad netlist and a layout:
          its attach links, and {(ref, pin): (ref, pin)}, pins it reads as still on that other pin's net. The packing
          then stays as before the change (master v0.15, the output mute); the pads always carry the real nets, but the
          decoupler / high-Z report leaves the unseen parts out.
+  ghosts  {ref: (value, footprint, {pin: net, or (ref, pin) for that pin's net})}: parts taken out of a finished layout. The packer still
+         places them, so nothing else moves into their area; they are deleted after the moves and reach no output (master
+         v0.16, the line outputs' relays). They stand in `zones` / `near` like any part.
   turns  {ref: degrees} parts turned in place about their origin after packing and the moves (docs/proposals/untangle_proposal.md:
          two-pad parts turned so their ratsnest crosses less), with the same refusal as moves.
 After placing, the report gives each decoupler's distance to its supply pin and, per local high-impedance input net
@@ -134,6 +137,10 @@ def place(NET, OUT, L):
                                       filters=props.get('ki_fp_filters', ''), units=units,
                                       mpn=props.get('MPN'), dnp='dnp' in props, nobom='exclude_from_bom' in props,
                                       nopos='exclude_from_pos_files' in props)
+    GHOSTS = L.get('ghosts', {})
+    if set(GHOSTS) & set(parts): raise SystemExit(f'ghosts that are in the netlist: {sorted(set(GHOSTS) & set(parts))}')
+    parts.update({g: dict(value=v, fp=f, path=None, sheetfile='', fields={}, filters='', units=None, mpn=None, dnp=False, nobom=True, nopos=True)
+                  for g, (v, f, _) in GHOSTS.items()})
     SHOW = netnames.renames(NET)          # report names for a drawn schematic's unlabelled nets (the pads keep KiCad's)
     padnet, pintype = {}, {}
     for n in nets[1:]:
@@ -296,7 +303,9 @@ def place(NET, OUT, L):
     # ---------------------------------------------------------------- what belongs where (netlist pin types)
     packnet = dict(padnet)                             # what the packer reads: the netlist, less the parts it must not know (`unseen`)
     for k in [k for k in packnet if k[0] in L.get('unseen', ())]: del packnet[k]
-    for k, q in L.get('pack_as', {}).items(): packnet[k] = padnet[q]
+    for g, (_, _, pins) in GHOSTS.items():
+        packnet.update({(g, pn): padnet[q] if isinstance(q, tuple) else q for pn, q in pins.items()})
+    for k, q in L.get('pack_as', {}).items(): packnet[k] = padnet.get(q) or packnet[q]
     pins_of = collections.defaultdict(list)            # ref -> [(pin, net, pin type)]
     for (r, pn), n in packnet.items(): pins_of[r].append((pn, n, pintype.get((r, pn), '')))
     rails = {n for (r, pn), n in packnet.items() if pintype.get((r, pn)) == 'power_in'} - GROUNDS
@@ -535,6 +544,8 @@ def place(NET, OUT, L):
     for fp in board.GetFootprints() if TALL_OUT else ():   # nothing tall left in a keepout with a height
         if fp.GetReference() in parts and too_tall(fp.GetReference(), 'B' if fp.IsFlipped() else 'F', courtyard(fp)):
             raise SystemExit(f'{fp.GetReference()} ({height(fp.GetReference())} mm tall) stands in a keepout for tall parts')
+    for g in GHOSTS:
+        board.Delete(board.FindFootprintByReference(g)); del parts[g]; attach.pop(g, None)
     for fp in board.GetFootprints():                    # keys placed after the FIX loop (CS7's DIM key, by moves_only)
         if 'PVA2' in fp.GetFPIDAsString() and fp.GetReference() not in marked: pva2_mark(fp, 'B' if fp.IsFlipped() else 'F')
 
