@@ -197,9 +197,9 @@ Unity gain per channel (Rf = R), output noise of the summing amp:
   18–20 AWG power wiring and leave pins 30–34 unused.
 
 ### 3.3 PSU
-- External PSU, outside the console chassis: two isolated Mean Well LRS-150-24 at 21.6 V, LC filter,
-  LM1084-ADJ post-regulators as identical floating rails, TL431/SCR crowbar at 19.1 V and soft start
-  per rail (chosen 2026-10-22; `psu_spec.md`, `sim/psu.cir`, `psu.kicad_sch`).
+- External PSU, outside the console chassis: two isolated Mean Well LRS-150-24 (24.0 and 21.6 V), LC filter,
+  MOSFET post-regulators as floating rails with one shared reference ramp, TL431/SCR crowbar at 19.1 V per rail
+  (chosen 2026-10-22, regulators 2027-01-01; `psu_spec.md` v0.3, `psu.kicad_sch`).
 - Target ±17 V at **4 A per rail** (2026-10-22). The console draws about 3.31 / 2.79 A typical; the worst corner is
   about 4.54 A on +V (master spec §27; MET1 / RET1 add ≈ 0.2 A to the 4.33 A accepted 2026-10-25; accepted 2026-10-26).
 - The regulators, heatsink and case are in `psu_spec.md` (option B). The LM338 / LM337 and 230 VA transformer ideas

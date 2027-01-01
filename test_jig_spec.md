@@ -232,7 +232,7 @@ OPA1612 and only the inverting and integrator stages move, which takes a package
   on top). On one flat ribbon a jig board then had to lie turned by 180° or the ribbon had to take a half twist. Now:
   the stub's CN2 turned by 180° on its pads (still on the left edge), the load board's CN1 on the right edge with pin 1
   at the front, and beside it the ground spade CN2, the 10 Ω tap R1 and the dummy-load terminal J1 (GCANCEL 26 mm,
-  ±VBUS 42-47 mm on the load board; the 1 nF jumpers went to the left edge). The ribbon runs straight: load board,
+  ±VBUS 31 / 41 mm on the load board since J1 was turned on 2027-01-01, its wire openings to the edge; the 1 nF jumpers went to the left edge). The ribbon runs straight: load board,
   strips, stub, every board the same way up. `tools/jig_3d.py` draws the bench (`render/jig*.png`).
 - The strips need routed boards: placement is done (`channel_strip.kicad_pcb`,
   `jack_board.kicad_pcb`); copper routing is Ruslan's.

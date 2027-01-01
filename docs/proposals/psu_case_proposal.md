@@ -67,6 +67,9 @@ split (base leg, a 38.1 mm extrusion, cover leg), so the heatsink went on the fr
 
 ## Applied (2026-10-26)
 
+Hole heights, the LED, the LRS fixings, the shelf and the base's origin were corrected on 2027-01-01: `docs/decisions.md`, LP1-LP3;
+the current figures are in `psu_case/`.
+
 - **Heatsink on the front end panel.** It is the only flat plate (249.81 × 93.14 × 1.63) apart from the rear, and the
   rear is taken by the DD11 (65 mm flange) and the NC7.
   - **Surface temperature:** about 52 °C typical, 63 °C at the worst corner.

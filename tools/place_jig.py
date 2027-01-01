@@ -38,7 +38,7 @@ BNC_X = [16 + 18 * k for k in range(6)]          # MIX L, MIX R, SUB 1, AUX 1, A
 fix = {'CN2': (6.5 + 2.54, 14.0 + 40.64, 180, 'F'),   # ribbon header on the left edge, pins along y, pin 1 at the front
                                                   # end as on the strips (their header is on the bottom side, pin 1 at
                                                   # the fader end): one flat ribbon, no twist, the stub at its right end
-       'J1': (138.0, 7.0, 0, 'F'),                # bench supply terminal, top right
+       'J1': (148.16, 6.0, 180, 'F'),             # bench supply terminal, top right; wire openings (4.6 mm side) to the board edge
        'CN1': (126.0, 8.0, 0, 'F'),               # ground spade beside it
        'JP1': (62.0, 5.0, 0, 'F'), 'JP2': (80.0, 5.0, 0, 'F'),     # GC REF (3-pin), 22R TIE (2-pin)
        'J8': (127.0, H - 0.3 - 21.02, 0, 'F')}    # MIX L balanced XLR, front edge
@@ -60,7 +60,7 @@ zones = [('power in', (90, 1, 159, 40), take('POWER IN'), 'F'),
          ('test points', (14, 60, 159, 85), take('TEST POINTS'), 'F')]
 labels = [(x, 87.2, n, 1.5) for x, n in zip(BNC_X, ('MIX L', 'MIX R', 'SUB 1', 'AUX 1', 'AUX 2', 'PFL'))]
 labels += [(127 + 3.8, 101.0, 'MIX L BAL', 1.5), (62.0, 12.5, 'GC REF', 1.2), (62.0, 14.3, '1-2 D  2-3 A', 1.0),
-           (80.0, 10.0, 'TIE 22R', 1.2), (138.0 + 5.08, 14.2, '+V   0V   -V', 1.2), (6.5, 62.5, 'RIBBON', 1.2)]
+           (80.0, 10.0, 'TIE 22R', 1.2), (138.0 + 5.08, 14.2, '-V   0V   +V', 1.2), (6.5, 62.5, 'RIBBON', 1.2)]
 place(os.path.join(PROJ, 'boards', 'jig_master_stub', 'jig_master_stub.net'), os.path.join(PROJ, 'boards', 'jig_master_stub', 'jig_master_stub.kicad_pcb'),
       dict(board=(0, 0, W, H), fix=fix, holes=corners(W, H), hole_value='M3 standoff', zones=zones, near=near,
            labels=labels, attach=True, notes=((20, 'TEST JIG MASTER STUB'), (30, 'BNC + XLR on the front edge'))))
@@ -73,7 +73,7 @@ COL_X, ROW_Y = [32 + 20 * j for j in range(4)], [24 + 11 * i for i in range(5)]
 fix = {'CN1': (W - 6.5, 14.0 + 40.64, 180, 'F'),      # ribbon header on the right edge, pin 1 at the front end: the load
                                                   # board ends the ribbon on the strips' left, the stub on their right
        'CN2': (100.0, 8.0, 0, 'F'),               # ground spade beside the header, as on a strip (and R1, the 10R tap)
-       'J1': (76.0, 7.0, 0, 'F')}                 # dummy wing-load terminal beside them: its 1 A stays off the board's ground
+       'J1': (86.16, 6.0, 180, 'F')}              # dummy wing-load terminal beside them: its 1 A stays off the board's ground
 for i, y in enumerate(ROW_Y):                     # SW1..SW20: bus i, group j; resistor R(2 + 4i + j) beside it
     for j, x in enumerate(COL_X):
         fix[f'SW{1 + 4 * i + j}'] = (x, y, 0, 'F')
@@ -84,7 +84,7 @@ zones = [('ribbon + ground', (104.4, 1, 112.4, 8), take('RIBBON'), 'F'),
          ('bus capacitance', (1, 20, 14, 80), take('BUS CAPACITANCE'), 'F'),
          ('dummy load', (60, 1, 95, 20), take('DUMMY WING LOAD'), 'F')]
 labels = [(19.0, y, n, 1.3) for y, n in zip(ROW_Y, BUSES)] + [(x + 2.0, 17.0, g, 1.3) for x, g in zip(COL_X, GROUPS)]
-labels += [(76 + 5.08, 14.2, '+V   0V   -V  LOAD', 1.1), (7.5, 18.0, '+1 nF', 1.2), (W - 7.8, 62.5, 'RIBBON', 1.2)]
+labels += [(76 + 5.08, 14.2, '-V   0V   +V  LOAD', 1.1), (7.5, 18.0, '+1 nF', 1.2), (W - 7.8, 62.5, 'RIBBON', 1.2)]
 place(os.path.join(PROJ, 'boards', 'jig_load_board', 'jig_load_board.net'), os.path.join(PROJ, 'boards', 'jig_load_board', 'jig_load_board.kicad_pcb'),
       dict(board=(0, 0, W, H), fix=fix, holes=corners(W, H), hole_value='M3 standoff', zones=zones, near=near,
            labels=labels, attach=True, notes=((20, 'TEST JIG LOAD BOARD'), (30, 'switch up = channels on the bus'))))

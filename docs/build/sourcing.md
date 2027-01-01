@@ -14,7 +14,6 @@ snapshots from aggregators; check the live page before ordering.
 | Strip C0G on 0805 pads: C7 / C41 33p, C14 / C94 / C95 100p, C37 22p (2026-10-28) | KEMET C1206C330 / C101 / C220J5GACTU | KEMET C0805C330 / C101 / C220J5GACTU | the strip's value-keyed map gave every C0G the 1206 code; these six are drawn on 0805 footprints (`gen.py` now picks by footprint) |
 | 1 µF 0805 X7R (strip) | Murata GRM21BR71H105KA12 | GRM21BR71H105KA12**L** | packaging suffix needed to order |
 | BAT54W | Nexperia BAT54W | BAT54W,115 | order code |
-| LM1084 (PSU) | TI LM1084IT-ADJ | LM1084IT-ADJ/NOPB | the orderable RoHS code |
 | LME49600 (master) | TI LME49600TS | LME49600TS/NOPB | same |
 | SS54 clamps | "SS54" / onsemi SS54 | Diodes B540C-13-F | SMC 40 V 5 A from a named maker; value text kept "SS54" |
 | S1G (PSU) | "S1G" | Diodes S1G-13-F | named maker |
@@ -124,7 +123,7 @@ Its §6 lists the codes Mouser's block left unread: re-read those at order time.
 | C&K PVA2 EE H1 1.7N V2 | 360 + spares | Mouser 0, 1,441 due 2027-03-01 | order for the console; stage A and a second strip use H3 (SS3) |
 | Vishay DG413DY-T1-E3 (SS1) | 73 | Mouser 57, 5,000 due 2026-12-25 | stage A's 5 are in stock; the console waits for the delivery |
 | Nexperia BAT54W,115 | 52 with spares | Mouser 184 | buy early |
-| TI LM1084IT-ADJ/NOPB | 2 | little stock | buy with the first order |
+| Littelfuse IXTP80N075L2 (PSU, v0.3) | 2 | 2027-01-01: [TME](https://www.tme.eu/en/details/ixtp80n075l2/tht-n-channel-transistors/ixys/) 245, $9.46 each; Mouser 79 (Findchips' figure); DigiKey none of its own | order 2-3 from TME. Drop-in fallback: Littelfuse IXTP64N10L2 (same family, pinout, 2.5-4.5 V threshold, 0.35 °C/W, 214 W at 75 °C; 100 V), Mouser 268, $23.98 (Findchips' figure), TME 0. Not the VBsemi "IXTP64N10L2-VB": another maker's part, not checked |
 | KEMET MMK5225K63J06L4BULK (2.2 µF film; FE1, replaces the obsolete WIMA MKS2C042201K00KSSD) | 114 (72 strip, 28 group, 14 master; RET1, RV7) | obsolete too; Mouser had 1,841 on 2026-10-29, 1,697 on 2026-11-04 with 7,000 on order (31 wk): worth re-checking its status before treating it as a last-time buy | buy the console's 120 in one order; no design change |
 | WIMA MKS2D031501C00KSSD (150 nF film, C48) | 24 | the 63 V code (MKS2C031501A00KSSD) has no stock anywhere; RS ~1135 of this 100 V one | swapped (below) |
 

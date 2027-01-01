@@ -240,29 +240,30 @@ reservoirs and clamps.
 
 **The layout:** two identical floating regulators. The −V one is the same circuit stacked under the +V one: its
 "output" is 0V and its return is −V, so 0V carries 4 A from both rails.
-- **The 4 A paths:** the SMPS in (J1 / J2) → chokes L1 / L2 → reservoirs → LM1084 U1 / U3 → output caps → J3.
-- **How to route them:** the HighCurrent class (POS_IN, NEG_IN, POS_LC, NEG_LC, +V, −V, 0V); DRC wants at least
+- **The 4 A paths:** the SMPS in (J1 / J2) → chokes L1 / L2 → reservoirs → MOSFETs Q1 / Q5 → sense resistors R1 / R12 → output caps → J3.
+- **How to route them:** the HighCurrent class (POS_IN, NEG_IN, POS_LC, NEG_LC, POS_S, NEG_S, +V, −V, 0V); DRC wants at least
   3 mm tracks, 4 preferred, or pours.
   - **Layers:** on both layers, stitched with via arrays: about 1 A per 0.5 mm via, so 5 or more per layer change.
-  - **The fault path:** the crowbar SCRs Q2 / Q4 short a rail to its return in a fault, through +V / 0V / −V. The
+  - **The fault path:** the crowbar SCRs Q4 / Q8 short a rail to its return in a fault, through +V / 0V / −V. The
     same copper takes that surge until the SMPS current limit acts.
 
 **The regulators**
-- **Adjust dividers (Kelvin):** the adjust divider sets each output, Vout = 1.25 × (1 + R2 / R1). R1 / R2 (and R10 /
-  R11 on −V) sit about 30 mm from U1 / U3.
-  - **R1:** take its OUT end from the regulator's OUT pin by its own track, not from the 4 A copper. Otherwise the
-    drop along that copper raises the output by the same amount.
-  - **R2:** its low end goes to the output side's return at J3, so the output is held at the console's connector.
-  - **The ADJ line:** low impedance at audio (47 µF C3 / C9 on it), so its length is harmless. Keep it off the
-    choke's field.
-- **The chokes:** L1 / L2 are horizontal toroids. Don't run the ADJ, sense or LED lines through the toroid's
+- **Output sense (Kelvin):** take the +V end of R26 and R29 from the +V copper at J3 by their own thin track, not from R1, so the
+  output is held at the console's connector. R27 and R31 (0V) and R30 (−V) go to their J3 pins the same way.
+- **Peak limiters:** R2 and Q2's emitter (R13 and Q6 on −V) read the 50 mΩ of R1 / R12. Take both straight from the resistor's
+  pads, not from the 4 A copper.
+- **Gates:** R3 / R14 sit at the MOSFETs' gates. Keep R3 to Q1 pin 1 and R14 to Q5 pin 1 as short as placed; the long part (POS_EO,
+  NEG_EO) is the driven side and may run.
+- **Sensitive nodes:** POS_FB, NEG_FB, SUM, RAMP and VREF. Keep them short and off the chokes and the 4 A copper.
+- **Bypass:** C12, C16, C20 (U4, U5, U8) straight to the supply pin; the other end to 0V (C16 to −V).
+- **The chokes:** L1 / L2 are horizontal toroids. Don't run the sense or control lines through the toroid's
   middle or close past its ends.
 
 **Crowbar sensing**
-- **The divider:** the TL431 divider (R4 / R5, R13 / R14 on −V) should sense the rail where it leaves the board.
-  Take R4's top from the +V copper at J3, not from U1's pin, so the trip point (19.1 V) is the console's voltage.
-- **The reference node:** POS_REF / NEG_REF is the TL431's high-impedance input, with C6 / C12 on it. Keep it short
-  and away from the SCR gate lines.
+- **The divider:** the TL431 divider (R6 / R7, R17 / R18 on −V) should sense the rail where it leaves the board.
+  Take R6's top from the +V copper at J3 (R17's from 0V there), so the trip point (19.1 V) is the console's voltage.
+- **The reference node:** POS_REF / NEG_REF is the TL431's high-impedance input, with C5 / C10 on it. Keep it short
+  and away from the SCR gate lines (POS_G, NEG_G).
 
 **Grounds and earth**
 - **0V star:** at J3's 0V pins (4 / 5). The SMPS returns, the reservoirs, the output caps, the divider low ends and
@@ -311,7 +312,7 @@ right up to the pads; that is part of the 4 A path.
   - **The BNCs:** their shells are GNDA here (bench instruments); route their returns back to the summers' ground,
     not across the board.
 - **GC_TIE (JP2 + 22R to GCANCEL):** short, as placed. It is the "22 Ω tie" test.
-- **Supply:** the bench supply J1 → ±VBUS (about 68 mm) feeds the four strips through the ribbon as well. Give ±VBUS
+- **Supply:** the bench supply J1 (left to right −V, 0V, +V since 2027-01-01) → ±VBUS (about 71 / 47 mm) feeds the four strips through the ribbon as well. Give ±VBUS
   wide traces (the strips draw about 0.42 A on +V in all, plus the stub and load board).
 
 ## Jig load board
@@ -321,7 +322,7 @@ right up to the pads; that is part of the 4 A path.
 - **Routing:** each bus line (MIXL / MIXR / SUB1 / AUX1 / PFL) runs as a straight spine with its switches beside it;
   GNDA as a pour or wide return.
 - **The 1 nF jumpers' ground:** must be the bus's own reference, so the added capacitance is what the test intends.
-- **±VBUS:** 42–47 mm since 2026-11-11 (the dummy-load terminal J1 sits beside the header), only if the load board takes
+- **±VBUS:** 31 / 41 mm since 2027-01-01 (the dummy-load terminal J1 sits beside the header), only if the load board takes
   supply (it passes the ribbon's) — wide. The header is on the right edge, with the spade and the 10R tap R1 beside it
   (GCANCEL 26 mm); the 1 nF jumpers are on the left edge, at the far end of the bus spines.
 
@@ -343,7 +344,7 @@ change, because nets are assigned by exact name:
 |---|---|---|---|
 | Ground | GNDA, GNDD, GNDM, PHONESGND | 0.6 mm (min 0.4 by rule) | 0.6 / 0.3 |
 | Chassis | CHASSIS | 1.5 mm | 0.8 / 0.4 |
-| HighCurrent | the PSU's 4 A paths (POS_IN, NEG_IN, POS_LC, NEG_LC, +V, −V, 0V) | 4.0 mm (min 3.0 by rule) or pours | 1.0 / 0.5 |
+| HighCurrent | the PSU's 4 A paths (POS_IN, NEG_IN, POS_LC, NEG_LC, POS_S, NEG_S, +V, −V, 0V) | 4.0 mm (min 3.0 by rule) or pours | 1.0 / 0.5 |
 | WingFeed | nets through a wing PTC (master ±VBUS, ±VBUS_L / R; jig stub) | 2.0 mm (min 1.5 by rule) | 1.0 / 0.5 |
 | Power | ±VBUS*, ±VA, ±VP, ±VM | 0.8 mm (min 0.5 by rule) | 0.8 / 0.4 |
 | LogicSupply | ±VL, +5VL | 0.4 mm | 0.6 / 0.3 |
