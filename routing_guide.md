@@ -250,21 +250,22 @@ reservoirs and clamps.
     same copper takes that surge until the SMPS current limit acts.
 
 **The regulators**
-- **Adjust dividers (Kelvin):** the adjust divider sets each output, Vout = 1.25 × (1 + R2 / R1). R1 / R2 (and R10 /
-  R11 on −V) sit about 30 mm from U1 / U3.
-  - **R1:** take its OUT end from the regulator's OUT pin by its own track, not from the 4 A copper. Otherwise the
-    drop along that copper raises the output by the same amount.
-  - **R2:** its low end goes to the output side's return at J3, so the output is held at the console's connector.
-  - **The ADJ line:** low impedance at audio (47 µF C3 / C9 on it), so its length is harmless. Keep it off the
-    choke's field.
-- **The chokes:** L1 / L2 are horizontal toroids. Don't run the ADJ, sense or LED lines through the toroid's
+- **Output sense (Kelvin):** take the +V end of R26 and R29 from the +V copper at J3 by their own thin track, not from R1, so the
+  output is held at the console's connector. R27 and R31 (0V) and R30 (−V) go to their J3 pins the same way.
+- **Peak limiters:** R2 and Q2's emitter (R13 and Q6 on −V) read the 50 mΩ of R1 / R12. Take both straight from the resistor's
+  pads, not from the 4 A copper.
+- **Gates:** R3 / R14 sit at the MOSFETs' gates. Keep R3 to Q1 pin 1 and R14 to Q5 pin 1 as short as placed; the long part (POS_EO,
+  NEG_EO) is the driven side and may run.
+- **Sensitive nodes:** POS_FB, NEG_FB, SUM, RAMP and VREF. Keep them short and off the chokes and the 4 A copper.
+- **Bypass:** C12, C16, C20 (U4, U5, U8) straight to the supply pin; the other end to 0V (C16 to −V).
+- **The chokes:** L1 / L2 are horizontal toroids. Don't run the sense or control lines through the toroid's
   middle or close past its ends.
 
 **Crowbar sensing**
-- **The divider:** the TL431 divider (R4 / R5, R13 / R14 on −V) should sense the rail where it leaves the board.
-  Take R4's top from the +V copper at J3, not from U1's pin, so the trip point (19.1 V) is the console's voltage.
-- **The reference node:** POS_REF / NEG_REF is the TL431's high-impedance input, with C6 / C12 on it. Keep it short
-  and away from the SCR gate lines.
+- **The divider:** the TL431 divider (R6 / R7, R17 / R18 on −V) should sense the rail where it leaves the board.
+  Take R6's top from the +V copper at J3 (R17's from 0V there), so the trip point (19.1 V) is the console's voltage.
+- **The reference node:** POS_REF / NEG_REF is the TL431's high-impedance input, with C5 / C10 on it. Keep it short
+  and away from the SCR gate lines (POS_G, NEG_G).
 
 **Grounds and earth**
 - **0V star:** at J3's 0V pins (4 / 5). The SMPS returns, the reservoirs, the output caps, the divider low ends and

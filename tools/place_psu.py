@@ -18,7 +18,7 @@ fix = {'Q1': (12, TOP, 0, 'F'), 'Q4': (36, TOP, 0, 'F'),          # +V MOSFET, +
        'J1': (17, BOT, 180, 'F'), 'J4': (35, BOT, 180, 'F'),      # SMPS #1 in (left), earth stud
        'J3': (75.24, BOT, 180, 'F'),                              # console out (7-way), centred between the rails
        'J2': (103, BOT, 180, 'F')}                                # SMPS #2 in (right)
-# One small zone per function, in signal order. +V rail on the left: L1 over J1, C1 under the MOSFET, then the gate and the
+# The starting layout, by function (`moves` below holds the final spots). One small zone per function, in signal order. +V rail on the left: L1 over J1, C1 under the MOSFET, then the gate and the
 # sense resistor, the crowbar beside its SCR, the output parts over J3. -V rail the same on the right. The control circuits sit
 # between the two chokes: ramp and +V amplifier, supervisor, -V amplifier with the lag and apart detectors.
 T, M, E = 5.2, 22.3, 46.2                  # top tier from T to M, lower tier from M to E
@@ -44,7 +44,43 @@ for ic, refs in {'R1': ('Q2', 'R2', 'D1', 'R4', 'R3', 'C2'), 'R12': ('Q6', 'R13'
     near.update({r: ic for r in refs})
 labels = [(19, 47.6, 'SMPS1 -  +', 1.0), (32.5, 47.6, 'EARTH', 1.0), (100.5, 47.6, 'SMPS2 -  +', 1.0),
           (60.0, 47.6, '-V  -V  0V  0V  +V  +V  E', 1.0), (56, 2.2, 'HEATSINK EDGE: INSULATE TABS', 1.0)]
+# The final spots (2027-01-01): the packed layout above is only the start. A simulated annealing moved every free part for short
+# 4 A paths, gate, feedback, bypass and sense links and few crossings, with the sensitive parts off the chokes and the sense
+# resistors and the electrolytics off the MOSFET edge (docs/decisions.md). The fixed parts stay.
+moves = {
+    'C1': (14.5, 11.5, 270, 'F'), 'C2': (11.75, 5, 180, 'F'), 'C3': (67.5, 42, 180, 'F'),
+    'C4': (59, 45.25, 180, 'F'), 'C5': (59.75, 19.25, 0, 'F'), 'C6': (85.75, 11.5, 270, 'F'),
+    'C7': (75.75, 5.75, 270, 'F'), 'C8': (48, 42, 180, 'F'), 'C9': (53.25, 45.25, 180, 'F'),
+    'C10': (98.75, 12.25, 180, 'F'), 'C11': (44, 27.75, 90, 'F'), 'C12': (35, 27, 270, 'F'),
+    'C13': (39.75, 33.75, 0, 'F'), 'C14': (55, 9.75, 0, 'F'), 'C15': (52, 14.5, 90, 'F'), 'C16': (45.5, 16, 0, 'F'),
+    'C17': (39.75, 17.25, 270, 'F'), 'C18': (72.5, 31.5, 270, 'F'), 'C19': (64, 27.25, 180, 'F'),
+    'C20': (68, 34.5, 0, 'F'), 'C21': (69.5, 22.25, 270, 'F'), 'D1': (25.25, 6.25, 90, 'F'),
+    'D2': (75.5, 43, 180, 'F'), 'D3': (35.75, 5.75, 270, 'F'), 'D4': (72.25, 6, 270, 'F'),
+    'D5': (36.5, 43, 180, 'F'), 'D6': (74.5, 26.25, 90, 'F'), 'D7': (34, 19, 270, 'F'), 'L1': (9, 35.25, 0, 'F'),
+    'L2': (105.75, 44.25, 90, 'F'), 'Q2': (29.25, 7.5, 90, 'F'), 'Q3': (48.25, 5.75, 180, 'F'),
+    'Q6': (70.5, 13.5, 90, 'F'), 'Q7': (105.25, 8, 180, 'F'), 'Q9': (53.25, 31.5, 180, 'F'),
+    'Q10': (48.25, 21.75, 270, 'F'), 'Q11': (64.5, 13.25, 180, 'F'), 'Q12': (70, 18, 90, 'F'),
+    'R1': (30, 12, 0, 'F'), 'R2': (24.5, 10.5, 90, 'F'), 'R3': (15.75, 5, 180, 'F'), 'R4': (20.5, 5, 0, 'F'),
+    'R5': (36.25, 11, 0, 'F'), 'R6': (58, 22, 180, 'F'), 'R7': (55.75, 19.5, 180, 'F'), 'R8': (52, 6.5, 270, 'F'),
+    'R9': (58.25, 11.75, 270, 'F'), 'R10': (43.25, 5, 180, 'F'), 'R11': (40, 5.75, 270, 'F'),
+    'R12': (74.75, 15.5, 270, 'F'), 'R13': (73.5, 10, 180, 'F'), 'R14': (68.25, 5, 0, 'F'),
+    'R15': (69.25, 10, 180, 'F'), 'R16': (74.5, 21, 0, 'F'), 'R17': (97, 15.5, 90, 'F'),
+    'R18': (99.5, 15.5, 270, 'F'), 'R19': (108.75, 8.25, 270, 'F'), 'R20': (106.75, 11.75, 180, 'F'),
+    'R21': (101.75, 5.75, 90, 'F'), 'R22': (98.5, 5, 180, 'F'), 'R23': (49.5, 34.5, 90, 'F'),
+    'R24': (49, 30.5, 0, 'F'), 'R25': (47.75, 28, 180, 'F'), 'R26': (53, 37.75, 180, 'F'), 'R27': (46, 36, 180, 'F'),
+    'R28': (45.75, 33.5, 180, 'F'), 'R29': (55.25, 13, 90, 'F'), 'R30': (51.75, 10.5, 270, 'F'),
+    'R31': (52, 18.5, 90, 'F'), 'R32': (32.25, 24, 90, 'F'), 'R33': (92, 28, 270, 'F'), 'R34': (89.25, 32, 90, 'F'),
+    'R35': (89.25, 26, 270, 'F'), 'R36': (86, 26.5, 180, 'F'), 'R37': (75.75, 30.5, 180, 'F'),
+    'R38': (69.75, 31, 270, 'F'), 'R39': (58, 32, 0, 'F'), 'R40': (58.75, 35.25, 270, 'F'),
+    'R41': (67.25, 31, 90, 'F'), 'R42': (67.25, 26.75, 90, 'F'), 'R43': (56.25, 36, 90, 'F'),
+    'R44': (53, 34.75, 180, 'F'), 'R45': (40.5, 13.5, 0, 'F'), 'R46': (40.5, 11, 180, 'F'),
+    'R47': (48.75, 17.5, 270, 'F'), 'R48': (48, 25.5, 0, 'F'), 'R49': (62.5, 22, 0, 'F'),
+    'R50': (65.75, 22.25, 270, 'F'), 'R51': (66, 19, 0, 'F'), 'R52': (64.75, 16.5, 180, 'F'),
+    'R53': (97, 7.5, 0, 'F'), 'U1': (60, 15.75, 0, 'F'), 'U2': (102.75, 13, 270, 'F'), 'U3': (57.75, 28.75, 0, 'F'),
+    'U4': (39.5, 28.25, 90, 'F'), 'U5': (46.5, 11.5, 180, 'F'), 'U6': (81.5, 35, 180, 'F'),
+    'U7': (85.75, 29.75, 180, 'F'), 'U8': (63, 32.75, 270, 'F'),
+}
 place(os.path.join(PROJ, 'boards', 'psu', 'psu.net'), os.path.join(PROJ, 'boards', 'psu', 'psu.kicad_pcb'),
       dict(board=(0, 0, W, H), fix=fix, holes=[(4, 4), (W - 4, 4), (4, H - 4), (W - 4, H - 4)],
-           hole_value='M3 standoff', zones=zones, near=near, grounds=(), labels=labels,
+           hole_value='M3 standoff', zones=zones, near=near, moves=moves, grounds=(), labels=labels,
            notes=((10, 'PSU REGULATOR BOARD'), (20, 'top edge: heatsink bar'), (30, 'bottom edge: wiring'))))
