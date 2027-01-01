@@ -137,6 +137,8 @@ SMPS modules, the mains wiring and the NC7 socket are chassis parts wired to the
 - **Top edge:** Q1, Q4, Q5, Q8 (TO-220) in a row, their tab backs 1.68 mm proud of the edge (2026-10-26): with the
   edge 0.3 mm inside the case's 1.63 mm front panel, they reach the heatsink through a window and a 0.25 mm pad.
   Bodies 6 mm above the board, leads pre-bent about 1 mm towards the heatsink; bolt the tabs first, solder last (2027-01-01).
+  Build board, front panel and heatsink as one unit outside the base (the solder side is out of reach inside it, and the LRS stack blocks a
+  screwdriver); it comes out the same way for service.
 - **Rails:** +V on the left, −V on the right: gate parts and sense resistor beside each MOSFET, crowbar parts beside each SCR. The shared
   control circuits sit between the two chokes.
 - **Bottom edge:** SMPS #1 in (left), earth, the 7-way console output (centre), SMPS #2 in (right). The
