@@ -59,11 +59,13 @@ SYM.update({'VRP': ('Regulator_Linear', 'LM317_TO-263'), 'VRN': ('Regulator_Line
 FP.update({'VRP': 'Package_TO_SOT_SMD:TO-263-2', 'VRN': 'Package_TO_SOT_SMD:TO-252-2'})
 MPN.update({'VRP': 'onsemi LM317D2TR4G', 'VRN': 'TI LM337KVURG3'})
 # wing PTCs MF-RX185/72 (docs/proposals/hpf_proposal.md H4, 2026-10-24): same pads as the MF-RX160/72 (kept on the jig stub), a
-# 1.24 mm wider body; hold 1.50 / 1.33 A at 40 / 50 C against a 1.25 A wing
-PTC185 = dict(fp='goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm', mpn='Bourns MF-RX185/72-0')
+# 1.24 mm wider body; hold 1.50 / 1.33 A at 40 / 50 C. On -V only since W2, below
 # +V wing PTCs MF-RX250/72 (docs/proposals/wing_power_proposal.md W2, 2026-10-25): +V has three ribbon conductors (pin 34, W1), so its
-# 2.5 A hold is 0.83 A per IDC contact (1 A rated); 10.2 mm lead spacing, its own footprint. -V keeps the MF-RX185/72.
+# 2.5 A hold is 0.83 A per IDC contact (1 A rated); 10.2 mm lead spacing, its own footprint.
 PTC250 = dict(fp='goa-console:Fuse_Bourns_MF-RX250-72_Radial_P10.16mm', mpn='Bourns MF-RX250/72-0')
+# -V (master v0.19, docs/decisions.md 2027-01-02): a wing with its two group modules takes 1.26 A typical (1.59 A with every op-amp at maximum IQ), so
+# the 185 has 5 % left at 50 C. Its spot takes either part: the 185 is fitted, the 250 goes in if the measured temperature asks for it
+PTCDUAL = dict(fp='goa-console:Fuse_Bourns_MF-RX185-72_MF-RX250-72_Radial_P5.08mm_P10.16mm', mpn='Bourns MF-RX185/72-0')
 # ceramics >= 25 V (50 V X7R; C0G 50 V) and electrolytics that fit the current footprints, filled by value before
 # build() (docs/reviews/master_group_review.md MG16; docs/reviews/strip_parts_review.md T9). Value strings keep the minimum rating
 CAP_MPN = {'100n': 'Samsung CL21B104KBCNNNC (X7R 50V)', '1u': 'Samsung CL31B105KBHNNNE (X7R 50V)',
@@ -166,7 +168,7 @@ def C(b, v, a, c):
     v = '2.2u film' if v == '2.2u' else NP_VALUE.get(v, v)
     fp = FILM_2U2 if v == '2.2u film' else NP_FP.get(v.split()[0]) if ' NP' in v else NPCAP.get(v.split()[0])
     r = ref('C'); P(b, r, 'C', v, {1: a, 2: c}, fp=fp); return r
-def CP(b, v, plus, minus): r = ref('C'); P(b, r, 'CP', v, {1: plus, 2: minus}, fp=NPCAP.get(v.split()[0])); return r
+def CP(b, v, plus, minus, **k): r = ref('C'); P(b, r, 'CP', v, {1: plus, 2: minus}, fp=NPCAP.get(v.split()[0]), **k); return r
 def D(b, anode, cathode, v='1N4148', **k): r = ref('D'); P(b, r, 'D', v, {2: anode, 1: cathode}, **k); return r
 
 # ---------------------------------------------------------------- circuit blocks (spec sections in brackets)
@@ -311,7 +313,8 @@ def phones_supply(b, ph):
         i, o, a = s + 'VPR', s + 'VP', 'VP_ADJ' + ('P' if s == '+' else 'N')
         P(b, ref('U'), key, val, {1: a, 3: i, 2: o} if s == '+' else {1: a, 2: i, 3: o})
         R(b, '180R', o, a); R(b, '1K1', a, 'GNDA')
-        CP(b, '47u 25V', *((o, 'GNDA') if s == '+' else ('GNDA', o))); P(b, ref('D'), 'DSK', 'MBR140SFT1G', dict(zip((2, 1), (o, i) if s == '+' else (i, o))))
+        # C208 (-VP) stands on the front, 11.5 mm under the panel, and the usual 47u can is 11.5 mm high: a 7 mm one, same pads (v0.19)
+        CP(b, '47u 25V', *((o, 'GNDA') if s == '+' else ('GNDA', o)), **({} if s == '+' else dict(mpn='Panasonic EEAGA1V470 (35V, 7 mm high)'))); P(b, ref('D'), 'DSK', 'MBR140SFT1G', dict(zip((2, 1), (o, i) if s == '+' else (i, o))))
     out = [R(ph, '2K2', f'PH_IN{sd}', f'PH_P{sd}') for sd in 'LR']; C(b, '100n', '+VPR', 'GNDA'); return out
 
 def routing(b, srcl, srcr, busl, busr, name):               # strip-style routing switch, off grounds the resistor

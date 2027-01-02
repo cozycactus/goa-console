@@ -30,7 +30,7 @@ frag(b, 58, 26, lambda d: frags.power_entry(d, pe[0], pe[1], pe[2], pe[3], pe[4:
 b = BL['dist'] = block('DISTRIBUTION  (PTC per wing per rail, 72 V: 2.5 A hold on +V, 1.85 A on -V; local branches VA audio, VP phones, VM meters, VL logic)')
 for w in 'LR':
     f1 = ref('F'); P(b, f1, 'PTC', 'MF-RX250/72', {1: '+VBUS', 2: f'+VBUS_{w}'}, **PTC250)   # +V: three conductors (W2)
-    f2 = ref('F'); P(b, f2, 'PTC', 'MF-RX185/72', {1: '-VBUS', 2: f'-VBUS_{w}'}, **PTC185)
+    f2 = ref('F'); P(b, f2, 'PTC', 'MF-RX185/72', {1: '-VBUS', 2: f'-VBUS_{w}'}, **PTCDUAL)   # takes the 250 too
     chain(b, '+VBUS', [('s', f1)], f'+VBUS_{w}'); chain(b, '-VBUS', [('s', f2)], f'-VBUS_{w}')
 # VA: anti-surge 0805 for the PSU-lead hot-plug pulse; VP: 2512, a mono plug in the phones jack can hold an LME49600
 # at its current limit, DC, through one of these (docs/reviews/master_group_review.md MG11 / MG17)

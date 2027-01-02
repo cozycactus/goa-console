@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/home/claude/goa-console/boards/master/master.kicad_sch")
-		(date "2027-01-02T15:21:12")
+		(source "/private/tmp/claude-501/s/718345751295/scratchpad/pr16/repo/boards/master/master.kicad_sch")
+		(date "2027-01-02T19:23:09")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -41043,7 +41043,7 @@
 			(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
 			(fields
 				(field
-					(name "MPN") "Nichicon UPW1J470MPD (63V)")
+					(name "MPN") "Panasonic EEAGA1V470 (35V, 7 mm high)")
 				(field
 					(name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
 				(field
@@ -41060,7 +41060,7 @@
 			)
 			(property
 				(name "MPN")
-				(value "Nichicon UPW1J470MPD (63V)")
+				(value "Panasonic EEAGA1V470 (35V, 7 mm high)")
 			)
 			(property
 				(name "Sheetname")
@@ -41400,12 +41400,12 @@
 		(comp
 			(ref "F2")
 			(value "MF-RX185/72")
-			(footprint "goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm")
+			(footprint "goa-console:Fuse_Bourns_MF-RX185-72_MF-RX250-72_Radial_P5.08mm_P10.16mm")
 			(fields
 				(field
 					(name "MPN") "Bourns MF-RX185/72-0")
 				(field
-					(name "Footprint") "goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm")
+					(name "Footprint") "goa-console:Fuse_Bourns_MF-RX185-72_MF-RX250-72_Radial_P5.08mm_P10.16mm")
 				(field
 					(name "Datasheet")
 				)
@@ -41520,12 +41520,12 @@
 		(comp
 			(ref "F4")
 			(value "MF-RX185/72")
-			(footprint "goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm")
+			(footprint "goa-console:Fuse_Bourns_MF-RX185-72_MF-RX250-72_Radial_P5.08mm_P10.16mm")
 			(fields
 				(field
 					(name "MPN") "Bourns MF-RX185/72-0")
 				(field
-					(name "Footprint") "goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm")
+					(name "Footprint") "goa-console:Fuse_Bourns_MF-RX185-72_MF-RX250-72_Radial_P5.08mm_P10.16mm")
 				(field
 					(name "Datasheet")
 				)

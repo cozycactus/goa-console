@@ -6327,7 +6327,7 @@
 },
 {
 "ref": "J2",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Insert TRS switched",
 "x": 29.16,
 "y": 6.28,
@@ -6373,7 +6373,7 @@
 },
 {
 "ref": "J5",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Direct out TRS",
 "x": 8.84,
 "y": 26.28,
@@ -6441,7 +6441,7 @@
 },
 {
 "ref": "J1",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Line in TRS",
 "x": 8.84,
 "y": 6.28,

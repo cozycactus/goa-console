@@ -85,8 +85,8 @@ FIX = {
  # F3 found no spot in its row (R121 / R123 / R122 above, the edge channel) and stands vertical by the right edge,
  # pads (69.5, 234.17) / (69.5, 244.33), courtyard x 67.6-71.4, on the wing supply's way down to CN3. MOVES takes it 1.75 mm
  # lower after packing (2027-01-02; a changed spot here re-packs R19)
- 'F1': (18.33, 186.75, 0, 'B'), 'F2': (14.435, 192.445, 0, 'B'),
- 'F3': (69.5, 234.17, 270, 'B'), 'F4': (68.74, 192.445, 0, 'B'),
+ 'F1': (18.33, 186.75, 0, 'B'), 'F02': (14.435, 192.445, 0, 'B'),
+ 'F3': (69.5, 234.17, 270, 'B'), 'F04': (68.74, 192.445, 0, 'B'),       # F02 / F04: ghosts of F2 / F4 as they were until 2027-01-02, for the packer
 }
 for k, (l, r) in enumerate(zip(mL, mR)):      # D28..D49 / D56..D77 in ladder order: -20 dB at the bottom, +18 dB at the top
     FIX[l] = led(18.0, 422.0 - 5.0 * k); FIX[r] = led(60.6, 422.0 - 5.0 * k)
@@ -135,6 +135,7 @@ for k, rc, df, n, u, fly in (('K1', 'R46', 'D4', 'MAIN_L', 'U7', ('10', '11', 'D
     GHOSTS[rc] = ('390R', FPN['R137'], {'1': ('R50', '1'), '2': k + '_COIL'}); GHOSTS[df] = ('1N4148', FPN['D22'], {'1': k + '_COIL', '2': ('Q1', '3')})
     NEAR.update({k: u, rc: k, df: k})
     AS_BEFORE.update({('CN5', fly[0]): (k, '3'), ('CN5', fly[1]): (k, '6'), (fly[2], '3'): (k, '3'), (fly[3], '3'): (k, '6')})
+for w, g in (('L', 'F02'), ('R', 'F04')): GHOSTS[g] = ('MF-RX185/72', 'goa-console:Fuse_Bourns_MF-RX185-72_Radial_P5.08mm', {'1': '-VBUS', '2': '-VBUS_' + w})
 AS_BEFORE[('Q1', '2')] = ('Q6', '2')                 # QG in Q1's emitter (v0.15): the packer reads it on GNDD, as before
 # balanced outputs: each DRV135 with its 1u caps, then the place of its relay; then the phones relay (no driver of its own)
 # the EXT receivers' followers (OPA1656 in the EXT block) and the parts recorded beside them
@@ -226,6 +227,10 @@ CS4B = {'D79': (16.0, 123.75, 0, 'F'), 'D80': (20.25, 123.75, 0, 'F'), 'D81': (2
         'D97': (62.5, 123.75, 0, 'F'), 'D98': (54.75, 130.0, 0, 'B'), 'D99': (63.5, 126.25, 0, 'B'),
         'D100': (66.5, 117.25, 90, 'F'), 'D101': (67.75, 126.25, 0, 'B'), 'D102': (63.5, 130.0, 90, 'B')}
 MOVES['F3'] = (69.5, 235.92, 270, 'B')               # 2027-01-02: the body clears H3's M3 head and a 7 mm washer (4.0 mm from the hole's centre, was 2.3)
+# -V wing PTCs on a footprint that takes the MF-RX185/72 or the MF-RX250/72 (2027-01-02, docs/decisions.md): 18.3 mm wide, too wide for the row at J1.
+# F1 goes 2.7 mm up, F2 takes the row under it (5.15 mm between their mid-planes, 5.7 before); F4 stands below F3, on the same wing supply's way to CN3
+FPTC = {'F2': (19.3, 189.2, 0, 'B'), 'F4': (72.3, 255.2, 270, 'B')}   # placed by MOVES alone; the packer sees the ghosts F02 / F04 at the old spots
+MOVES.update({**FPTC, 'F1': (23.4, 184.05, 0, 'B')})
 MOVES.update(CS4B)                                   # D90 stood under H1's screw head until 2027-01-02 (body 2.6 mm from the hole's centre, now 3.4)
 # CS4c (docs/proposals/cs4c_proposal.md): the 22R inside each DRV135 loop at its output pin, placed by MOVES alone (never packed)
 CS4C = {'R222': (10.25, 163.5, 0, 'B'), 'R223': (6.0, 168.5, 0, 'B'), 'R224': (37.0, 174.5, 0, 'F'),
@@ -290,7 +295,7 @@ AS_BEFORE.update({('R3', '2'): ('U26', '8'), ('C3', '1'): ('U26', '8'), ('R4', '
                   ('U26', '3'): ('R129', '1'), ('U26', '5'): ('R133', '1'), ('C141', '1'): ('R129', '1'), ('C148', '1'): ('R133', '1')})
 for z in ZONES: z[2][:] = [r for r in z[2] if r not in CS4C and r not in CS7 and r not in CLICKS and r not in RV9B and r not in OMUTE and r not in V9]   # their drivers' blocks list them too
 place(os.path.join(PROJ, 'boards', 'master', 'master.net'), os.path.join(PROJ, 'boards', 'master', 'master.kicad_pcb'),
-      dict(board=(0, MAIN_Y0, W, MAIN_Y1), fix=FIX, moves=MOVES, moves_only=tuple(CS4B) + tuple(CS4C) + tuple(CS7) + tuple(D13) + tuple(CLICKS) + tuple(RV9B) + tuple(OMUTE) + tuple(V9), wire=tuple(CS4C) + ('C194', 'C195'), attach_as={'R69': ('output', 'U13', '1'), 'R80': ('output', 'U13', '7')}, turns=TURNS, unseen=tuple(OMUTE) + tuple(V9), pack_as=AS_BEFORE, ghosts=GHOSTS, layers=4, rails=(0.5, 6.5), holes=HOLES, zones=ZONES, near=NEAR, notes=NOTES,
+      dict(board=(0, MAIN_Y0, W, MAIN_Y1), fix=FIX, moves=MOVES, moves_only=tuple(FPTC) + tuple(CS4B) + tuple(CS4C) + tuple(CS7) + tuple(D13) + tuple(CLICKS) + tuple(RV9B) + tuple(OMUTE) + tuple(V9), wire=tuple(CS4C) + ('C194', 'C195'), attach_as={'R69': ('output', 'U13', '1'), 'R80': ('output', 'U13', '7')}, turns=TURNS, unseen=tuple(OMUTE) + tuple(V9), pack_as=AS_BEFORE, ghosts=GHOSTS, layers=4, rails=(0.5, 6.5), holes=HOLES, zones=ZONES, near=NEAR, notes=NOTES,
            grounds=('GNDA', 'GNDD', 'GNDM', 'PHONESGND', 'CHASSIS'), silk_text_off=('K',), hole_value='M3 standoff 11.5 mm',
            attach=True, keepout=[(0, 186, EL, 299), (ER, 186, W, 299),
                                  (21.0, 202.2, 58.0, 220.0, 'B')]))     # J1's wire entries (its +y face): room for the wires

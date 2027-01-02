@@ -124,6 +124,19 @@ footprint('LED_D3.0mm-3_P2.00mm',
           'LED, 3 mm round, 3 leads at 2.0 mm (Kingbright WP3VEGW red / green bicolour, common cathode on pin 2), https://www.kingbrightusa.com/images/catalog/SPEC/WP3VEGW.pdf',
           'LED 3mm bicolor bi-color 3 pin', b, (P2, -3.2), (P2, 3.2), model=False)
 
+# ---- MF-RX185/72 or MF-RX250/72 on one spot (the master's -V wing fuses, docs/decisions.md 2027-01-02): both bodies centred, the 250's
+# holes 10.16 apart (pin 1 at the origin), the 185's 5.08 apart between them; each pin has two pads, 2.54 apart (0.54 mm of bare board between
+# them: join them with a track). Outline and courtyard are the 250's; the inner fab line is the 185's width.
+P = 10.16
+b = pad(1, 0, 0, 2.0, 1.1, 'rect') + pad(1, 2.54, 0, 2.0, 1.1, 'rect') + pad(2, 7.62, 0, 2.0, 1.1) + pad(2, P, 0, 2.0, 1.1)
+c, a5, a8 = P / 2, 17.84, 15.18
+b += rect('F.Fab', c - a5 / 2, -1.55, c + a5 / 2, 1.55, 0.1) + rect('F.Fab', c - a8 / 2, -1.55, c + a8 / 2, 1.55, 0.1)
+b += rect('F.SilkS', c - a5 / 2 - 0.12, -1.67, c + a5 / 2 + 0.12, 1.67, 0.12)
+b += rect('F.CrtYd', c - a5 / 2 - 0.25, -1.9, c + a5 / 2 + 0.25, 1.9, 0.05)
+footprint('Fuse_Bourns_MF-RX185-72_MF-RX250-72_Radial_P5.08mm_P10.16mm',
+          'Bourns MF-RX185/72 (inner holes, 5.1 mm) or MF-RX250/72 (outer holes, 10.2 mm) radial PTC resettable fuse, 72 V, 1.85 / 2.5 A hold, https://www.bourns.com/docs/product-datasheets/mf-rx72.pdf',
+          'PTC polyfuse resettable Bourns MF-RX dual pitch', b, (c, -3.0), (c, 3.0))
+
 # ---- Neutrik NJ6FD-V: KiCad's footprint with the SN pad 2.4 instead of 3.0 mm (Ruslan, 2027-01-02). KiCad's SN copper
 # reaches 0.015 mm into the 1.6 mm peg hole 2.285 mm away; 2.4 leaves 0.285 mm of copper-to-hole clearance (2.5: 0.235, under
 # the 0.25 rule) and a 0.6 mm ring around the 1.2 mm hole. Same name, so the 3D model and every tool find it.
