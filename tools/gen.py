@@ -42,7 +42,7 @@ POTB = 'Alpha RD901F-40-15R1-B10K-0CD (centre detent)'
 # front-panel jacks (Eurorack-style 12U panel, no rear apron): vertical, all-plastic (PA shell, POM cap) = isolated.
 # A 1/4" plug goes ~30 mm deep, so the jacks sit on their own board ~24 mm under the panel (the main board is at
 # 11.5 mm), joined to the main board by a 10-way IDC ribbon: CN3 (main board, bottom side) <-> CN5 (jack board).
-JACK_V = 'Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical'; JACK_V_MPN = 'Neutrik NJ6FD-V'
+JACK_V = 'goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical'; JACK_V_MPN = 'Neutrik NJ6FD-V'
 # ribbon conductor = pin number: each pair adjacent, grounds between input, send, return and direct out
 LINK = {1: 'IN_T', 2: 'IN_R', 3: 'GNDA', 4: 'SEND', 5: 'GNDA', 6: 'RET_RAW', 7: 'GNDA', 8: 'DO_T', 9: 'DO_R', 10: 'GNDA'}
 POT2A = 'Alpha RD902F-40-15R1-A10K (dual, log)'

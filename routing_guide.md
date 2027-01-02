@@ -198,7 +198,7 @@ reservoirs and clamps.
   - **Where:** keep them on their edge keep-outs.
 - **Rails:** ±VA (52 / 50 pads, about 720 mm), ±VM (meters, 517–566 mm), ±VP (phones, 219–251 mm). In the corridor,
   with branches on F.Cu / B.Cu. ±VPR (78 / 49 mm) runs from the 2R2s R3 / R4 and C3 / C4 to the ±VP regulators.
-- **±VP regulators:** U54 (LM317, back, 22 / 241) and U55 (LM337, front, 55 / 208). Give each tab about 6 cm² of copper or more (a guess, bench). The tabs
+- **±VP regulators:** C209 (100n, back, 33.4 / 244.4) is U54's input capacitor: +VPR goes through its pad to U54 pin 3. U54 (LM317, back, 22 / 241) and U55 (LM337, front, 55 / 208). Give each tab about 6 cm² of copper or more (a guess, bench). The tabs
   are different nets: U54's is +VP, U55's is −VPR, its −17 V input; don't join U55's to −VP or ground. Keep the set resistors R277–R280 tight to
   the regulators; their grounds and the 47 µF's are GNDA.
 - **Grounds:** the star joins GNDA, GNDD, GNDM and PHONESGND through NT1–NT4 (x 33–46, y 208–220).
@@ -379,8 +379,8 @@ they are written general first:
 
   Thirteen rules in all on these boards, eight on the 2-layer ones.
 
-On today's placement, DRC is unchanged with the rules: 0 violations on the main and jig boards, and only the NJ6FD-V
-footprint's own items on the jack boards.
+On today's placement, DRC is unchanged with the rules: 0 violations on the main, jack and jig boards (the jack
+boards since 2027-01-02: the NJ6FD-V's SN pad is 2.4 mm).
 
 ## Fab limits and outputs (2026-10-27)
 
@@ -403,7 +403,7 @@ minimum).
   - DRC with zones refilled and schematic parity;
   - `route_check.py`;
   - it refuses on any DRC violation, parity issue, unrouted connection or route_check ERR. The footprint-internal
-    items listed in its `KNOWN` are accepted: the NJ6FD-V jacks, the PSU's overhanging TO-220s.
+    items listed in its `KNOWN` are accepted: the PSU's overhanging TO-220s.
 - **The files:**
   - Gerbers with every copper layer;
   - Excellon drill, PTH and NPTH separate, with maps;

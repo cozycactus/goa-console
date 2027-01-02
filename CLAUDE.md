@@ -22,12 +22,12 @@ Where the detail lives (all moved out of this file on 2026-10-28, text unchanged
 - `docs/tooling.md` — the verify loop, placer, footprints / 3D models, routing rules, route_check, check_all, fab_out.
 - `docs/decisions.md` — every decision in full, with reasons, rejected alternatives and dates; `docs/decisions_summary.md` — the same decisions, one line each (read it before any design change).
 - `docs/verification_log.md` — every check run after every change.
-- `console_architecture.md` (v3.2), `channel_strip_schematic_spec.md` (v5.7), `master_section_spec.md` (v0.17),
+- `console_architecture.md` (v3.2), `channel_strip_schematic_spec.md` (v5.7), `master_section_spec.md` (v0.18),
   `test_jig_spec.md` (v0.11), `psu_spec.md` (v0.3) — authoritative specs. `routing_guide.md` for Ruslan's routing.
 - `boards/<name>/` — each of the nine KiCad projects in its own folder (schematic, board, `.kicad_pro`, `.kicad_dru`, `.net`, `_intended.json`, `_parts.json`, its `*_sheets/` and the two lib tables); the project libraries (`goa-console.pretty`, `.3dshapes`, `.kicad_sym`) stay in the root, reached as `${KIPRJMOD}/../../`. Tools are run from the repository root.
 - `docs/proposals/`, `docs/reviews/`, `docs/studies/`, `docs/build/` — the design record (out of the root since 2026-11-09; the live specs above stay there with the KiCad projects). `bom/` — BOM exports and order lists. `pdf/` — schematic PDFs.
 
-## Current state (2027-01-01)
+## Current state (2027-01-02)
 
 | Board | Rev | Parts | Pins | Outline (mm) | Layers | Placement |
 |---|---|---|---|---|---|---|
@@ -35,14 +35,14 @@ Where the detail lives (all moved out of this file on 2026-10-28, text unchanged
 | `jack_board` (×24) | " | 8 | 32 | 38 × 43 (y 0–43) | 2 | done |
 | `group` (×4) | rev 0.12 + CS2b / CS4b / CS4c / CS6 / CS10 / RV7 | 292 + 6 | 807 | 38 × 349.5 (y 94.5–444) | 4 | done |
 | `group_jack_board` (×4) | " | 11 | 60 | 38 × 93.5 | 2 | done |
-| `master` | master v0.17 | 677 + 7 | 1911 | 78.6 × 331.5 (y 112.5–444) | 4 | done |
+| `master` | master v0.18 | 678 + 7 | 1913 | 78.6 × 331.5 (y 112.5–444) | 4 | done |
 | `master_jack_board` | " | 16 | 92 | 78.6 × 111.5 | 2 | done |
 | `jig_master_stub` | jig v0.11 | 144 + 4 | 365 | 160 × 125 | 2 | done |
 | `jig_load_board` | " | 50 + 4 | 153 | 120 × 85 | 2 | done |
 | `psu` | PSU v0.3 | 107 + 4 | 264 | 120 × 60 | 2 | done |
 
-Every board is its schematic's project board, so parity DRC runs in place; all nine: 0 DRC violations (jack boards
-only the NJ6FD-V footprint's own items), 0 parity issues, every footprint linked to its symbol (1634 / 1634).
+Every board is its schematic's project board, so parity DRC runs in place; all nine: 0 DRC violations (the PSU
+only its known TO-220 silkscreen warnings), 0 parity issues, every footprint linked to its symbol (1635 / 1635).
 Last `check_all.py --full`: 72 / 72 on macOS 2026-11-11 (KiCad 10.0.7, ngspice 46; Linux runs stop one short, panel_fab
 needs the macOS Arial Narrow). sim_netlist 45/45, sim_console 108/108, check_bus clean.
 

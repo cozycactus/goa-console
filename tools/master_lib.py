@@ -305,13 +305,14 @@ def phones_supply(b, ph):
     """+-VP for the phones amplifiers, 8.94 V (docs/proposals/phones_safety_proposal.md, 2027-01-01): an amplifier stuck at a rail puts half the
     voltage and a third of the energy into the headphones. An LM317 and an LM337 behind R3 / C3 and R4 / C4; the diodes empty the output
     capacitors when a bus is shorted. Then a 2K2 per side in the amplifier's + input (returned, L and R): CRS swings to +-15 V, past these rails, and the
-    OPA1612's input clamps take 10 mA. Made last."""
+    OPA1612's input clamps take 10 mA. Made last, and after it 100n at the LM317's input:
+    C3 is 45 mm away, and onsemi asks for an input capacitor there (U55 has C4 at 9 mm)."""
     for s, key, val in (('+', 'VRP', 'LM317'), ('-', 'VRN', 'LM337')):
         i, o, a = s + 'VPR', s + 'VP', 'VP_ADJ' + ('P' if s == '+' else 'N')
         P(b, ref('U'), key, val, {1: a, 3: i, 2: o} if s == '+' else {1: a, 2: i, 3: o})
         R(b, '180R', o, a); R(b, '1K1', a, 'GNDA')
         CP(b, '47u 25V', *((o, 'GNDA') if s == '+' else ('GNDA', o))); P(b, ref('D'), 'DSK', 'MBR140SFT1G', dict(zip((2, 1), (o, i) if s == '+' else (i, o))))
-    return [R(ph, '2K2', f'PH_IN{sd}', f'PH_P{sd}') for sd in 'LR']
+    out = [R(ph, '2K2', f'PH_IN{sd}', f'PH_P{sd}') for sd in 'LR']; C(b, '100n', '+VPR', 'GNDA'); return out
 
 def routing(b, srcl, srcr, busl, busr, name):               # strip-style routing switch, off grounds the resistor
     sw = ref('SW'); a, c = f'RT_{sw}A', f'RT_{sw}B'
@@ -377,8 +378,8 @@ def stereo_in(b, name, outl, outr, label=None):            # two jacks, R normal
 # on a jack board under the panel, joined to the main board by an IDC ribbon (as the strip, spec 16.4).
 jackboard = None                # None: jacks go on this board; a list: they are collected for the jack board
 LINK_SIZES = (5, 8, 10, 13, 20)  # 2 x n IDC headers; never 2 x 17, the bus ribbon's size
-JB_FP = {'JACK': 'Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical',
-         'JACKSW': 'Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical',
+JB_FP = {'JACK': 'goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical',
+         'JACKSW': 'goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical',
          'XLR3': 'Connector_Audio:Jack_XLR_Neutrik_NC3MAV_Vertical'}
 JB_MPN = {'JACK': 'Neutrik NJ6FD-V', 'JACKSW': 'Neutrik NJ6FD-V', 'XLR3': 'Neutrik NC3MAV'}
 

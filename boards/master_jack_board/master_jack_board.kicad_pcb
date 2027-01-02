@@ -87,11 +87,11 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "144b8125-3db1-4dbc-898e-2c096352ed51")
 		(at 41 66.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J6"
 			(at -9 5.72 0)
@@ -496,7 +496,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -532,11 +532,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "1df6b378-2bb3-4840-9822-5ac46b837b5e")
 		(at 60 6.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J2"
 			(at -9 5.72 0)
@@ -942,7 +942,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -979,11 +979,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "5c41e20d-87ec-4c8c-8a6a-2780d747d082")
 		(at 41 26.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J10"
 			(at 0 -3.28 0)
@@ -1388,7 +1388,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -1424,11 +1424,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "805bbe3a-5045-400f-94bc-da6de7962cb4")
 		(at 41 86.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J12"
 			(at 0 -3.28 0)
@@ -1833,7 +1833,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -1869,11 +1869,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "89552759-ad38-4df2-9a13-787b162507fd")
 		(at 60 66.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J7"
 			(at -9 5.72 0)
@@ -2278,7 +2278,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -3193,11 +3193,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "9f156257-79d4-44e2-bbcd-76ed33e5aae8")
 		(at 41 46.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J8"
 			(at -9 5.72 0)
@@ -3603,7 +3603,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -5600,11 +5600,11 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "c1c1412e-2180-4682-9d86-0bbe5f6e74e9")
 		(at 60 26.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J11"
 			(at 0 -3.28 0)
@@ -6009,7 +6009,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -6045,11 +6045,11 @@
 			)
 		)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "dd1522f7-d528-4f5d-8a81-d6aff6f43232")
 		(at 60 46.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J9"
 			(at -9 5.72 0)
@@ -6455,7 +6455,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
@@ -6593,11 +6593,11 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
+	(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical"
 		(layer "F.Cu")
 		(uuid "fd1a8380-8b1b-42f8-b807-a30e31d91150")
 		(at 41 6.28)
-		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v")
+		(descr "6.35mm (1/4 in) Vertical Jack, 3 x switching (normalling) stereo jack (T/TN/R/RN/S/SN), https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm")
 		(tags "neutrik jack vertical")
 		(property "Reference" "J1"
 			(at -9 5.72 0)
@@ -7003,7 +7003,7 @@
 		)
 		(pad "SN" thru_hole circle
 			(at -4.45 10.17 180)
-			(size 3 3)
+			(size 2.4 2.4)
 			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)

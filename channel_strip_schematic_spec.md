@@ -866,7 +866,7 @@ AI scope: component placement only. Ruslan routes copper and pours grounds in Ki
 
 | Ref | Part | Footprint | Notes |
 |-----|------|-----------|-------|
-| J1, J2, J5 | Neutrik NJ6FD-V | `Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical` | On the panel, **on the jack board** (§16.4): a 1/4" plug goes ~30 mm deep, too deep for the main board's 11.5 mm gap. All plastic, isolated; panel hole 12 mm, panel 1.2–1.5 mm. |
+| J1, J2, J5 | Neutrik NJ6FD-V | `goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical` (KiCad's, SN pad 2.4 mm) | On the panel, **on the jack board** (§16.4): a 1/4" plug goes ~30 mm deep, too deep for the main board's 11.5 mm gap. All plastic, isolated; panel hole 12 mm, panel 1.2–1.5 mm. |
 | RV1 | Bourns PTB0143-2010BPA103 | `goa-console:Potentiometer_Bourns_PTB0143_Slide_100mm` | 100 mm, A10K; pin 1 (ground end) to the operator. BP lever: 8.0 × 1.3 mm flat blade, 10 mm above the cover (5.0 mm above the panel). Cap: Sifam LK110 with tang 01 (8.0 × 1.2, socket 4.0 deep, so it sits 1.0 mm above the panel; 26 along the travel × 11.6 × 10), the Delta's own "SIF low profile" fader knob: RS 281-7197 (black), coloured from pot4audio / D&R; try two on a real blade first (the BP thickness is not dimensioned, the socket is 1.2). The AP 4 mm-fork audio codes are not sold (factory order, MOQ ~800), and no stocked 100 mm A10K fader with a 4 mm lever exists (2026-10-23, `docs/build/panel_parts_drawings.md`). |
 | RV2–RV7 | Alpha RD901F-40, A10K | `Potentiometer_THT:Potentiometer_Alpha_RD901F-40-00D_Single_Vertical` | Pin 1 = AGND (A-law runs from pin 1). |
 | RV9–RV11, RV13, RV15 | Alpha RD901F-40-15R1-B10K-0CD | same | 10K linear, centre detent (Alpha spec SP26020021). In stock 2026-10-22 as Alpha 9 mm vertical linear "centre notch" 10K (Cedist / Amplified Parts R-VAV-B10K-CN), but with a 1/4" (6.35 mm) shaft: knobs must match. |
@@ -906,9 +906,9 @@ the panel's top edge), placement only:
 | Main | `channel_strip.kicad_pcb` | 38 × 400 mm, y 44–444 | 11.5 mm | 325 + 6 M3 holes (11.5 mm standoffs) |
 | Jack | `jack_board.kicad_pcb` | 38 × 43 mm, y 0–43 | 24.0 mm (the NJ6FD-V body) | 6 + 2 M3 holes |
 
-DRC with `--schematic-parity`, both boards: 0 parity issues. The main board has no violations at all;
-the jack board has only 6 hole-clearance + 6 solder-mask items inside KiCad's NJ6FD-V footprint (the
-SN pad sits close to the footprint's own locating peg). Plus unrouted connections. Silkscreen
+DRC with `--schematic-parity`, both boards: 0 parity issues. No violations at all; the jack board's 12
+items inside KiCad's NJ6FD-V footprint went on 2027-01-02, when its SN pad became 2.4 mm (`goa-console.pretty`; KiCad's 3.0 mm
+ran into the hole of the jack's own locating peg). Plus unrouted connections. Silkscreen
 references are 1.0 mm text (0.8 until the fab limits of 2026-10-27), each placed by the script at the nearest spot clear of pads, silk, other
 references, other parts' courtyards and the edge. The bus header CN1 is turned 180° (pin 1 at
 y 345.6, same pin field x 31.46/34, y 305–345.6), so its pin-1 arrow stays on the board. The Ø switch moved from the jack row to the main board, right
