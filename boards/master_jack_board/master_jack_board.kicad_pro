@@ -735,19 +735,19 @@
       },
       {
         "netclass": "Entry",
-        "pattern": "/CRL_XN"
+        "pattern": "/CRL_N"
       },
       {
         "netclass": "Entry",
-        "pattern": "/CRL_XP"
+        "pattern": "/CRL_P"
       },
       {
         "netclass": "Entry",
-        "pattern": "/CRR_XN"
+        "pattern": "/CRR_N"
       },
       {
         "netclass": "Entry",
-        "pattern": "/CRR_XP"
+        "pattern": "/CRR_P"
       },
       {
         "netclass": "Entry",
@@ -767,27 +767,27 @@
       },
       {
         "netclass": "Entry",
-        "pattern": "/MAIN_L_XN"
+        "pattern": "/MAIN_L_N"
       },
       {
         "netclass": "Entry",
-        "pattern": "/MAIN_L_XP"
+        "pattern": "/MAIN_L_P"
       },
       {
         "netclass": "Entry",
-        "pattern": "/MAIN_M_XN"
+        "pattern": "/MAIN_M_N"
       },
       {
         "netclass": "Entry",
-        "pattern": "/MAIN_M_XP"
+        "pattern": "/MAIN_M_P"
       },
       {
         "netclass": "Entry",
-        "pattern": "/MAIN_R_XN"
+        "pattern": "/MAIN_R_N"
       },
       {
         "netclass": "Entry",
-        "pattern": "/MAIN_R_XP"
+        "pattern": "/MAIN_R_P"
       },
       {
         "netclass": "Entry",

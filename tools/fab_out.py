@@ -19,9 +19,6 @@ KC = os.environ.get('KC', '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cl
 KPY = os.environ.get('KPY', '/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3')
 # DRC items that belong to a footprint as designed, not to the layout: (violation type, regex for the footprint refs)
 KNOWN = {
-    'jack_board': [('hole_clearance', r'^J\d+$'), ('solder_mask_bridge', r'^J\d+$')],       # KiCad's NJ6FD-V footprint
-    'group_jack_board': [('hole_clearance', r'^J\d+$'), ('solder_mask_bridge', r'^J\d+$')],
-    'master_jack_board': [('hole_clearance', r'^J\d+$'), ('solder_mask_bridge', r'^J\d+$')],
     'psu': [('silk_edge_clearance', r'^(Q1|Q4|Q5|Q8)$')],  # the TO-220s overhang the edge onto the heatsink (PC1)
 }
 

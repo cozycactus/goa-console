@@ -124,4 +124,22 @@ footprint('LED_D3.0mm-3_P2.00mm',
           'LED, 3 mm round, 3 leads at 2.0 mm (Kingbright WP3VEGW red / green bicolour, common cathode on pin 2), https://www.kingbrightusa.com/images/catalog/SPEC/WP3VEGW.pdf',
           'LED 3mm bicolor bi-color 3 pin', b, (P2, -3.2), (P2, 3.2), model=False)
 
+# ---- Neutrik NJ6FD-V: KiCad's footprint with the SN pad 2.4 instead of 3.0 mm (Ruslan, 2027-01-02). KiCad's SN copper
+# reaches 0.015 mm into the 1.6 mm peg hole 2.285 mm away; 2.4 leaves 0.285 mm of copper-to-hole clearance (2.5: 0.235, under
+# the 0.25 rule) and a 0.6 mm ring around the 1.2 mm hole. Same name, so the 3D model and every tool find it.
+# Written from KiCad's own file; without KiCad's library (or $KICAD10_FOOTPRINT_DIR) the committed file stays.
+NJ6 = 'Jack_6.35mm_Neutrik_NJ6FD-V_Vertical'
+src = next((p for p in (os.path.join(d, 'Connector_Audio.pretty', NJ6 + '.kicad_mod') for d in
+                        (os.environ.get('KICAD10_FOOTPRINT_DIR', ''), '/usr/share/kicad/footprints',
+                         '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints')) if os.path.exists(p)), None)
+if src:
+    s = open(src).read()
+    for old, new in (('(pad "SN" thru_hole circle\n\t\t(at -4.45 10.17 180)\n\t\t(size 3 3)', '(pad "SN" thru_hole circle\n\t\t(at -4.45 10.17 180)\n\t\t(size 2.4 2.4)'),
+                     ('https://www.neutrik.com/en/product/nj6fd-v"', 'https://www.neutrik.com/en/product/nj6fd-v; KiCad footprint, SN pad 2.4 mm"'),
+                     (f'${{KICAD10_3DMODEL_DIR}}/Connector_Audio.3dshapes/{NJ6}.step', f'${{KIPRJMOD}}/../../goa-console.3dshapes/{NJ6}.wrl')):
+        if s.count(old) != 1: raise SystemExit(f'KiCad changed {NJ6}: {old!r} found {s.count(old)} times')
+        s = s.replace(old, new)
+    open(os.path.join(OUT, NJ6 + '.kicad_mod'), 'w').write(s)
+else: print('KiCad library not found:', NJ6, 'left as committed')
+
 print('wrote', sorted(os.listdir(OUT)))

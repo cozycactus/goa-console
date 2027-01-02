@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/Users/ruslanmigirov/projects/goa-console/boards/group_jack_board/group_jack_board.kicad_sch")
-		(date "2026-11-09T20:03:57")
+		(source "/home/claude/goa-console/boards/group_jack_board/group_jack_board.kicad_sch")
+		(date "2027-01-02T15:16:04")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -351,12 +351,12 @@
 		(comp
 			(ref "J1")
 			(value "SUB insert")
-			(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+			(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 			(fields
 				(field
 					(name "MPN") "Neutrik NJ6FD-V")
 				(field
-					(name "Footprint") "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+					(name "Footprint") "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -420,12 +420,12 @@
 		(comp
 			(ref "J2")
 			(value "Sub out TRS")
-			(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+			(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 			(fields
 				(field
 					(name "MPN") "Neutrik NJ6FD-V")
 				(field
-					(name "Footprint") "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+					(name "Footprint") "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -483,12 +483,12 @@
 		(comp
 			(ref "J3")
 			(value "Aux out TRS")
-			(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+			(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 			(fields
 				(field
 					(name "MPN") "Neutrik NJ6FD-V")
 				(field
-					(name "Footprint") "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+					(name "Footprint") "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -546,12 +546,12 @@
 		(comp
 			(ref "J4")
 			(value "Return L in")
-			(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+			(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 			(fields
 				(field
 					(name "MPN") "Neutrik NJ6FD-V")
 				(field
-					(name "Footprint") "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+					(name "Footprint") "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -615,12 +615,12 @@
 		(comp
 			(ref "J5")
 			(value "Return R in")
-			(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+			(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 			(fields
 				(field
 					(name "MPN") "Neutrik NJ6FD-V")
 				(field
-					(name "Footprint") "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+					(name "Footprint") "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -684,12 +684,12 @@
 		(comp
 			(ref "J6")
 			(value "Return 2 L in")
-			(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+			(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 			(fields
 				(field
 					(name "MPN") "Neutrik NJ6FD-V")
 				(field
-					(name "Footprint") "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+					(name "Footprint") "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -753,12 +753,12 @@
 		(comp
 			(ref "J7")
 			(value "Return 2 R in")
-			(footprint "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+			(footprint "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 			(fields
 				(field
 					(name "MPN") "Neutrik NJ6FD-V")
 				(field
-					(name "Footprint") "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
+					(name "Footprint") "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical")
 				(field
 					(name "Datasheet")
 				)

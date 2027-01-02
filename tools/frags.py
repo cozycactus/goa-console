@@ -1093,7 +1093,8 @@ def distribution(d, fl):
     for s, key, x, pi, po in (('+', 'VRP', 0, 3, 2), ('-', 'VRN', 46, 2, 3)):       # the filter, the regulator with its reverse diode, two set resistors, the output capacitor
         v, i, o, a, y = s + 'VBUS', s + 'VPR', s + 'VP', 'VP_ADJ' + ('P' if s == '+' else 'N'), 44; u = f.pin(key, pi, i)[0]; G = 'GNDA'
         d.port(v, (x, y)); d.w((x, y), (x + 2, y)); d.h(f.r(v, i), x + 3.5, y, left=v, text='U'); d.w((x + 5, y), (x + 7, y)); down(d, f.two(('CP',), i, G), x + 7, y, i, G)
-        d.w((x + 7, y), (x + 9, y)); d.at(fl[o], x + 9, y); d.w((x + 9, y), (x + 12, y)); d.w((x + 12, y), (x + 14, y)); d.port(i, (x + 12, y), 'U'); d.at(u, x + 19, y, mirror=None if s == '+' else 'x'); d.fld(u, (0, -2), (-.7, 2.9, 'right')); d.w((x + 14, y), (u, pi))
+        d.w((x + 7, y), (x + 9, y)); d.at(fl[o], x + 9, y); d.w((x + 9, y), (x + 15, y)); x += 3; d.w((x + 12, y), (x + 14, y)); d.port(i, (x + 12, y), 'U'); d.at(u, x + 19, y, mirror=None if s == '+' else 'x'); d.fld(u, (0, -2), (-.7, 2.9, 'right')); d.w((x + 14, y), (u, pi))
+        if s == '+': down(d, f.two(('C',), i, G), x + 12, y, i, G)               # the LM317's own input capacitor, 8 units from C3: room for C3's value
         d.w((u, po), (x + 25, y)); d.w((x + 25, y), (x + 27, y)); d.w((x + 27, y), (x + 33, y)); d.w((x + 33, y), (x + 37, y)); d.port(o, (x + 37, y), 'R'); down(d, f.two(('CP',), o, G), x + 33, y, o, G)
         d.w((x + 14, y), (x + 14, y - 4), (x + 17.5, y - 4)); d.h(f.two(('DSK',), i, o), x + 19, y - 4, left=i, text='U'); d.w((x + 20.5, y - 4), (x + 25, y - 4), (x + 25, y))
         d.v(f.r(o, a), x + 27, y + 1.5, top=o); d.w((x + 27, y + 3), (x + 19, y + 3), (u, 1)); down(d, f.r(a, G), x + 27, y + 3, a, G)

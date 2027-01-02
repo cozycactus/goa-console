@@ -83,7 +83,8 @@ FIX = {
  # spots searched clear of every other part with the packer's 0.3 mm gap and the keep-outs, so the rest of the board
  # places as before. F1 in its row, 1.2 mm higher (D5's lead at y 189.92): pads 18.33 / 8.17, courtyard x 4.1-22.4.
  # F3 found no spot in its row (R121 / R123 / R122 above, the edge channel) and stands vertical by the right edge,
- # pads (69.5, 234.17) / (69.5, 244.33), courtyard x 67.6-71.4, on the wing supply's way down to CN3
+ # pads (69.5, 234.17) / (69.5, 244.33), courtyard x 67.6-71.4, on the wing supply's way down to CN3. MOVES takes it 1.75 mm
+ # lower after packing (2027-01-02; a changed spot here re-packs R19)
  'F1': (18.33, 186.75, 0, 'B'), 'F2': (14.435, 192.445, 0, 'B'),
  'F3': (69.5, 234.17, 270, 'B'), 'F4': (68.74, 192.445, 0, 'B'),
 }
@@ -219,12 +220,13 @@ TURNS = {'C160': 180, 'D7': 180, 'R9': 90, 'R27': 270, 'R29': 180, 'R44': 270, '
 CS4B = {'D79': (16.0, 123.75, 0, 'F'), 'D80': (20.25, 123.75, 0, 'F'), 'D81': (24.25, 123.75, 0, 'F'),
         'D82': (28.25, 123.75, 0, 'F'), 'D83': (24.75, 126.25, 0, 'B'), 'D84': (33.5, 126.25, 0, 'B'),
         'D85': (37.5, 126.25, 0, 'B'), 'D86': (33.5, 130.0, 0, 'B'), 'D87': (41.25, 126.5, 90, 'B'),
-        'D88': (37.75, 130.0, 90, 'B'), 'D89': (45.25, 126.25, 0, 'B'), 'D90': (45.25, 130.0, 0, 'B'),
+        'D88': (37.75, 130.0, 90, 'B'), 'D89': (45.25, 126.25, 0, 'B'), 'D90': (46.75, 129.75, 0, 'B'),
         'D91': (49.25, 126.25, 0, 'B'), 'D92': (51.0, 123.75, 0, 'F'), 'D93': (50.75, 127.5, 90, 'F'),
         'D94': (53.25, 126.25, 0, 'B'), 'D95': (54.75, 124.0, 90, 'F'), 'D96': (58.5, 123.75, 0, 'F'),
         'D97': (62.5, 123.75, 0, 'F'), 'D98': (54.75, 130.0, 0, 'B'), 'D99': (63.5, 126.25, 0, 'B'),
         'D100': (66.5, 117.25, 90, 'F'), 'D101': (67.75, 126.25, 0, 'B'), 'D102': (63.5, 130.0, 90, 'B')}
-MOVES.update(CS4B)
+MOVES['F3'] = (69.5, 235.92, 270, 'B')               # 2027-01-02: the body clears H3's M3 head and a 7 mm washer (4.0 mm from the hole's centre, was 2.3)
+MOVES.update(CS4B)                                   # D90 stood under H1's screw head until 2027-01-02 (body 2.6 mm from the hole's centre, now 3.4)
 # CS4c (docs/proposals/cs4c_proposal.md): the 22R inside each DRV135 loop at its output pin, placed by MOVES alone (never packed)
 CS4C = {'R222': (10.25, 163.5, 0, 'B'), 'R223': (6.0, 168.5, 0, 'B'), 'R224': (37.0, 174.5, 0, 'F'),
         'R225': (33.0, 179.0, 0, 'B'), 'R226': (25.75, 203.75, 0, 'B'), 'R227': (20.75, 203.75, 0, 'B'),
@@ -281,7 +283,8 @@ MOVES.update(OMUTE)
 # LM337 on the front beside C4; each with its set resistors and diode within 7 mm (C208 finds no lead spot nearer than 18 mm); the 2K2 at U26's + inputs
 V9 = {'R281': (6.77, 282.6, 90, 'B'), 'R282': (17.5, 286.5, 0, 'F'), 'U54': (22.0, 241.0, 0, 'B'), 'U55': (55.0, 208.0, 90, 'F'),
       'R277': (23.85, 241.0, 0, 'F'), 'R278': (25.1, 243.17, 0, 'F'), 'C207': (25.67, 251.34, 0, 'B'), 'D106': (22.99, 238.65, 0, 'F'),
-      'R279': (60.0, 208.8, 90, 'F'), 'R280': (50.3, 210.51, 90, 'F'), 'C208': (70.16, 217.55, 270, 'F'), 'D107': (59.98, 204.62, 90, 'F')}
+      'R279': (60.0, 208.8, 90, 'F'), 'R280': (50.3, 210.51, 90, 'F'), 'C208': (70.16, 217.55, 270, 'F'), 'D107': (59.98, 204.62, 90, 'F'),
+      'C209': (33.42, 244.39, 90, 'B')}          # 100n at U54's input pin (2027-01-02)
 MOVES.update(V9)
 AS_BEFORE.update({('R3', '2'): ('U26', '8'), ('C3', '1'): ('U26', '8'), ('R4', '2'): ('U26', '4'), ('C4', '2'): ('U26', '4'),     # the packer reads them as v0.16
                   ('U26', '3'): ('R129', '1'), ('U26', '5'): ('R133', '1'), ('C141', '1'): ('R129', '1'), ('C148', '1'): ('R133', '1')})

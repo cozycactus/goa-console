@@ -66,9 +66,8 @@ intended netlists and simulated in ngspice.
   routing is done by hand in KiCad (see `AGENTS.md`). Unrouted connections are expected.
 - **What the checks show:**
   - parity DRC finds 0 schematic-parity issues on every board;
-  - the strip, group and master main boards and both jig boards have 0 DRC violations;
-  - the jack boards report only items inside KiCad's NJ6FD-V footprint, and the PSU only 20 known TO-220 silk-edge
-    items (the tabs overhang the board edge by design);
+  - the strip, group and master main boards, the jack boards and both jig boards have 0 DRC violations;
+  - the PSU reports only 20 known TO-220 silk-edge items (the tabs overhang the board edge by design);
   - `python3 tools/check_all.py` runs every check in one go (netlist against intended, pins against footprints, ERC,
     parity DRC, footprint links, route_check, the simulations and the rule tests) and exits non-zero on any failure.
 - **Still open:**

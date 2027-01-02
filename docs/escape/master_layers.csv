@@ -2,7 +2,7 @@ net,class,layer,pads top,pads bottom,through-hole pads,ratsnest crossings,left o
 A5_AFLC,Default,B.Cu,1,0,1,36,13
 A5_AFLJ,Default,F.Cu,1,0,1,5,2
 A5_MIX,Default,B.Cu,3,0,1,6,0
-A5_ON,Entry,F.Cu,1,1,2,14,8
+A5_ON,Entry,F.Cu,1,1,2,15,8
 A5_OP,Entry,F.Cu,1,1,2,11,5
 A5_OUT,Default,B.Cu,3,1,1,47,15
 A5_PT,Default,B.Cu,0,0,2,39,18
@@ -81,7 +81,7 @@ MLA_QE,Switching,B.Cu,2,0,0,0,0
 MLB_5,Switching,B.Cu,1,0,2,7,4
 MLB_QB,Switching,B.Cu,2,0,1,1,1
 MLB_QE,Switching,B.Cu,2,0,0,1,0
-ML_DET,Default,F.Cu,21,0,0,28,6
+ML_DET,Default,F.Cu,21,0,0,30,8
 ML_DETO,Default,F.Cu,4,0,0,3,1
 ML_HW,Default,F.Cu,2,0,1,4,1
 ML_T1,Default,F.Cu,3,0,0,2,0
@@ -90,7 +90,7 @@ ML_T11,Default,B.Cu,3,0,0,1,0
 ML_T12,Default,F.Cu,3,0,0,3,1
 ML_T13,Default,B.Cu,3,0,0,7,3
 ML_T14,Default,F.Cu,3,0,0,7,1
-ML_T15,Default,F.Cu,3,0,0,8,2
+ML_T15,Default,F.Cu,3,0,0,10,4
 ML_T16,Default,F.Cu,3,0,0,0,0
 ML_T17,Default,B.Cu,3,0,0,14,6
 ML_T18,Default,B.Cu,3,0,0,5,2
@@ -298,7 +298,7 @@ Net-(U3B--),HighZ,F.Cu,4,0,0,12,3
 Net-(U43A-+),HighZ,F.Cu,3,0,0,4,3
 Net-(U43A--),Default,B.Cu,3,0,0,8,1
 Net-(U43B-+),HighZ,F.Cu,3,0,0,2,2
-Net-(U43B--),Default,B.Cu,3,0,0,3,0
+Net-(U43B--),Default,B.Cu,3,0,0,4,0
 Net-(U44A-+),HighZ,F.Cu,2,1,0,9,3
 Net-(U44A--),Default,F.Cu,3,0,0,8,2
 Net-(U44B-+),HighZ,F.Cu,3,0,0,3,3
