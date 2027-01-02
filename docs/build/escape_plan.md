@@ -1,4 +1,4 @@
-# Escape and layer plan for the dense spots (2026-10-27; strip re-run 2026-12-31 on v5.7 as placed since 2026-11-11, group checked the same day; master re-run 2027-01-02 on v0.18)
+# Escape and layer plan for the dense spots (2026-10-27; strip re-run 2026-12-31 on v5.7 as placed since 2026-11-11, group checked the same day; master re-run 2027-01-02 on v0.19)
 
 Routing help for the three 4-layer main boards, from `tools/escape_plan.py`: where the board is densest, and which
 outer layer each signal net should take there. It is a starting point for your routing, not a rule set. Nothing in the

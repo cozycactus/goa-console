@@ -5334,7 +5334,7 @@
 "parts": [
 {
 "ref": "J7",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Return 2 R in",
 "x": 29.16,
 "y": 72.28,
@@ -5424,7 +5424,7 @@
 },
 {
 "ref": "J3",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Aux out TRS",
 "x": 8.84,
 "y": 25.28,
@@ -5470,7 +5470,7 @@
 },
 {
 "ref": "J1",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "SUB insert",
 "x": 29.16,
 "y": 6.28,
@@ -5516,7 +5516,7 @@
 },
 {
 "ref": "J2",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Sub out TRS",
 "x": 8.84,
 "y": 6.28,
@@ -5562,7 +5562,7 @@
 },
 {
 "ref": "J6",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Return 2 L in",
 "x": 8.84,
 "y": 72.28,
@@ -5608,7 +5608,7 @@
 },
 {
 "ref": "J5",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Return R in",
 "x": 29.16,
 "y": 50.28,
@@ -5654,7 +5654,7 @@
 },
 {
 "ref": "J4",
-"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
+"fp": "goa-console:Jack_6.35mm_Neutrik_NJ6FD-V_Vertical",
 "value": "Return L in",
 "x": 8.84,
 "y": 50.28,

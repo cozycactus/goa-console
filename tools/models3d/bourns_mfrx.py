@@ -14,7 +14,9 @@ from .geom import Mesh, rrect
 NAME = 'Bourns MF-RX/72 PTC'
 FOOTPRINTS = {'Fuse_Bourns_MF-RX160-72_Radial_P5.08mm': dict(a=13.94, b=19.94),
               'Fuse_Bourns_MF-RX185-72_Radial_P5.08mm': dict(a=15.18, b=21.18),
-              'Fuse_Bourns_MF-RX250-72_Radial_P10.16mm': dict(a=17.84, b=23.84, p=10.16)}
+              'Fuse_Bourns_MF-RX250-72_Radial_P10.16mm': dict(a=17.84, b=23.84, p=10.16),
+              # the master's -V spots since 2027-01-02: drawn with the fitted MF-RX185/72, in the two inner holes
+              'Fuse_Bourns_MF-RX185-72_MF-RX250-72_Radial_P5.08mm_P10.16mm': dict(a=15.18, b=21.18, x0=2.54)}
 FEATURE = None
 MOUNT = 'main'
 
@@ -57,13 +59,13 @@ def _body(m, A, ZB):
     m.merge(body)
 
 
-def build(a=13.94, b=19.94, p=5.08):
+def build(a=13.94, b=19.94, p=5.08, x0=0.0):
     global CX
-    CX = p / 2                                                                 # body centred between the leads
+    CX = x0 + p / 2                                                                 # body centred between the leads
     ZB = ZC + b - a                                                            # body bottom (B - A = 6.0 of coated lead)
     m = Mesh()
     _body(m, a, ZB)
-    for x, side, x_top in ((p, -1, CX - 2.0 + (p - 5.08) / 2), (0.0, 1, CX + 2.0 - (p - 5.08) / 2)):           # front lead runs up-left (photo)
+    for x, side, x_top in ((x0 + p, -1, CX - 2.0 + (p - 5.08) / 2), (x0, 1, CX + 2.0 - (p - 5.08) / 2)):           # front lead runs up-left (photo)
         y = side * YL
         z_top = ZB + 5.6
         n = 6                                                                  # coated lead on the face, diagonal

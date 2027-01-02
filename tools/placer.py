@@ -522,7 +522,7 @@ def place(NET, OUT, L):
             bad += [f.GetReference() for f in board.GetFootprints() if f.GetReference() != ref and
                     (overlaps(courtyard(f), mine_tht, 0) or
                      any(overlaps(q, mine_tht, 0) for q in [bbox(p.GetBoundingBox()) for p in f.Pads()]))]
-        if ref in L.get('unseen', ()): bad = [r for r in bad if r not in GHOSTS]      # a later part may take a ghost's spot: the ghost reaches no board
+        if ref in L.get('moves', {}): bad = [r for r in bad if r not in GHOSTS]      # a moved part may take a ghost's spot: the ghost reaches no board
         if TALL_OUT and too_tall(ref, 'B' if fp.IsFlipped() else 'F', box): bad.append('a keepout for tall parts')
         if bad or box[0] < BOARD[0] or box[1] < BOARD[1] or box[2] > BOARD[2] or box[3] > BOARD[3]:
             msg = f'{what}: {ref} meets {sorted(set(bad)) or "the board edge"}'

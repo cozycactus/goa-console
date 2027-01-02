@@ -81,7 +81,7 @@ MLA_QE,Switching,B.Cu,2,0,0,0,0
 MLB_5,Switching,B.Cu,1,0,2,7,4
 MLB_QB,Switching,B.Cu,2,0,1,1,1
 MLB_QE,Switching,B.Cu,2,0,0,1,0
-ML_DET,Default,F.Cu,21,0,0,30,8
+ML_DET,Default,F.Cu,21,0,0,28,6
 ML_DETO,Default,F.Cu,4,0,0,3,1
 ML_HW,Default,F.Cu,2,0,1,4,1
 ML_T1,Default,F.Cu,3,0,0,2,0
@@ -90,7 +90,7 @@ ML_T11,Default,B.Cu,3,0,0,1,0
 ML_T12,Default,F.Cu,3,0,0,3,1
 ML_T13,Default,B.Cu,3,0,0,7,3
 ML_T14,Default,F.Cu,3,0,0,7,1
-ML_T15,Default,F.Cu,3,0,0,10,4
+ML_T15,Default,F.Cu,3,0,0,8,2
 ML_T16,Default,F.Cu,3,0,0,0,0
 ML_T17,Default,B.Cu,3,0,0,14,6
 ML_T18,Default,B.Cu,3,0,0,5,2
@@ -115,7 +115,7 @@ MRA_QE,Switching,B.Cu,2,0,0,0,0
 MRB_5,Switching,B.Cu,1,0,2,8,7
 MRB_QB,Switching,B.Cu,2,0,1,1,0
 MRB_QE,Switching,B.Cu,2,0,0,2,2
-MR_DET,Default,F.Cu,21,0,0,49,19
+MR_DET,Default,F.Cu,21,0,0,48,19
 MR_DETO,Default,F.Cu,4,0,0,4,1
 MR_HW,Default,F.Cu,2,0,1,2,0
 MR_T1,Default,F.Cu,3,0,0,0,0
@@ -226,7 +226,7 @@ Net-(D67-K),Default,B.Cu,0,0,2,1,0
 Net-(D69-A),Switching,B.Cu,3,0,1,3,3
 Net-(D69-K),Switching,B.Cu,1,0,2,3,3
 Net-(D70-K),Switching,B.Cu,1,0,2,4,2
-Net-(D71-K),Switching,B.Cu,1,0,2,11,4
+Net-(D71-K),Switching,B.Cu,1,0,2,10,4
 Net-(D72-K),Switching,B.Cu,1,0,2,9,6
 Net-(D74-K),Switching,B.Cu,1,0,2,18,8
 Net-(D75-K),Switching,B.Cu,1,0,2,19,7

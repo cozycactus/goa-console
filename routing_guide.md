@@ -191,11 +191,13 @@ The same layer plan and tools; rail corridor x 0.5–6.5 (±VA, ±VP, ±VM, +VL,
 
 **Power entry** (y 186–236, by J1 and the M4 star). +VBUS runs J1 → the wing PTCs F1 / F3, 257 mm in all with the
 reservoirs and clamps.
-- **Wing feeds:** ±VBUS_L / R run 68–129 mm to the wing headers CN2 / CN3. Each carries a whole wing, up to about
+- **Wing feeds:** ±VBUS_L / R run 48–126 mm (v0.19) to the wing headers CN2 / CN3. Each carries a whole wing, up to about
   2 A on +V.
   - **Width:** they are the WingFeed class (every net through a wing PTC): DRC asks for at least 1.5 mm, 2 mm
     preferred, and more if any part runs on In2 (0.5 oz there). The jig stub's PTC feeds are in the same class.
   - **Where:** keep them on their edge keep-outs.
+  - **F2 / F4 (−V):** each pin has two pads 2.54 mm apart, the inner pair for an MF-RX185/72, the outer for an MF-RX250/72. Join the two
+    pads of each pin at full feed width, so either part carries the wing.
 - **Rails:** ±VA (52 / 50 pads, about 720 mm), ±VM (meters, 517–566 mm), ±VP (phones, 219–251 mm). In the corridor,
   with branches on F.Cu / B.Cu. ±VPR (78 / 49 mm) runs from the 2R2s R3 / R4 and C3 / C4 to the ±VP regulators.
 - **±VP regulators:** C209 (100n, back, 33.4 / 244.4) is U54's input capacitor: +VPR goes through its pad to U54 pin 3. U54 (LM317, back, 22 / 241) and U55 (LM337, front, 55 / 208). Give each tab about 6 cm² of copper or more (a guess, bench). The tabs
